@@ -119,21 +119,30 @@ function syncMediaHub() {
   const sheetIndex = loadSheetIndex_(sheet);
 
   const rootFolder = DriveApp.getFolderById(config.rootFolderId);
+  Logger.log('루트 폴더 스캔 시작: ' + rootFolder.getName() + ' (ID: ' + config.rootFolderId + ')');
   const subFolders = rootFolder.getFolders();
 
+  let folderCount = 0;
   while (subFolders.hasNext()) {
+    folderCount++;
     const folder = subFolders.next();
     const folderName = folder.getName().trim();
 
     if (folderName === FEATURED_FOLDER_NAME) {
+      Logger.log('Featured 폴더 스캔: ' + folderName);
       scanFolderRecursive_(folder, null, true, null, sheet, sheetIndex, config);
     } else {
       const solutionName = resolveSolutionName_(folderName);
       if (solutionName) {
+        Logger.log('솔루션 폴더 스캔: ' + folderName + ' -> ' + solutionName);
         scanFolderRecursive_(folder, solutionName, false, null, sheet, sheetIndex, config);
+      } else {
+        Logger.log('매칭되지 않은 폴더 스킵: "' + folderName + '"');
       }
     }
   }
+
+  Logger.log('동기화 종료 (하위 폴더 ' + folderCount + '개 확인)');
 }
 
 /**
@@ -144,19 +153,36 @@ function stripNumberPrefix_(name) {
 }
 
 /**
+ * 비교용 정규화 문자열(소문자, 공백/언더스코어 통일)
+ */
+function normalizeKey_(name) {
+  return stripNumberPrefix_(name).toLowerCase().replace(/[\s_]+/g, ' ').trim();
+}
+
+/**
  * 드라이브 폴더명을 표준 솔루션명으로 매칭
  */
 function resolveSolutionName_(folderName) {
-  const normalized = stripNumberPrefix_(folderName);
-  return VALID_SOLUTIONS.indexOf(normalized) !== -1 ? normalized : null;
+  const key = normalizeKey_(folderName);
+  for (let i = 0; i < VALID_SOLUTIONS.length; i++) {
+    if (normalizeKey_(VALID_SOLUTIONS[i]) === key) {
+      return VALID_SOLUTIONS[i];
+    }
+  }
+  return null;
 }
 
 /**
  * 드라이브 폴더명을 표준 포맷명(Print Collateral / Long form / Short form)으로 매칭
  */
 function resolveMediaType_(folderName) {
-  const normalized = stripNumberPrefix_(folderName);
-  return VALID_MEDIA_TYPES.indexOf(normalized) !== -1 ? normalized : null;
+  const key = normalizeKey_(folderName);
+  for (let i = 0; i < VALID_MEDIA_TYPES.length; i++) {
+    if (normalizeKey_(VALID_MEDIA_TYPES[i]) === key) {
+      return VALID_MEDIA_TYPES[i];
+    }
+  }
+  return null;
 }
 
 /**
