@@ -14,6 +14,7 @@
  *    - YT_CLIENT_ID     : YouTube 브랜드 채널 OAuth2 Client ID
  *    - YT_CLIENT_SECRET : YouTube 브랜드 채널 OAuth2 Client Secret
  *    - YT_REFRESH_TOKEN : YouTube 브랜드 채널 OAuth2 Refresh Token
+ *    - ADMIN_PASSWORD   : 관리자 페이지(admin.html) 로그인 및 수정/삭제 API 비밀번호
  * 3. 최초 1회 setupInitialSheet() 실행 후, syncMediaHub()에 시간 기반 트리거 등록.
  * 4. 웹 앱으로 배포(액세스 권한: 모든 사용자)하여 생성된 URL을 프론트엔드 config.js의
  *    SHEETS_API_URL에 입력.
@@ -124,13 +125,125 @@ function doGet() {
     return obj;
   });
 
-  return ContentService.createTextOutput(
-    JSON.stringify({
-      status: 'ok',
-      updatedAt: new Date().toISOString(),
-      items: items
-    })
-  ).setMimeType(ContentService.MimeType.JSON);
+  return jsonResponse_({
+    status: 'ok',
+    updatedAt: new Date().toISOString(),
+    items: items
+  });
+}
+
+/**
+ * JSON 응답 생성 헬퍼
+ */
+function jsonResponse_(obj) {
+  return ContentService.createTextOutput(JSON.stringify(obj))
+    .setMimeType(ContentService.MimeType.JSON);
+}
+
+/**
+ * 관리자 페이지(admin.html) 전용 POST API (auth / update / delete / sync)
+ */
+function doPost(e) {
+  try {
+    const rawBody = e && e.postData && e.postData.contents ? e.postData.contents : '{}';
+    const body = JSON.parse(rawBody);
+    const props = PropertiesService.getScriptProperties();
+    const adminPassword = props.getProperty('ADMIN_PASSWORD');
+
+    if (!adminPassword) {
+      return jsonResponse_({
+        status: 'error',
+        message: 'Apps Script 스크립트 속성에 ADMIN_PASSWORD를 먼저 설정해주세요.'
+      });
+    }
+
+    if (String(body.password || '') !== String(adminPassword)) {
+      return jsonResponse_({
+        status: 'error',
+        code: 'UNAUTHORIZED',
+        message: '비밀번호가 올바르지 않습니다.'
+      });
+    }
+
+    const action = String(body.action || '').trim();
+
+    if (action === 'auth') {
+      return jsonResponse_({ status: 'ok', authenticated: true });
+    }
+
+    if (action === 'sync') {
+      syncMediaHub();
+      return jsonResponse_({ status: 'ok', action: 'sync', message: '드라이브 동기화가 완료되었습니다.' });
+    }
+
+    const { spreadsheetId, sheetName } = getConfig_();
+    const ss = SpreadsheetApp.openById(spreadsheetId);
+    const sheet = ss.getSheetByName(sheetName);
+    if (!sheet || sheet.getLastRow() <= 1) {
+      return jsonResponse_({ status: 'error', message: '시트에 데이터가 없습니다.' });
+    }
+
+    const targetId = String(body.id || '').trim();
+    if (!targetId) {
+      return jsonResponse_({ status: 'error', message: '대상 항목의 id가 필요합니다.' });
+    }
+
+    const rowNumber = findRowById_(sheet, targetId);
+    if (rowNumber === -1) {
+      return jsonResponse_({ status: 'error', message: '해당 id를 찾을 수 없습니다: ' + targetId });
+    }
+
+    if (action === 'update') {
+      const titleCol = SHEET_HEADERS.indexOf('title') + 1;
+      const descCol = SHEET_HEADERS.indexOf('description') + 1;
+      const solCol = SHEET_HEADERS.indexOf('solutions') + 1;
+      const featCol = SHEET_HEADERS.indexOf('isFeatured') + 1;
+
+      if (body.title !== undefined) {
+        sheet.getRange(rowNumber, titleCol).setValue(String(body.title).trim());
+      }
+      if (body.description !== undefined) {
+        sheet.getRange(rowNumber, descCol).setValue(String(body.description).trim());
+      }
+      if (body.solutions !== undefined) {
+        const solStr = Array.isArray(body.solutions)
+          ? body.solutions.map((s) => String(s).trim()).filter(Boolean).join(', ')
+          : String(body.solutions).trim();
+        sheet.getRange(rowNumber, solCol).setValue(solStr);
+      }
+      if (body.isFeatured !== undefined) {
+        const featBool = body.isFeatured === true || String(body.isFeatured).toUpperCase() === 'TRUE';
+        sheet.getRange(rowNumber, featCol).setValue(featBool);
+      }
+
+      return jsonResponse_({ status: 'ok', action: 'update', id: targetId });
+    }
+
+    if (action === 'delete') {
+      sheet.deleteRow(rowNumber);
+      return jsonResponse_({ status: 'ok', action: 'delete', id: targetId });
+    }
+
+    return jsonResponse_({ status: 'error', message: '지원하지 않는 action입니다: ' + action });
+  } catch (err) {
+    return jsonResponse_({ status: 'error', message: err.message });
+  }
+}
+
+/**
+ * id 컬럼 기준으로 시트 행 번호(1-based) 검색
+ */
+function findRowById_(sheet, targetId) {
+  const lastRow = sheet.getLastRow();
+  if (lastRow <= 1) return -1;
+  const idCol = SHEET_HEADERS.indexOf('id') + 1;
+  const ids = sheet.getRange(2, idCol, lastRow - 1, 1).getValues();
+  for (let i = 0; i < ids.length; i++) {
+    if (String(ids[i][0] || '').trim() === targetId) {
+      return i + 2;
+    }
+  }
+  return -1;
 }
 
 /**

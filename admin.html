@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
+  <title>관리자 | MEGAGEN 국내영업본부 미디어·자료 쇼룸</title>
+  <link id="site-favicon" rel="icon" href="assets/favicon.ico" />
+  <link rel="stylesheet" href="styles.css?v=3" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <div class="brand-area">
+        <div id="brand-logo-wrap" class="brand-logo-wrap">
+          <img
+            id="brand-logo-img"
+            class="brand-logo"
+            src="assets/logo.png"
+            alt="MEGAGEN 로고"
+            onerror="document.getElementById('brand-logo-wrap').classList.add('is-fallback')"
+          />
+          <span class="brand-logo-fallback">MEGAGEN</span>
+        </div>
+        <div class="brand-titles">
+          <div class="brand-eyebrow">Domestic Sales Division · Admin Console</div>
+          <h1 class="brand-title">메가젠 쇼룸 콘텐츠 관리자</h1>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <a class="btn-admin" href="index.html" style="text-decoration: none;">
+          ← 쇼룸으로 돌아가기
+        </a>
+        <button id="btn-logout" class="btn-admin" type="button" hidden>
+          로그아웃
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container main-content">
+    <!-- 비밀번호 로그인 화면 -->
+    <section id="login-section" class="admin-login-wrap" aria-label="관리자 로그인">
+      <h2 class="admin-login-title">🔐 관리자 인증</h2>
+      <p class="admin-login-desc">
+        콘텐츠 수정, 삭제 및 드라이브 즉시 동기화를 진행하려면 관리자 비밀번호를 입력하세요.
+      </p>
+      <form id="login-form">
+        <div class="form-group">
+          <label class="form-label" for="admin-password">관리자 비밀번호</label>
+          <input
+            id="admin-password"
+            class="form-input"
+            type="password"
+            placeholder="비밀번호 입력"
+            autocomplete="current-password"
+            required
+          />
+        </div>
+        <button id="btn-login" class="btn btn-primary" type="submit" style="width: 100%; padding: 11px;">
+          로그인
+        </button>
+        <div id="login-error" class="admin-error-msg" hidden></div>
+      </form>
+    </section>
+
+    <!-- 인증 후 관리자 대시보드 -->
+    <section id="dashboard-section" hidden aria-label="콘텐츠 관리 대시보드">
+      <div class="admin-toolbar">
+        <div class="section-title" style="margin: 0;">
+          📋 전체 콘텐츠 관리
+          <span id="admin-total-count" class="section-count">0</span>
+        </div>
+        <div class="admin-toolbar-actions">
+          <button id="btn-sync" class="btn btn-primary" type="button" style="flex: 0 0 auto;">
+            🔄 지금 드라이브 동기화 실행
+          </button>
+          <a id="btn-drive-folder" class="btn btn-secondary" href="#" target="_blank" rel="noopener noreferrer">
+            📁 구글 드라이브 폴더 열기
+          </a>
+        </div>
+      </div>
+
+      <div id="admin-list" class="admin-list"></div>
+      <div id="admin-empty" class="empty-state" hidden>
+        <div class="empty-state-icon">📭</div>
+        <p>등록된 콘텐츠가 없습니다. 상단 [지금 드라이브 동기화 실행]을 눌러 데이터를 불러오세요.</p>
+      </div>
+    </section>
+  </main>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="config.js?v=3"></script>
+  <script src="admin.js?v=1"></script>
+</body>
+</html>

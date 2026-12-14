@@ -536,7 +536,6 @@
       if (state.activeModalItem) copySalesPitch(state.activeModalItem);
     });
 
-    els.btnAdmin.addEventListener('click', openAdminModal);
     els.adminModalClose.addEventListener('click', closeAdminModal);
     els.adminModal.addEventListener('click', (e) => {
       if (e.target === els.adminModal) closeAdminModal();
