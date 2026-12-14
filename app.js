@@ -50,6 +50,7 @@
     videoModalFormat: document.getElementById('video-modal-format'),
     videoModalDesc: document.getElementById('video-modal-desc'),
     videoModalOpenYt: document.getElementById('video-modal-open-yt'),
+    videoModalDownload: document.getElementById('video-modal-download'),
     videoModalCopy: document.getElementById('video-modal-copy'),
     videoModalClose: document.getElementById('video-modal-close'),
     btnAdmin: document.getElementById('btn-admin'),
@@ -135,7 +136,7 @@
     }
 
     let downloadUrl = String(raw.downloadUrl || '').trim();
-    if (!downloadUrl && mediaType === 'Print Collateral' && driveFileId) {
+    if (!downloadUrl && driveFileId && !driveFileId.startsWith('sample-')) {
       downloadUrl = `https://drive.google.com/uc?export=download&id=${encodeURIComponent(driveFileId)}`;
     }
 
@@ -451,6 +452,10 @@
     els.videoModalDesc.textContent = item.description || '등록된 요약 설명이 없습니다.';
     els.videoModalOpenYt.href = item.youtubeUrl || '#';
     els.videoModalOpenYt.style.display = item.youtubeUrl ? 'inline-flex' : 'none';
+    if (els.videoModalDownload) {
+      els.videoModalDownload.href = item.downloadUrl || '#';
+      els.videoModalDownload.style.display = item.downloadUrl ? 'inline-flex' : 'none';
+    }
 
     els.videoModalFormat.textContent = item.mediaType;
     els.videoModalFormat.className = `format-badge ${getFormatBadgeClass(item.mediaType)}`;
@@ -464,12 +469,8 @@
     });
 
     if (item.youtubeId) {
-      const originParam =
-        window.location.origin && window.location.origin.startsWith('http')
-          ? `&origin=${encodeURIComponent(window.location.origin)}`
-          : '';
       els.videoIframe.referrerPolicy = 'strict-origin-when-cross-origin';
-      els.videoIframe.src = `https://www.youtube.com/embed/${item.youtubeId}?autoplay=1&rel=0&playsinline=1${originParam}`;
+      els.videoIframe.src = `https://www.youtube.com/embed/${item.youtubeId}?rel=0&playsinline=1`;
     } else {
       els.videoIframe.src = '';
       showToast('유효한 유튜브 URL이 없어 임베드를 표시할 수 없습니다.');

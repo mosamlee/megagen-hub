@@ -3,9 +3,10 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
   <title>MEGAGEN 국내영업본부 미디어·자료 쇼룸</title>
   <link id="site-favicon" rel="icon" href="assets/favicon.ico" />
-  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="styles.css?v=2" />
 </head>
 <body>
   <!-- 상단 브랜드 헤더 -->
@@ -120,6 +121,9 @@
         <a id="video-modal-open-yt" class="btn btn-secondary" href="#" target="_blank" rel="noopener noreferrer">
           ↗ 유튜브에서 열기
         </a>
+        <a id="video-modal-download" class="btn btn-download" href="#" target="_blank" rel="noopener noreferrer" style="flex: 0 0 auto;">
+          ⬇ 원본 다운로드
+        </a>
         <button id="video-modal-copy" class="btn btn-primary" type="button">
           📋 영업 멘트/설명 복사
         </button>
@@ -176,7 +180,7 @@
   <!-- 토스트 알림 -->
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
-  <script src="config.js"></script>
-  <script src="app.js"></script>
+  <script src="config.js?v=2"></script>
+  <script src="app.js?v=2"></script>
 </body>
 </html>

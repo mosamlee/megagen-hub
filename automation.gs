@@ -283,6 +283,8 @@ function scanFolderRecursive_(folder, solutionName, isFeaturedFolder, inheritedM
       const ytResult = uploadToYouTubeUnlisted_(targetFile, aiMeta.title, aiMeta.description, mediaType);
       youtubeUrl = ytResult.youtubeUrl;
       thumbnailUrl = ytResult.thumbnailUrl;
+      const driveLinks = publishPrintCollateral_(targetFile);
+      downloadUrl = driveLinks.downloadUrl;
     } else {
       const driveLinks = publishPrintCollateral_(targetFile);
       downloadUrl = driveLinks.downloadUrl;
