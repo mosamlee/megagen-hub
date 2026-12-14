@@ -77,6 +77,32 @@ function setupInitialSheet() {
 }
 
 /**
+ * Google Sheets 열기 시 상단 커스텀 메뉴 추가
+ */
+function onOpen() {
+  SpreadsheetApp.getUi()
+    .createMenu('⚡ 메가젠 쇼룸')
+    .addItem('🔄 지금 즉시 동기화 (syncMediaHub)', 'runSyncFromSheetMenu_')
+    .addItem('🛠️ 시트 헤더 초기화 (setupInitialSheet)', 'setupInitialSheet')
+    .addToUi();
+}
+
+/**
+ * 시트 상단 메뉴에서 즉시 동기화 실행 및 알림 표시
+ */
+function runSyncFromSheetMenu_() {
+  const ui = SpreadsheetApp.getUi();
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  ss.toast('드라이브 스캔 및 쇼룸 동기화를 시작합니다...', '메가젠 쇼룸', 5);
+  try {
+    syncMediaHub();
+    ss.toast('쇼룸 동기화가 완료되었습니다!', '메가젠 쇼룸', 5);
+  } catch (e) {
+    ui.alert('동기화 중 오류가 발생했습니다:\n' + e.message);
+  }
+}
+
+/**
  * 프론트엔드 연동용 JSON API 엔드포인트 (GET)
  */
 function doGet() {
