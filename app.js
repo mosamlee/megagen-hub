@@ -41,6 +41,7 @@
     searchInput: document.getElementById('search-input'),
     searchClear: document.getElementById('search-clear'),
     catalogGrid: document.getElementById('catalog-grid'),
+    catalogTitleText: document.getElementById('catalog-title-text'),
     catalogCount: document.getElementById('catalog-count'),
     emptyState: document.getElementById('empty-state'),
     videoModal: document.getElementById('video-modal'),
@@ -400,6 +401,11 @@
       return matchSolution && matchFormat && matchSearch;
     });
 
+    if (els.catalogTitleText) {
+      const parts = [state.selectedSolution === '전체' ? '전체 콘텐츠' : state.selectedSolution];
+      if (state.selectedFormat !== '전체') parts.push(state.selectedFormat);
+      els.catalogTitleText.textContent = parts.join(' · ');
+    }
     els.catalogCount.textContent = String(filtered.length);
     els.catalogGrid.innerHTML = '';
 
