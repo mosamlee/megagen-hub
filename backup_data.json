@@ -1,0 +1,67 @@
+[
+  {
+    "id": "MG-2026-001",
+    "driveFileId": "sample-drive-id-001",
+    "title": "[ENDO Solution] AnyRidge 원데이 엔도-임플란트 통합 프로토콜",
+    "description": "1. 발치 즉시 식립과 근관 치료 케이스의 명확한 임상 기준을 제시합니다.\n2. 초기 고정력 확보를 통한 원장님 체어타임 단축 포인트를 담았습니다.\n3. 기존 거래처 및 신규 개원의 대상 솔루션 제안 시 핵심 브리핑 자료로 활용하세요.",
+    "mediaType": "Long form",
+    "solutions": "ENDO Solution, Accelerated Loading Solution",
+    "isFeatured": true,
+    "youtubeUrl": "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
+    "downloadUrl": "",
+    "thumbnailUrl": "https://img.youtube.com/vi/dQw4w9WgXcQ/hqdefault.jpg",
+    "createdAt": "2026-12-01T09:00:00+09:00"
+  },
+  {
+    "id": "MG-2026-002",
+    "driveFileId": "sample-drive-id-002",
+    "title": "[Molar Immediate] 구치부 발치 즉시 식립 핵심 60초 요약",
+    "description": "1. 구치부 넓은 발치와에서도 흔들림 없는 초기 고정력을 구현하는 디자인 특징입니다.\n2. 짧은 숏폼 형태로 원장님 진료 대기 시간 중 카카오톡 공유에 최적화되어 있습니다.\n3. BlueDiamond 임플란트 데모 미팅 전 사전 관심 유도용으로 추천합니다.",
+    "mediaType": "Short form",
+    "solutions": "Molar Immediate Solution, Accelerated Loading Solution",
+    "isFeatured": true,
+    "youtubeUrl": "https://www.youtube.com/shorts/aqz-KE-bpKQ",
+    "downloadUrl": "",
+    "thumbnailUrl": "https://img.youtube.com/vi/aqz-KE-bpKQ/hqdefault.jpg",
+    "createdAt": "2026-12-03T14:30:00+09:00"
+  },
+  {
+    "id": "MG-2026-003",
+    "driveFileId": "sample-drive-id-003",
+    "title": "Full Mouth Solution 디지털 워크플로우 브로슈어 (2026 개정판)",
+    "description": "1. 무치악 환자 대상 R2GATE 가이드 수술부터 최종 보철까지 원스톱 흐름을 정리했습니다.\n2. 고난도 전악 케이스 수주를 고민하는 원장님께 신뢰도를 높여주는 인쇄용 카탈로그입니다.\n3. 방문 상담 시 PDF 태블릿 뷰어 또는 출력물로 바로 전달해 보세요.",
+    "mediaType": "Print Collateral",
+    "solutions": "Full Mouth Solution",
+    "isFeatured": true,
+    "youtubeUrl": "",
+    "downloadUrl": "https://drive.google.com/uc?export=download&id=sample-drive-id-003",
+    "thumbnailUrl": "",
+    "createdAt": "2026-12-05T11:15:00+09:00"
+  },
+  {
+    "id": "MG-2026-004",
+    "driveFileId": "sample-drive-id-004",
+    "title": "Waterlase iPlus 임플란트 주위염(Peri-implantitis) 레이저 프로토콜",
+    "description": "1. 물방울 레이저를 활용한 비외과적·외과적 임플란트 표면 디톡스 임상 가이드입니다.\n2. 기존 장비 대비 통증 감소 및 골 재생 효과를 원장님께 직관적으로 설명할 수 있습니다.\n3. Biolase 데모 요청 전환율을 높이는 데 효과적인 심화 교육 영상입니다.",
+    "mediaType": "Long form",
+    "solutions": "Waterlase_Biolase",
+    "isFeatured": false,
+    "youtubeUrl": "https://www.youtube.com/watch?v=aqz-KE-bpKQ",
+    "downloadUrl": "",
+    "thumbnailUrl": "https://img.youtube.com/vi/aqz-KE-bpKQ/hqdefault.jpg",
+    "createdAt": "2026-12-08T16:00:00+09:00"
+  },
+  {
+    "id": "MG-2026-005",
+    "driveFileId": "sample-drive-id-005",
+    "title": "Accelerated Loading Solution 임상 논문 요약 리플렛",
+    "description": "1. XPEED 표면 처리와 조기 부하(4주 이내 보철) 성공률 데이터를 2페이지로 요약했습니다.\n2. 근거 중심의 학술 자료를 선호하는 원장님께 신뢰감 있게 전달할 수 있습니다.\n3. 타사 대비 골유착 속도 우위를 강조할 때 활용하세요.",
+    "mediaType": "Print Collateral",
+    "solutions": "Accelerated Loading Solution, Molar Immediate Solution",
+    "isFeatured": false,
+    "youtubeUrl": "",
+    "downloadUrl": "https://drive.google.com/uc?export=download&id=sample-drive-id-005",
+    "thumbnailUrl": "",
+    "createdAt": "2026-12-10T10:20:00+09:00"
+  }
+]

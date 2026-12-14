@@ -1,0 +1,568 @@
+(() => {
+  const STORAGE_KEYS = {
+    SHEETS_URL: 'megagen_hub_sheets_api_url',
+    DRIVE_URL: 'megagen_hub_drive_root_url'
+  };
+
+  const cfg = window.MEGAGEN_CONFIG || {};
+  const SOLUTIONS = cfg.SOLUTIONS || [
+    '전체',
+    'ENDO Solution',
+    'Accelerated Loading Solution',
+    'Molar Immediate Solution',
+    'Full Mouth Solution',
+    'Waterlase_Biolase'
+  ];
+  const MEDIA_TYPES = cfg.MEDIA_TYPES || [
+    '전체',
+    'Print Collateral',
+    'Long form',
+    'Short form'
+  ];
+
+  const state = {
+    items: [],
+    selectedSolution: '전체',
+    selectedFormat: '전체',
+    searchQuery: '',
+    activeModalItem: null
+  };
+
+  const els = {
+    brandLogoImg: document.getElementById('brand-logo-img'),
+    siteFavicon: document.getElementById('site-favicon'),
+    dataStatusPill: document.getElementById('data-status-pill'),
+    dataStatusText: document.getElementById('data-status-text'),
+    featuredSection: document.getElementById('featured-section'),
+    featuredGrid: document.getElementById('featured-grid'),
+    featuredCount: document.getElementById('featured-count'),
+    solutionTabs: document.getElementById('solution-tabs'),
+    formatChips: document.getElementById('format-chips'),
+    searchInput: document.getElementById('search-input'),
+    searchClear: document.getElementById('search-clear'),
+    catalogGrid: document.getElementById('catalog-grid'),
+    catalogCount: document.getElementById('catalog-count'),
+    emptyState: document.getElementById('empty-state'),
+    videoModal: document.getElementById('video-modal'),
+    videoModalTitle: document.getElementById('video-modal-title'),
+    videoIframe: document.getElementById('video-iframe'),
+    videoModalTags: document.getElementById('video-modal-tags'),
+    videoModalFormat: document.getElementById('video-modal-format'),
+    videoModalDesc: document.getElementById('video-modal-desc'),
+    videoModalOpenYt: document.getElementById('video-modal-open-yt'),
+    videoModalCopy: document.getElementById('video-modal-copy'),
+    videoModalClose: document.getElementById('video-modal-close'),
+    btnAdmin: document.getElementById('btn-admin'),
+    adminModal: document.getElementById('admin-modal'),
+    adminModalClose: document.getElementById('admin-modal-close'),
+    adminDriveLink: document.getElementById('admin-drive-link'),
+    inputSheetsUrl: document.getElementById('input-sheets-url'),
+    inputDriveUrl: document.getElementById('input-drive-url'),
+    adminSaveBtn: document.getElementById('admin-save-btn'),
+    adminResetBtn: document.getElementById('admin-reset-btn'),
+    toast: document.getElementById('toast')
+  };
+
+  function getSheetsApiUrl() {
+    return (localStorage.getItem(STORAGE_KEYS.SHEETS_URL) || cfg.SHEETS_API_URL || '').trim();
+  }
+
+  function getDriveRootUrl() {
+    return (localStorage.getItem(STORAGE_KEYS.DRIVE_URL) || cfg.DRIVE_ROOT_URL || 'https://drive.google.com/drive/my-drive').trim();
+  }
+
+  function applyBrandAssets() {
+    if (cfg.ASSETS) {
+      if (cfg.ASSETS.LOGO_PATH && els.brandLogoImg) {
+        els.brandLogoImg.src = cfg.ASSETS.LOGO_PATH;
+      }
+      if (cfg.ASSETS.FAVICON_PATH && els.siteFavicon) {
+        els.siteFavicon.href = cfg.ASSETS.FAVICON_PATH;
+      }
+    }
+  }
+
+  function parseBoolean(val) {
+    if (typeof val === 'boolean') return val;
+    if (typeof val === 'string') return val.trim().toUpperCase() === 'TRUE';
+    return Boolean(val);
+  }
+
+  function parseSolutions(val) {
+    if (Array.isArray(val)) {
+      return val.map((s) => String(s).trim()).filter(Boolean);
+    }
+    if (typeof val === 'string') {
+      return val
+        .split(',')
+        .map((s) => s.trim())
+        .filter(Boolean);
+    }
+    return [];
+  }
+
+  function extractYouTubeId(url) {
+    if (!url) return '';
+    try {
+      const parsed = new URL(url);
+      if (parsed.hostname.includes('youtu.be')) {
+        return parsed.pathname.replace('/', '').split('/')[0];
+      }
+      if (parsed.pathname.startsWith('/shorts/')) {
+        return parsed.pathname.split('/')[2] || '';
+      }
+      if (parsed.pathname.startsWith('/embed/')) {
+        return parsed.pathname.split('/')[2] || '';
+      }
+      return parsed.searchParams.get('v') || '';
+    } catch {
+      const match = String(url).match(/(?:v=|\/shorts\/|youtu\.be\/|\/embed\/)([A-Za-z0-9_-]{11})/);
+      return match ? match[1] : '';
+    }
+  }
+
+  function normalizeItem(raw, idx) {
+    const mediaType = String(raw.mediaType || 'Print Collateral').trim();
+    const youtubeUrl = String(raw.youtubeUrl || '').trim();
+    const driveFileId = String(raw.driveFileId || '').trim();
+    const ytId = extractYouTubeId(youtubeUrl);
+
+    let thumbnailUrl = String(raw.thumbnailUrl || '').trim();
+    if (!thumbnailUrl && ytId) {
+      thumbnailUrl = `https://img.youtube.com/vi/${ytId}/hqdefault.jpg`;
+    } else if (!thumbnailUrl && mediaType === 'Print Collateral' && driveFileId && !driveFileId.startsWith('sample-')) {
+      thumbnailUrl = `https://drive.google.com/thumbnail?id=${encodeURIComponent(driveFileId)}&sz=w800`;
+    }
+
+    let downloadUrl = String(raw.downloadUrl || '').trim();
+    if (!downloadUrl && mediaType === 'Print Collateral' && driveFileId) {
+      downloadUrl = `https://drive.google.com/uc?export=download&id=${encodeURIComponent(driveFileId)}`;
+    }
+
+    return {
+      id: String(raw.id || `ITEM-${idx + 1}`),
+      driveFileId,
+      title: String(raw.title || '제목 없음').trim(),
+      description: String(raw.description || '').trim(),
+      mediaType,
+      solutionList: parseSolutions(raw.solutions),
+      isFeatured: parseBoolean(raw.isFeatured),
+      youtubeUrl,
+      youtubeId: ytId,
+      downloadUrl,
+      thumbnailUrl,
+      createdAt: String(raw.createdAt || '')
+    };
+  }
+
+  function setStatus(text, isBackup) {
+    els.dataStatusText.textContent = text;
+    els.dataStatusPill.classList.toggle('is-backup', Boolean(isBackup));
+  }
+
+  async function loadData() {
+    const apiUrl = getSheetsApiUrl();
+
+    if (apiUrl) {
+      try {
+        setStatus('Google Sheets 동기화 중...', false);
+        const res = await fetch(apiUrl, { cache: 'no-store' });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const payload = await res.json();
+        const rows = Array.isArray(payload) ? payload : payload.items || payload.data || [];
+        state.items = rows.map(normalizeItem);
+        setStatus(`실시간 시트 연동 (${state.items.length}건)`, false);
+        renderAll();
+        return;
+      } catch (err) {
+        console.warn('Google Sheets API 호출 실패, 백업 데이터로 전환합니다:', err);
+      }
+    }
+
+    try {
+      const res = await fetch('backup_data.json', { cache: 'no-store' });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const rows = await res.json();
+      state.items = (Array.isArray(rows) ? rows : []).map(normalizeItem);
+      setStatus(apiUrl ? '시트 연결 실패 · 백업 데이터 표시' : '샘플 백업 데이터 모드', true);
+    } catch (err) {
+      console.warn('backup_data.json 로드 실패:', err);
+      state.items = [];
+      setStatus('연결된 데이터 없음', true);
+    }
+
+    renderAll();
+  }
+
+  function getFormatBadgeClass(mediaType) {
+    if (mediaType === 'Long form') return 'is-long';
+    if (mediaType === 'Short form') return 'is-short';
+    return 'is-print';
+  }
+
+  function isVideoType(mediaType) {
+    return mediaType === 'Long form' || mediaType === 'Short form';
+  }
+
+  function createCardElement(item) {
+    const card = document.createElement('article');
+    card.className = 'media-card';
+
+    const thumbWrap = document.createElement('div');
+    thumbWrap.className = 'card-thumb-wrap';
+
+    if (item.thumbnailUrl) {
+      const img = document.createElement('img');
+      img.className = 'card-thumb';
+      img.src = item.thumbnailUrl;
+      img.alt = item.title;
+      img.loading = 'lazy';
+      img.onerror = () => {
+        img.remove();
+        thumbWrap.prepend(createPlaceholder(item.mediaType));
+      };
+      thumbWrap.appendChild(img);
+    } else {
+      thumbWrap.appendChild(createPlaceholder(item.mediaType));
+    }
+
+    if (isVideoType(item.mediaType)) {
+      const overlay = document.createElement('div');
+      overlay.className = 'card-play-overlay';
+      overlay.innerHTML = '<div class="play-circle" aria-hidden="true">▶</div>';
+      thumbWrap.appendChild(overlay);
+      thumbWrap.addEventListener('click', () => openVideoModal(item));
+    } else if (item.downloadUrl) {
+      thumbWrap.addEventListener('click', () => window.open(item.downloadUrl, '_blank', 'noopener,noreferrer'));
+    }
+
+    const badgesTop = document.createElement('div');
+    badgesTop.className = 'card-badges-top';
+
+    const formatBadge = document.createElement('span');
+    formatBadge.className = `format-badge ${getFormatBadgeClass(item.mediaType)}`;
+    formatBadge.textContent = item.mediaType;
+    badgesTop.appendChild(formatBadge);
+
+    if (item.isFeatured) {
+      const starBadge = document.createElement('span');
+      starBadge.className = 'featured-star-badge';
+      starBadge.textContent = '⭐ 추천';
+      badgesTop.appendChild(starBadge);
+    }
+    thumbWrap.appendChild(badgesTop);
+
+    const body = document.createElement('div');
+    body.className = 'card-body';
+
+    const tagsEl = document.createElement('div');
+    tagsEl.className = 'solution-tags';
+    item.solutionList.forEach((sol) => {
+      const tag = document.createElement('span');
+      tag.className = 'solution-tag';
+      tag.textContent = sol;
+      tagsEl.appendChild(tag);
+    });
+
+    const titleEl = document.createElement('h3');
+    titleEl.className = 'card-title';
+    titleEl.textContent = item.title;
+
+    const descEl = document.createElement('p');
+    descEl.className = 'card-desc';
+    descEl.textContent = item.description || '등록된 요약 설명이 없습니다.';
+
+    const actions = document.createElement('div');
+    actions.className = 'card-actions';
+
+    if (isVideoType(item.mediaType)) {
+      const playBtn = document.createElement('button');
+      playBtn.type = 'button';
+      playBtn.className = 'btn btn-primary';
+      playBtn.textContent = '▶ 영상 재생';
+      playBtn.addEventListener('click', () => openVideoModal(item));
+
+      const copyBtn = document.createElement('button');
+      copyBtn.type = 'button';
+      copyBtn.className = 'btn btn-secondary';
+      copyBtn.textContent = '📋 멘트 복사';
+      copyBtn.addEventListener('click', () => copySalesPitch(item));
+
+      actions.append(playBtn, copyBtn);
+    } else {
+      const dlLink = document.createElement('a');
+      dlLink.className = 'btn btn-download';
+      dlLink.href = item.downloadUrl || '#';
+      dlLink.target = '_blank';
+      dlLink.rel = 'noopener noreferrer';
+      dlLink.textContent = '⬇ 자료 다운로드';
+      if (!item.downloadUrl) {
+        dlLink.addEventListener('click', (e) => {
+          e.preventDefault();
+          showToast('다운로드 URL이 아직 등록되지 않았습니다.');
+        });
+      }
+
+      const copyBtn = document.createElement('button');
+      copyBtn.type = 'button';
+      copyBtn.className = 'btn btn-secondary';
+      copyBtn.textContent = '📋 설명 복사';
+      copyBtn.addEventListener('click', () => copySalesPitch(item));
+
+      actions.append(dlLink, copyBtn);
+    }
+
+    body.append(tagsEl, titleEl, descEl, actions);
+    card.append(thumbWrap, body);
+    return card;
+  }
+
+  function createPlaceholder(mediaType) {
+    const box = document.createElement('div');
+    box.className = 'card-thumb-placeholder';
+    const icon = isVideoType(mediaType) ? '🎬' : '📄';
+    box.innerHTML = `
+      <span class="placeholder-icon">${icon}</span>
+      <span class="placeholder-label">${mediaType}</span>
+    `;
+    return box;
+  }
+
+  function renderFilterControls() {
+    els.solutionTabs.innerHTML = '';
+    SOLUTIONS.forEach((sol) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.role = 'tab';
+      btn.className = `solution-tab${state.selectedSolution === sol ? ' is-active' : ''}`;
+      btn.setAttribute('aria-selected', state.selectedSolution === sol ? 'true' : 'false');
+      btn.textContent = sol;
+      btn.addEventListener('click', () => {
+        state.selectedSolution = sol;
+        renderFilterControls();
+        renderCatalog();
+      });
+      els.solutionTabs.appendChild(btn);
+    });
+
+    const existingLabel = els.formatChips.querySelector('.filter-label');
+    els.formatChips.innerHTML = '';
+    if (existingLabel) els.formatChips.appendChild(existingLabel);
+
+    MEDIA_TYPES.forEach((fmt) => {
+      const chip = document.createElement('button');
+      chip.type = 'button';
+      chip.className = `format-chip${state.selectedFormat === fmt ? ' is-active' : ''}`;
+      chip.textContent = fmt;
+      chip.addEventListener('click', () => {
+        state.selectedFormat = fmt;
+        renderFilterControls();
+        renderCatalog();
+      });
+      els.formatChips.appendChild(chip);
+    });
+  }
+
+  function renderFeatured() {
+    const featuredItems = state.items.filter((item) => item.isFeatured);
+    els.featuredCount.textContent = String(featuredItems.length);
+    els.featuredGrid.innerHTML = '';
+
+    if (featuredItems.length === 0) {
+      els.featuredSection.hidden = true;
+      return;
+    }
+
+    els.featuredSection.hidden = false;
+    featuredItems.forEach((item) => {
+      els.featuredGrid.appendChild(createCardElement(item));
+    });
+  }
+
+  function renderCatalog() {
+    const query = state.searchQuery.trim().toLowerCase();
+
+    const filtered = state.items.filter((item) => {
+      const matchSolution =
+        state.selectedSolution === '전체' ||
+        item.solutionList.includes(state.selectedSolution);
+
+      const matchFormat =
+        state.selectedFormat === '전체' ||
+        item.mediaType === state.selectedFormat;
+
+      const matchSearch =
+        !query ||
+        item.title.toLowerCase().includes(query) ||
+        item.description.toLowerCase().includes(query);
+
+      return matchSolution && matchFormat && matchSearch;
+    });
+
+    els.catalogCount.textContent = String(filtered.length);
+    els.catalogGrid.innerHTML = '';
+
+    if (filtered.length === 0) {
+      els.emptyState.hidden = false;
+      return;
+    }
+
+    els.emptyState.hidden = true;
+    filtered.forEach((item) => {
+      els.catalogGrid.appendChild(createCardElement(item));
+    });
+  }
+
+  function renderAll() {
+    renderFeatured();
+    renderFilterControls();
+    renderCatalog();
+  }
+
+  function buildSalesPitchText(item) {
+    const parts = [`[${item.title}]`];
+    if (item.description) parts.push(item.description);
+    if (item.youtubeUrl) parts.push(`▶ 영상 보기: ${item.youtubeUrl}`);
+    else if (item.downloadUrl) parts.push(`📄 자료 다운로드: ${item.downloadUrl}`);
+    return parts.join('\n\n');
+  }
+
+  async function copySalesPitch(item) {
+    const text = buildSalesPitchText(item);
+    try {
+      await navigator.clipboard.writeText(text);
+      showToast('영업 멘트 및 링크가 클립보드에 복사되었습니다.');
+    } catch {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      ta.remove();
+      showToast('영업 멘트 및 링크가 복사되었습니다.');
+    }
+  }
+
+  function openVideoModal(item) {
+    state.activeModalItem = item;
+    els.videoModalTitle.textContent = item.title;
+    els.videoModalDesc.textContent = item.description || '등록된 요약 설명이 없습니다.';
+    els.videoModalOpenYt.href = item.youtubeUrl || '#';
+    els.videoModalOpenYt.style.display = item.youtubeUrl ? 'inline-flex' : 'none';
+
+    els.videoModalFormat.textContent = item.mediaType;
+    els.videoModalFormat.className = `format-badge ${getFormatBadgeClass(item.mediaType)}`;
+
+    els.videoModalTags.innerHTML = '';
+    item.solutionList.forEach((sol) => {
+      const tag = document.createElement('span');
+      tag.className = 'solution-tag';
+      tag.textContent = sol;
+      els.videoModalTags.appendChild(tag);
+    });
+
+    if (item.youtubeId) {
+      els.videoIframe.src = `https://www.youtube.com/embed/${item.youtubeId}?autoplay=1&rel=0`;
+    } else {
+      els.videoIframe.src = '';
+      showToast('유효한 유튜브 URL이 없어 임베드를 표시할 수 없습니다.');
+    }
+
+    els.videoModal.classList.add('is-open');
+  }
+
+  function closeVideoModal() {
+    els.videoModal.classList.remove('is-open');
+    els.videoIframe.src = '';
+    state.activeModalItem = null;
+  }
+
+  function openAdminModal() {
+    els.inputSheetsUrl.value = getSheetsApiUrl();
+    els.inputDriveUrl.value = getDriveRootUrl();
+    els.adminDriveLink.href = getDriveRootUrl();
+    els.adminModal.classList.add('is-open');
+  }
+
+  function closeAdminModal() {
+    els.adminModal.classList.remove('is-open');
+  }
+
+  let toastTimer = null;
+  function showToast(message) {
+    els.toast.textContent = message;
+    els.toast.classList.add('is-visible');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => {
+      els.toast.classList.remove('is-visible');
+    }, 2600);
+  }
+
+  function bindEvents() {
+    els.searchInput.addEventListener('input', (e) => {
+      state.searchQuery = e.target.value;
+      els.searchClear.classList.toggle('is-visible', Boolean(state.searchQuery));
+      renderCatalog();
+    });
+
+    els.searchClear.addEventListener('click', () => {
+      state.searchQuery = '';
+      els.searchInput.value = '';
+      els.searchClear.classList.remove('is-visible');
+      renderCatalog();
+      els.searchInput.focus();
+    });
+
+    els.videoModalClose.addEventListener('click', closeVideoModal);
+    els.videoModal.addEventListener('click', (e) => {
+      if (e.target === els.videoModal) closeVideoModal();
+    });
+
+    els.videoModalCopy.addEventListener('click', () => {
+      if (state.activeModalItem) copySalesPitch(state.activeModalItem);
+    });
+
+    els.btnAdmin.addEventListener('click', openAdminModal);
+    els.adminModalClose.addEventListener('click', closeAdminModal);
+    els.adminModal.addEventListener('click', (e) => {
+      if (e.target === els.adminModal) closeAdminModal();
+    });
+
+    els.adminSaveBtn.addEventListener('click', () => {
+      const sheetsVal = els.inputSheetsUrl.value.trim();
+      const driveVal = els.inputDriveUrl.value.trim();
+
+      if (sheetsVal) localStorage.setItem(STORAGE_KEYS.SHEETS_URL, sheetsVal);
+      else localStorage.removeItem(STORAGE_KEYS.SHEETS_URL);
+
+      if (driveVal) localStorage.setItem(STORAGE_KEYS.DRIVE_URL, driveVal);
+      else localStorage.removeItem(STORAGE_KEYS.DRIVE_URL);
+
+      closeAdminModal();
+      showToast('설정이 저장되었습니다. 데이터를 다시 불러옵니다.');
+      loadData();
+    });
+
+    els.adminResetBtn.addEventListener('click', () => {
+      localStorage.removeItem(STORAGE_KEYS.SHEETS_URL);
+      localStorage.removeItem(STORAGE_KEYS.DRIVE_URL);
+      els.inputSheetsUrl.value = cfg.SHEETS_API_URL || '';
+      els.inputDriveUrl.value = cfg.DRIVE_ROOT_URL || '';
+      els.adminDriveLink.href = getDriveRootUrl();
+      showToast('기본 설정(config.js)으로 복원되었습니다.');
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        closeVideoModal();
+        closeAdminModal();
+      }
+    });
+  }
+
+  applyBrandAssets();
+  bindEvents();
+  loadData();
+})();

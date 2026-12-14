@@ -1,330 +1,181 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>MEGAGEN 미디어 라운지</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <!-- 외부 데이터 스크립트 연결 -->
-  <script src="videos-data.js"></script>
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-  <style>
-    @import url('https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css');
-    body { font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, sans-serif; }
-    .aspect-video-box { position: relative; padding-bottom: 56.25%; }
-  </style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MEGAGEN 국내영업본부 미디어·자료 쇼룸</title>
+  <link id="site-favicon" rel="icon" href="assets/favicon.ico" />
+  <link rel="stylesheet" href="styles.css" />
 </head>
-<body class="bg-white text-slate-800 antialiased selection:bg-sky-500 selection:text-white">
-
-  <!-- 반응형 네비게이션 헤더 -->
-  <header class="border-b border-slate-100 sticky top-0 bg-white/95 backdrop-blur-md z-30 w-full shadow-sm">
-    <div class="w-full px-4 sm:px-8 xl:px-12 py-3.5 sm:py-0 sm:h-24 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 sm:gap-0">
-      
-      <!-- 상단: 로고 및 타이틀 -->
-      <div class="flex items-center justify-between w-full sm:w-auto">
-        <a href="index.html" class="flex items-center gap-2 sm:gap-3.5 hover:opacity-90 transition cursor-pointer">
-          <img src="megagen_logo.png" alt="MEGAGEN" class="h-6 sm:h-8 md:h-9 w-auto object-contain" onerror="this.onerror=null; this.src='images/megagen_logo.png';">
-          <span class="text-slate-200 font-light text-lg sm:text-2xl">|</span>
-          <span class="text-base sm:text-lg md:text-xl font-bold text-slate-800 tracking-tight whitespace-nowrap">국내영업 미디어 라운지</span>
-        </a>
-        
-        <!-- 모바일 전용 관리자 링크 -->
-        <a href="admin.html" class="sm:hidden px-3 py-1.5 text-xs font-semibold text-slate-600 bg-slate-50 border border-slate-200 rounded-lg flex items-center gap-1.5 shadow-sm">
-          <i class="fa-solid fa-gear"></i> 관리자
-        </a>
-      </div>
-
-      <!-- 하단/우측: 검색창 및 PC 관리자 버튼 -->
-      <div class="flex items-center gap-3 w-full sm:w-auto">
-        <div class="relative flex-1 sm:w-72 xl:w-96">
-          <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs sm:text-sm"></i>
-          <input type="text" id="searchInput" onkeyup="filterCards()" placeholder="제품, 술식, 원장님 검색..." 
-            class="w-full pl-9 sm:pl-11 pr-4 py-2 sm:py-2.5 bg-slate-50 border border-slate-200 rounded-full text-xs sm:text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-sky-500/20 focus:border-sky-500 transition">
+<body>
+  <!-- 상단 브랜드 헤더 -->
+  <header class="site-header">
+    <div class="container header-inner">
+      <div class="brand-area">
+        <div id="brand-logo-wrap" class="brand-logo-wrap">
+          <img
+            id="brand-logo-img"
+            class="brand-logo"
+            src="assets/logo.png"
+            alt="MEGAGEN 로고"
+            onerror="document.getElementById('brand-logo-wrap').classList.add('is-fallback')"
+          />
+          <span class="brand-logo-fallback">MEGAGEN</span>
         </div>
-        <!-- PC 전용 관리자 버튼 -->
-        <a href="admin.html" class="hidden sm:flex px-4 sm:px-5 py-2 sm:py-2.5 text-xs sm:text-sm font-semibold text-slate-600 hover:text-sky-600 hover:bg-slate-50 rounded-full border border-slate-200 transition items-center gap-2 shadow-sm whitespace-nowrap">
-          <i class="fa-solid fa-gear"></i> 관리자
-        </a>
+        <div class="brand-titles">
+          <div class="brand-eyebrow">Domestic Sales Division · Media Showroom</div>
+          <h1 class="brand-title">메가젠 국내영업본부 미디어·자료 허브</h1>
+        </div>
       </div>
-    </div>
 
-    <!-- 카테고리 탭 -->
-    <div id="categoryNav" class="w-full px-4 sm:px-8 xl:px-12 flex gap-6 sm:gap-10 text-sm sm:text-lg font-medium overflow-x-auto scrollbar-none border-t border-slate-100">
+      <div class="header-actions">
+        <div id="data-status-pill" class="data-status-pill">
+          <span class="data-status-dot"></span>
+          <span id="data-status-text">데이터 불러오는 중...</span>
+        </div>
+        <button id="btn-admin" class="btn-admin" type="button" title="구글 드라이브 폴더 이동 및 연동 설정">
+          ⚙️ 관리자
+        </button>
+      </div>
     </div>
   </header>
 
-  <!-- 메인 레이아웃 -->
-  <main class="w-full px-4 sm:px-8 xl:px-12 py-6 sm:py-10 space-y-8 sm:space-y-12">
-    
-    <!-- 1. 홈 화면 고정(Pinned) 영상 섹션 -->
-    <section id="pinnedSection" class="hidden">
-      <div class="flex items-center gap-2 mb-4 sm:mb-6 border-b border-slate-100 pb-2.5">
-        <span class="w-2 sm:w-2.5 h-5 sm:h-6 bg-sky-600 rounded-full inline-block"></span>
-        <h2 class="text-base sm:text-xl font-bold text-slate-900 tracking-tight flex items-center gap-1.5 sm:gap-2">
-          <span>⭐</span> 주요 추천 영상
+  <main class="container main-content">
+    <!-- 상시 노출 섹션: ⭐ 주요 추천 콘텐츠 -->
+    <section id="featured-section" class="featured-section" aria-label="주요 추천 콘텐츠">
+      <div class="section-header">
+        <h2 class="section-title">
+          ⭐ 주요 추천 콘텐츠
+          <span id="featured-count" class="section-count">0</span>
         </h2>
-        <span class="text-[10px] sm:text-xs text-sky-600 font-semibold bg-sky-50 px-2 sm:px-2.5 py-0.5 sm:py-1 rounded-full ml-1">상시 노출</span>
+        <span class="featured-badge-note">영업본부 핵심 추천 자료 상시 고정</span>
       </div>
-      <div id="pinnedGrid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 2xl:grid-cols-5 gap-5 sm:gap-8 xl:gap-10">
+      <div id="featured-grid" class="card-grid"></div>
+    </section>
+
+    <!-- 2중 필터 및 실시간 검색 -->
+    <section class="filter-panel" aria-label="콘텐츠 필터 및 검색">
+      <div class="filter-top-row">
+        <div id="solution-tabs" class="solution-tabs" role="tablist" aria-label="솔루션별 필터"></div>
+      </div>
+      <div class="filter-bottom-row">
+        <div id="format-chips" class="format-chips" role="group" aria-label="포맷별 필터">
+          <span class="filter-label">포맷</span>
+        </div>
+        <div class="search-box">
+          <span class="search-icon" aria-hidden="true">🔍</span>
+          <input
+            id="search-input"
+            class="search-input"
+            type="search"
+            placeholder="제목 또는 영업 설명 키워드 검색..."
+            aria-label="제목 또는 설명 검색"
+          />
+          <button id="search-clear" class="search-clear" type="button" aria-label="검색어 지우기">✕</button>
+        </div>
       </div>
     </section>
 
-    <!-- 2. 일반 영상 카드 그리드 -->
-    <section>
-      <div id="sectionTitle" class="text-base sm:text-xl font-bold text-slate-900 mb-4 sm:mb-6 flex items-center gap-2">
-        <span>전체 영상</span>
+    <!-- 전체 / 필터링된 콘텐츠 목록 -->
+    <section aria-label="전체 미디어 및 자료 목록">
+      <div class="section-header">
+        <h2 class="section-title">
+          📂 솔루션별 전체 자료
+          <span id="catalog-count" class="section-count">0</span>
+        </h2>
       </div>
-      <div id="videoGrid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 2xl:grid-cols-5 gap-5 sm:gap-8 xl:gap-10">
+      <div id="catalog-grid" class="card-grid"></div>
+      <div id="empty-state" class="empty-state" hidden>
+        <div class="empty-state-icon">📭</div>
+        <p>선택한 조건에 맞는 미디어·자료가 없습니다.</p>
       </div>
     </section>
   </main>
 
-  <!-- 비디오 스트리밍 모달 -->
-  <div id="videoModal" class="fixed inset-0 bg-slate-900/80 backdrop-blur-sm hidden z-50 flex items-center justify-center p-3 sm:p-4">
-    <div class="bg-black rounded-2xl sm:rounded-3xl w-full max-w-5xl overflow-hidden shadow-2xl relative">
-      <button onclick="closeModal()" class="absolute top-4 right-5 sm:top-5 sm:right-6 text-white/70 hover:text-white text-2xl sm:text-3xl z-20 transition">
-        <i class="fa-solid fa-xmark"></i>
-      </button>
-      <div class="aspect-video w-full">
-        <iframe id="videoIframe" class="w-full h-full" src="" frameborder="0" allowfullscreen allow="autoplay"></iframe>
+  <!-- 유튜브 재생 및 영업 멘트 모달 -->
+  <div id="video-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="video-modal-title">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h3 id="video-modal-title" class="modal-title">영상 재생</h3>
+        <button id="video-modal-close" class="modal-close" type="button" aria-label="닫기">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="video-frame-wrap">
+          <iframe
+            id="video-iframe"
+            src=""
+            title="YouTube video player"
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+            allowfullscreen
+          ></iframe>
+        </div>
+        <div class="modal-meta-row">
+          <div id="video-modal-tags" class="solution-tags"></div>
+          <span id="video-modal-format" class="format-badge"></span>
+        </div>
+        <div id="video-modal-desc" class="modal-desc-box"></div>
+      </div>
+      <div class="modal-footer">
+        <a id="video-modal-open-yt" class="btn btn-secondary" href="#" target="_blank" rel="noopener noreferrer">
+          ↗ 유튜브에서 열기
+        </a>
+        <button id="video-modal-copy" class="btn btn-primary" type="button">
+          📋 영업 멘트/설명 복사
+        </button>
       </div>
     </div>
   </div>
 
-  <script>
-    const defaultRawCategories = [
-      { name: "전체", isVisible: true },
-      { name: "신제품", isVisible: true },
-      { name: "임플란트 솔루션", isVisible: true },
-      { name: "디지털 솔루션", isVisible: true },
-      { name: "바이오레이즈 솔루션", isVisible: true },
-      { name: "엔도 솔루션", isVisible: true },
-      { name: "장비 및 재료·재생", isVisible: true }
-    ];
-
-    // 외부 videos-data.js 에서 initialVideos를 가져옵니다.
-    let rawDefaultVideos = typeof initialVideos !== 'undefined' ? initialVideos : [];
-
-    let savedCats = JSON.parse(localStorage.getItem('megagen_categories'));
-    let categories = [];
-    if (!savedCats) {
-      categories = defaultRawCategories;
-    } else {
-      categories = savedCats.map(c => {
-        if (typeof c === 'string') return { name: c, isVisible: true };
-        return { name: c.name, isVisible: c.isVisible !== false };
-      });
-    }
-
-    // 외부 videos-data.js 목록이 있으면 브라우저 예전 캐시를 덮어씌워 최신 데이터 강제 동기화
-    let videos = (rawDefaultVideos && rawDefaultVideos.length > 0)
-    ? rawDefaultVideos
-    : (JSON.parse(localStorage.getItem('megagen_videos')) || []);
-
-      localStorage.setItem('megagen_videos', JSON.stringify(videos));
-
-    let currentCategory = "전체";
-
-    function renderCategoryNav() {
-      const nav = document.getElementById('categoryNav');
-      if (!nav) return;
-      nav.innerHTML = "";
-
-      // isVisible !== false 인 카테고리만 동적 노출 ('전체' 포함)
-      const visibleCategories = categories.filter(c => c.isVisible !== false);
-
-      // 현재 선택된 카테고리가 숨김 상태가 되었다면 첫 번째 노출 카테고리로 자동 전환
-      if (!visibleCategories.some(c => c.name === currentCategory)) {
-        currentCategory = visibleCategories.length > 0 ? visibleCategories[0].name : "전체";
-      }
-
-      visibleCategories.forEach(cat => {
-        const isActive = currentCategory === cat.name;
-        nav.innerHTML += `
-          <button type="button" onclick="filterCategory('${cat.name}')" 
-            class="category-btn ${isActive ? 'text-sky-600 border-b-2 border-sky-600 font-bold' : 'text-slate-500 hover:text-slate-900 font-semibold'} pb-3.5 transition pt-2 sm:pt-3 whitespace-nowrap text-sm sm:text-lg" 
-            data-cat="${cat.name}">
-            ${cat.name}
-          </button>
-        `;
-      });
-    }
-
-    function createCardHTML(v, isPinnedBadge = false) {
-      if(v.status === 'locked') {
-        return `
-          <div class="video-card bg-slate-50/70 rounded-2xl border border-dashed border-slate-200 aspect-video-box relative overflow-hidden group">
-            <div class="absolute inset-0 flex flex-col items-center justify-center p-4 sm:p-6 text-center">
-              <div class="w-10 h-10 sm:w-12 sm:h-12 rounded-full bg-white border border-slate-200 flex items-center justify-center text-slate-400 mb-2 sm:mb-3 shadow-sm">
-                <i class="fa-solid fa-lock text-sm sm:text-base"></i>
-              </div>
-              <span class="text-[10px] sm:text-xs font-bold text-sky-600 uppercase tracking-widest mb-1">${v.category}</span>
-              <h4 class="text-sm sm:text-base font-bold text-slate-700 line-clamp-1">${v.title}</h4>
-              <p class="text-xs sm:text-sm text-slate-400 mt-1">콘텐츠 오픈 준비 중입니다</p>
-            </div>
-          </div>
-        `;
-      }
-
-      return `
-        <div class="video-card group flex flex-col justify-between relative bg-white border border-slate-100 rounded-2xl p-2.5 sm:p-3 hover:border-slate-200 hover:shadow-md transition duration-300">
-          <div class="aspect-video w-full rounded-xl overflow-hidden relative bg-slate-100 cursor-pointer mb-2.5 sm:mb-3.5 shadow-sm" onclick="playVideoById(${v.id})">
-            <img src="${v.thumbUrl || 'https://images.unsplash.com/photo-1579684385127-1ef15d508118?w=800&auto=format&fit=crop&q=80'}" alt="" class="w-full h-full object-cover group-hover:scale-105 transition duration-500">
-            <div class="absolute inset-0 bg-slate-950/20 group-hover:bg-slate-950/40 transition duration-300 flex items-center justify-center">
-              <div class="w-11 h-11 sm:w-14 sm:h-14 rounded-full bg-white/95 backdrop-blur-md flex items-center justify-center text-slate-900 shadow-xl transform group-hover:scale-110 transition duration-300">
-                <i class="fa-solid fa-play ml-0.5 text-xs sm:text-base text-sky-600"></i>
-              </div>
-            </div>
-
-            <!-- 뱃지 영역 -->
-            <div class="absolute top-2 left-2 sm:top-2.5 sm:left-2.5 flex flex-col gap-1">
-              ${isPinnedBadge ? `
-                <span class="bg-sky-600 text-white text-[10px] sm:text-[11px] font-bold px-2 py-0.5 rounded-md shadow-md flex items-center gap-1">
-                  <i class="fa-solid fa-thumbtack text-[8px] sm:text-[9px]"></i> 추천 고정
-                </span>
-              ` : ''}
-              ${v.isNew ? `
-                <span class="bg-amber-500 text-white text-[10px] sm:text-[11px] font-extrabold px-2 py-0.5 rounded-md shadow-md flex items-center gap-1">
-                  <i class="fa-solid fa-bolt text-[8px] sm:text-[9px]"></i> NEW
-                </span>
-              ` : ''}
-            </div>
-          </div>
-
-          <div class="px-1 mb-3 sm:mb-4 flex-1">
-            <span class="text-[11px] sm:text-xs font-semibold text-sky-600 tracking-tight">${v.category}</span>
-            <h3 class="text-sm sm:text-base font-bold text-slate-900 mt-0.5 sm:mt-1 leading-snug group-hover:text-sky-600 transition line-clamp-1">${v.title}</h3>
-            <p class="text-xs sm:text-sm text-slate-500 mt-1 line-clamp-1 font-normal">${v.desc || ''}</p>
-          </div>
-
-          <div class="grid grid-cols-3 gap-1 sm:gap-1.5 pt-2.5 sm:pt-3 border-t border-slate-100">
-            <button onclick="playVideoById(${v.id})" class="py-2 px-1 bg-sky-50 hover:bg-sky-600 text-sky-700 hover:text-white rounded-lg text-[11px] sm:text-xs font-bold transition flex items-center justify-center gap-1">
-              <i class="fa-solid fa-play text-[9px] sm:text-[10px]"></i> 바로보기
-            </button>
-            <button onclick="shareKakaoById(${v.id})" class="py-2 px-1 bg-amber-50 hover:bg-amber-400 text-amber-900 rounded-lg text-[11px] sm:text-xs font-bold transition flex items-center justify-center gap-1">
-              <i class="fa-solid fa-comment text-[10px] sm:text-[11px]"></i> 카톡 전송
-            </button>
-            <a href="${v.downloadUrl || v.videoUrl}" download class="py-2 px-1 bg-slate-50 hover:bg-slate-200 text-slate-700 rounded-lg text-[11px] sm:text-xs font-bold transition flex items-center justify-center gap-1 text-center">
-              <i class="fa-solid fa-arrow-down text-[9px] sm:text-[10px]"></i> 다운로드
-            </a>
-          </div>
+  <!-- 관리자 설정 및 드라이브 이동 모달 -->
+  <div id="admin-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="admin-modal-title">
+    <div class="modal-dialog is-compact">
+      <div class="modal-header">
+        <h3 id="admin-modal-title" class="modal-title">⚙️ 쇼룸 관리자 설정</h3>
+        <button id="admin-modal-close" class="modal-close" type="button" aria-label="닫기">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label class="form-label">원본 자료 업로드 (Google Drive)</label>
+          <a id="admin-drive-link" class="btn btn-primary" href="#" target="_blank" rel="noopener noreferrer" style="width: 100%;">
+            📁 MEGAGEN_국내영업_미디어허브 드라이브 열기
+          </a>
+          <p class="form-help">새 영상 또는 PDF를 해당 솔루션 폴더에 업로드하면 자동화 스크립트가 쇼룸에 반영합니다.</p>
         </div>
-      `;
-    }
 
-    function renderGrid() {
-      const grid = document.getElementById('videoGrid');
-      const pinnedGrid = document.getElementById('pinnedGrid');
-      const pinnedSection = document.getElementById('pinnedSection');
-      const sectionTitle = document.getElementById('sectionTitle');
+        <hr style="border: 0; border-top: 1px solid var(--mg-border); margin: 18px 0;" />
 
-      grid.innerHTML = "";
-      pinnedGrid.innerHTML = "";
+        <div class="form-group">
+          <label class="form-label" for="input-sheets-url">Google Sheets 웹 앱(JSON API) URL</label>
+          <input
+            id="input-sheets-url"
+            class="form-input"
+            type="url"
+            placeholder="https://script.google.com/macros/s/.../exec"
+          />
+          <p class="form-help">비워두면 <code>config.js</code>의 기본 URL 또는 <code>backup_data.json</code>을 사용합니다.</p>
+        </div>
 
-      const visibleVideos = videos.filter(v => v.isVisible !== false);
+        <div class="form-group" style="margin-bottom: 0;">
+          <label class="form-label" for="input-drive-url">Google Drive 루트 폴더 URL</label>
+          <input
+            id="input-drive-url"
+            class="form-input"
+            type="url"
+            placeholder="https://drive.google.com/drive/folders/..."
+          />
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button id="admin-reset-btn" class="btn btn-secondary" type="button">기본값 복원</button>
+        <button id="admin-save-btn" class="btn btn-primary" type="button">저장 후 새로고침</button>
+      </div>
+    </div>
+  </div>
 
-      if (currentCategory === "전체") {
-        const pinnedVideos = visibleVideos.filter(v => v.isPinned);
-        if (pinnedVideos.length > 0) {
-          pinnedSection.classList.remove('hidden');
-          pinnedVideos.forEach(v => {
-            pinnedGrid.innerHTML += createCardHTML(v, true);
-          });
-        } else {
-          pinnedSection.classList.add('hidden');
-        }
-        sectionTitle.innerText = "전체 영상 목록";
-      } else {
-        pinnedSection.classList.add('hidden');
-        const count = visibleVideos.filter(v => currentCategory === "신제품" ? (v.category === "신제품" || v.isNew) : v.category === currentCategory).length;
-        sectionTitle.innerText = `${currentCategory} (${count})`;
-      }
+  <!-- 토스트 알림 -->
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
-      const filtered = visibleVideos.filter(v => {
-        if (currentCategory === "전체") return true;
-        if (currentCategory === "신제품") return v.category === "신제품" || v.isNew === true;
-        return v.category === currentCategory;
-      });
-
-      if (filtered.length === 0) {
-        grid.innerHTML = `
-          <div class="col-span-full py-16 sm:py-24 text-center text-slate-400">
-            <i class="fa-regular fa-folder-open text-3xl sm:text-4xl mb-3 sm:mb-4 block"></i>
-            <span class="text-sm sm:text-base">등록된 영상이 없습니다.</span>
-          </div>
-        `;
-        return;
-      }
-
-      filtered.forEach(v => {
-        grid.innerHTML += createCardHTML(v, false);
-      });
-    }
-
-    function filterCategory(cat) {
-      currentCategory = cat;
-      renderCategoryNav();
-      renderGrid();
-    }
-
-    function filterCards() {
-      const q = document.getElementById('searchInput').value.toLowerCase();
-      document.querySelectorAll('.video-card').forEach(card => {
-        card.style.display = card.innerText.toLowerCase().includes(q) ? "" : "none";
-      });
-    }
-
-    function playVideoById(id) {
-      const v = videos.find(item => item.id === id);
-      if(!v || !v.videoUrl) return;
-      document.getElementById('videoIframe').src = v.videoUrl + "?autoplay=1";
-      document.getElementById('videoModal').classList.remove('hidden');
-    }
-
-    function closeModal() {
-      document.getElementById('videoIframe').src = "";
-      document.getElementById('videoModal').classList.add('hidden');
-    }
-
-    function shareKakaoById(id) {
-      const v = videos.find(item => item.id === id);
-      if(!v) return;
-
-      const title = v.title || "영상";
-      const url = v.videoUrl || "";
-      const msg = v.shareMsg ? v.shareMsg.trim() : `[${title}]`;
-      const copyText = `${msg}\n\n▶ 영상 링크: ${url}`;
-
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(copyText).then(() => {
-          alert(`[원장님 전송용 메시지 복사 완료]\n\n${copyText}\n\n카카오톡 대화방에 붙여넣기 하시면 됩니다.`);
-        }).catch(() => {
-          fallbackCopyText(copyText);
-        });
-      } else {
-        fallbackCopyText(copyText);
-      }
-    }
-
-    function fallbackCopyText(text) {
-      const textArea = document.createElement("textarea");
-      textArea.value = text;
-      textArea.style.position = "fixed";
-      textArea.style.left = "-9999px";
-      document.body.appendChild(textArea);
-      textArea.focus();
-      textArea.select();
-      try {
-        document.execCommand('copy');
-        alert(`[원장님 전송용 메시지 복사 완료]\n\n${text}\n\n카카오톡 대화방에 붙여넣기 하시면 됩니다.`);
-      } catch (err) {
-        prompt("아래 텍스트를 직접 복사하세요:", text);
-      }
-      document.body.removeChild(textArea);
-    }
-
-    renderCategoryNav();
-    renderGrid();
-  </script>
+  <script src="config.js"></script>
+  <script src="app.js"></script>
 </body>
 </html>

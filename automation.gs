@@ -1,0 +1,579 @@
+/**
+ * ============================================================================
+ * MEGAGEN 국내영업본부 미디어·자료 쇼룸 완전 자동화 스크립트 (Google Apps Script)
+ * ============================================================================
+ * [사전 준비]
+ * 1. Apps Script 편집기 > '서비스'에서 아래 고급 서비스 추가:
+ *    - Drive (Drive API v3)
+ *    - YouTube (YouTube Data API v3)
+ * 2. 프로젝트 설정 > 스크립트 속성에 아래 키 등록:
+ *    - GEMINI_API_KEY   : Google AI Studio Gemini API 키
+ *    - ROOT_FOLDER_ID   : 'MEGAGEN_국내영업_미디어허브' 구글 드라이브 폴더 ID
+ *    - SPREADSHEET_ID   : 데이터가 기록될 Google Sheets 문서 ID
+ *    - SHEET_NAME       : 시트 탭 이름 (미설정 시 'ShowroomData' 사용)
+ *    - YT_CLIENT_ID     : YouTube 브랜드 채널 OAuth2 Client ID
+ *    - YT_CLIENT_SECRET : YouTube 브랜드 채널 OAuth2 Client Secret
+ *    - YT_REFRESH_TOKEN : YouTube 브랜드 채널 OAuth2 Refresh Token
+ * 3. 최초 1회 setupInitialSheet() 실행 후, syncMediaHub()에 시간 기반 트리거 등록.
+ * 4. 웹 앱으로 배포(액세스 권한: 모든 사용자)하여 생성된 URL을 프론트엔드 config.js의
+ *    SHEETS_API_URL에 입력.
+ */
+
+const FEATURED_FOLDER_NAME = '00_Featured';
+const VALID_SOLUTIONS = [
+  'Accelerated Loading Solution',
+  'Molar Immediate Solution',
+  'Full Mouth Solution',
+  'Waterlase_Biolase',
+  'ENDO Solution'
+];
+const VALID_MEDIA_TYPES = ['Print Collateral', 'Long form', 'Short form'];
+
+const SHEET_HEADERS = [
+  'id',
+  'driveFileId',
+  'title',
+  'description',
+  'mediaType',
+  'solutions',
+  'isFeatured',
+  'youtubeUrl',
+  'downloadUrl',
+  'thumbnailUrl',
+  'createdAt'
+];
+
+/**
+ * 스크립트 속성 로드 헬퍼
+ */
+function getConfig_() {
+  const props = PropertiesService.getScriptProperties();
+  const rootFolderId = props.getProperty('ROOT_FOLDER_ID');
+  const spreadsheetId = props.getProperty('SPREADSHEET_ID');
+  const geminiApiKey = props.getProperty('GEMINI_API_KEY');
+  const sheetName = props.getProperty('SHEET_NAME') || 'ShowroomData';
+
+  if (!rootFolderId || !spreadsheetId) {
+    throw new Error('스크립트 속성에 ROOT_FOLDER_ID 및 SPREADSHEET_ID를 설정해주세요.');
+  }
+  return { rootFolderId, spreadsheetId, geminiApiKey, sheetName };
+}
+
+/**
+ * 최초 1회 시트 헤더 초기화
+ */
+function setupInitialSheet() {
+  const { spreadsheetId, sheetName } = getConfig_();
+  const ss = SpreadsheetApp.openById(spreadsheetId);
+  let sheet = ss.getSheetByName(sheetName);
+  if (!sheet) {
+    sheet = ss.insertSheet(sheetName);
+  }
+  if (sheet.getLastRow() === 0) {
+    sheet.appendRow(SHEET_HEADERS);
+    sheet.getRange(1, 1, 1, SHEET_HEADERS.length).setFontWeight('bold');
+    sheet.setFrozenRows(1);
+  }
+}
+
+/**
+ * 프론트엔드 연동용 JSON API 엔드포인트 (GET)
+ */
+function doGet() {
+  const { spreadsheetId, sheetName } = getConfig_();
+  const ss = SpreadsheetApp.openById(spreadsheetId);
+  const sheet = ss.getSheetByName(sheetName);
+  if (!sheet || sheet.getLastRow() <= 1) {
+    return ContentService.createTextOutput(JSON.stringify({ status: 'ok', items: [] }))
+      .setMimeType(ContentService.MimeType.JSON);
+  }
+
+  const values = sheet.getDataRange().getValues();
+  const headers = values[0];
+  const items = values.slice(1).map((row) => {
+    const obj = {};
+    headers.forEach((h, i) => {
+      obj[h] = row[i];
+    });
+    return obj;
+  });
+
+  return ContentService.createTextOutput(
+    JSON.stringify({
+      status: 'ok',
+      updatedAt: new Date().toISOString(),
+      items: items
+    })
+  ).setMimeType(ContentService.MimeType.JSON);
+}
+
+/**
+ * 메인 동기화 함수 (시간 기반 트리거로 주기적 실행 권장)
+ */
+function syncMediaHub() {
+  const config = getConfig_();
+  setupInitialSheet();
+
+  const ss = SpreadsheetApp.openById(config.spreadsheetId);
+  const sheet = ss.getSheetByName(config.sheetName);
+  const sheetIndex = loadSheetIndex_(sheet);
+
+  const rootFolder = DriveApp.getFolderById(config.rootFolderId);
+  const subFolders = rootFolder.getFolders();
+
+  while (subFolders.hasNext()) {
+    const folder = subFolders.next();
+    const folderName = folder.getName().trim();
+
+    if (folderName === FEATURED_FOLDER_NAME) {
+      scanFolderRecursive_(folder, null, true, null, sheet, sheetIndex, config);
+    } else {
+      const solutionName = resolveSolutionName_(folderName);
+      if (solutionName) {
+        scanFolderRecursive_(folder, solutionName, false, null, sheet, sheetIndex, config);
+      }
+    }
+  }
+}
+
+/**
+ * 드라이브 폴더명에서 앞쪽 번호 접두사(예: '01_', '05_', '5. ')를 제거
+ */
+function stripNumberPrefix_(name) {
+  return String(name || '').replace(/^\d+[._\-\s]+/, '').trim();
+}
+
+/**
+ * 드라이브 폴더명을 표준 솔루션명으로 매칭
+ */
+function resolveSolutionName_(folderName) {
+  const normalized = stripNumberPrefix_(folderName);
+  return VALID_SOLUTIONS.indexOf(normalized) !== -1 ? normalized : null;
+}
+
+/**
+ * 드라이브 폴더명을 표준 포맷명(Print Collateral / Long form / Short form)으로 매칭
+ */
+function resolveMediaType_(folderName) {
+  const normalized = stripNumberPrefix_(folderName);
+  return VALID_MEDIA_TYPES.indexOf(normalized) !== -1 ? normalized : null;
+}
+
+/**
+ * 솔루션/Featured 폴더 및 하위 포맷 폴더 재귀 스캔
+ */
+function scanFolderRecursive_(folder, solutionName, isFeaturedFolder, inheritedMediaType, sheet, sheetIndex, config) {
+  // 하위 폴더가 포맷명(01_Print Collateral / Long form / Short form 등)인 경우 숫자 접두사 제거 후 매칭
+  const childFolders = folder.getFolders();
+  while (childFolders.hasNext()) {
+    const child = childFolders.next();
+    const childName = child.getName().trim();
+    const matchedMediaType = resolveMediaType_(childName);
+    const nextMediaType = matchedMediaType || inheritedMediaType;
+    scanFolderRecursive_(child, solutionName, isFeaturedFolder, nextMediaType, sheet, sheetIndex, config);
+  }
+
+  const files = folder.getFiles();
+  while (files.hasNext()) {
+    const file = files.next();
+    const mimeType = file.getMimeType();
+    const isShortcut = mimeType === 'application/vnd.google-apps.shortcut';
+
+    // 바로가기인 경우 원본 fileId 추출
+    let targetFileId = file.getId();
+    if (isShortcut) {
+      targetFileId = resolveShortcutTargetId_(file.getId());
+      if (!targetFileId) continue;
+    }
+
+    const existing = sheetIndex[targetFileId];
+
+    if (existing) {
+      // 이미 시트에 등록된 원본 파일인 경우: 태그 병합 또는 Featured 업데이트
+      let changed = false;
+      if (solutionName) {
+        const merged = mergeSolutionTag_(existing.solutions, solutionName);
+        if (merged !== existing.solutions) {
+          existing.solutions = merged;
+          sheet.getRange(existing.rowNumber, SHEET_HEADERS.indexOf('solutions') + 1).setValue(merged);
+          changed = true;
+        }
+      }
+      if (isFeaturedFolder && !existing.isFeatured) {
+        existing.isFeatured = true;
+        sheet.getRange(existing.rowNumber, SHEET_HEADERS.indexOf('isFeatured') + 1).setValue(true);
+        changed = true;
+      }
+      if (changed) {
+        Logger.log('기존 행 업데이트 완료: ' + targetFileId);
+      }
+      continue;
+    }
+
+    // 바로가기만 있고 원본이 아직 등록 전이라면 원본 파일 메타데이터로 처리
+    const targetFile = isShortcut ? DriveApp.getFileById(targetFileId) : file;
+    const targetMime = targetFile.getMimeType();
+    const mediaType = inheritedMediaType || detectMediaType_(targetFile.getName(), targetMime);
+
+    if (!mediaType) {
+      Logger.log('지원하지 않는 파일 형식 스킵: ' + targetFile.getName() + ' (' + targetMime + ')');
+      continue;
+    }
+
+    // Gemini 멀티모달 분석으로 제목 및 원장님 전달용 3줄 요약 추출
+    const aiMeta = analyzeWithGemini_(targetFile, mediaType, solutionName, config.geminiApiKey);
+
+    let youtubeUrl = '';
+    let downloadUrl = '';
+    let thumbnailUrl = '';
+
+    if (mediaType === 'Long form' || mediaType === 'Short form') {
+      const ytResult = uploadToYouTubeUnlisted_(targetFile, aiMeta.title, aiMeta.description, mediaType);
+      youtubeUrl = ytResult.youtubeUrl;
+      thumbnailUrl = ytResult.thumbnailUrl;
+    } else {
+      const driveLinks = publishPrintCollateral_(targetFile);
+      downloadUrl = driveLinks.downloadUrl;
+      thumbnailUrl = driveLinks.thumbnailUrl;
+    }
+
+    const newId = 'MG-' + Utilities.formatDate(new Date(), 'Asia/Seoul', 'yyyyMMdd-HHmmss') + '-' + Math.floor(Math.random() * 900 + 100);
+    const newRow = [
+      newId,
+      targetFileId,
+      aiMeta.title,
+      aiMeta.description,
+      mediaType,
+      solutionName || '',
+      isFeaturedFolder ? true : false,
+      youtubeUrl,
+      downloadUrl,
+      thumbnailUrl,
+      new Date().toISOString()
+    ];
+
+    sheet.appendRow(newRow);
+    const rowNumber = sheet.getLastRow();
+    sheetIndex[targetFileId] = {
+      rowNumber: rowNumber,
+      solutions: solutionName || '',
+      isFeatured: isFeaturedFolder ? true : false
+    };
+
+    Logger.log('신규 콘텐츠 등록 완료: ' + aiMeta.title);
+  }
+}
+
+/**
+ * 시트의 driveFileId 인덱스 로드
+ */
+function loadSheetIndex_(sheet) {
+  const index = {};
+  const lastRow = sheet.getLastRow();
+  if (lastRow <= 1) return index;
+
+  const data = sheet.getRange(2, 1, lastRow - 1, SHEET_HEADERS.length).getValues();
+  const idCol = SHEET_HEADERS.indexOf('driveFileId');
+  const solCol = SHEET_HEADERS.indexOf('solutions');
+  const featCol = SHEET_HEADERS.indexOf('isFeatured');
+
+  data.forEach((row, idx) => {
+    const driveFileId = String(row[idCol] || '').trim();
+    if (driveFileId) {
+      index[driveFileId] = {
+        rowNumber: idx + 2,
+        solutions: String(row[solCol] || ''),
+        isFeatured: row[featCol] === true || String(row[featCol]).toUpperCase() === 'TRUE'
+      };
+    }
+  });
+  return index;
+}
+
+/**
+ * Drive API v3를 이용해 바로가기(Shortcut)의 원본 파일 ID 조회
+ */
+function resolveShortcutTargetId_(shortcutFileId) {
+  try {
+    const meta = Drive.Files.get(shortcutFileId, {
+      fields: 'shortcutDetails/targetId',
+      supportsAllDrives: true
+    });
+    return meta.shortcutDetails ? meta.shortcutDetails.targetId : null;
+  } catch (e) {
+    Logger.log('바로가기 원본 조회 실패 (' + shortcutFileId + '): ' + e.message);
+    return null;
+  }
+}
+
+/**
+ * 콤마 구분 솔루션 태그 중복 없이 병합
+ */
+function mergeSolutionTag_(existingCsv, newTag) {
+  const list = String(existingCsv || '')
+    .split(',')
+    .map((s) => s.trim())
+    .filter(Boolean);
+  if (list.indexOf(newTag) === -1) {
+    list.push(newTag);
+  }
+  return list.join(', ');
+}
+
+/**
+ * 파일명 및 MIME 타입 기반 포맷 자동 판별
+ */
+function detectMediaType_(fileName, mimeType) {
+  if (mimeType === 'application/pdf' || mimeType.indexOf('image/') === 0) {
+    return 'Print Collateral';
+  }
+  if (mimeType.indexOf('video/') === 0) {
+    const lower = fileName.toLowerCase();
+    if (lower.indexOf('short') !== -1 || lower.indexOf('숏') !== -1 || lower.indexOf('릴스') !== -1) {
+      return 'Short form';
+    }
+    return 'Long form';
+  }
+  return null;
+}
+
+/**
+ * Gemini 멀티모달 API 호출: 영업 현장 적합 제목 + 원장님 전달용 3줄 요약 JSON 추출
+ */
+function analyzeWithGemini_(file, mediaType, solutionName, apiKey) {
+  const fallbackTitle = file.getName().replace(/\.[^/.]+$/, '');
+  const fallbackDesc =
+    '1. ' + (solutionName || '메가젠 솔루션') + ' 영업 현장 활용 자료입니다.\n' +
+    '2. 원장님 상담 시 핵심 특장점을 직관적으로 전달할 수 있습니다.\n' +
+    '3. 자세한 내용은 본 자료를 통해 확인해 주세요.';
+
+  if (!apiKey) {
+    return { title: fallbackTitle, description: fallbackDesc };
+  }
+
+  try {
+    // 50MB 초과 파일은 Apps Script getBlob() 제한 회피를 위해 file.getSize()로 먼저 체크 후 우회
+    const fileSize = file.getSize();
+    const maxBlobBytes = 50 * 1024 * 1024;
+    const maxInlineBytes = 18 * 1024 * 1024;
+
+    const prompt =
+      '당신은 메가젠임플란트(MEGAGEN) 국내영업본부 마케팅 전문가입니다.\n' +
+      '첨부된 ' + mediaType + ' 자료(솔루션: ' + (solutionName || '공통') + ', 파일명: ' + file.getName() + ')를 분석하여\n' +
+      '치과 원장님께 카카오톡이나 대면 브리핑으로 바로 전달하기 좋은 결과물을 JSON으로 작성하세요.\n' +
+      '- title: 영업 현장에서 한눈에 파악할 수 있는 명확하고 매력적인 한국어 제목 (40자 이내)\n' +
+      '- description: 원장님 전달용 핵심 3줄 요약 설명 (각 줄은 "1. ", "2. ", "3. "으로 시작하고 줄바꿈(\\n)으로 구분)';
+
+    const parts = [{ text: prompt }];
+
+    if (fileSize <= maxBlobBytes) {
+      const blob = file.getBlob();
+      if (fileSize <= maxInlineBytes) {
+        parts.push({
+          inline_data: {
+            mime_type: blob.getContentType(),
+            data: Utilities.base64Encode(blob.getBytes())
+          }
+        });
+      }
+    } else {
+      Logger.log('50MB 초과 파일 getBlob() 우회 (파일명/메타 기반 요약): ' + file.getName() + ' (' + fileSize + ' bytes)');
+    }
+
+    const endpoint = 'https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=' + encodeURIComponent(apiKey);
+    const payload = {
+      contents: [{ parts: parts }],
+      generationConfig: {
+        responseMimeType: 'application/json',
+        responseSchema: {
+          type: 'OBJECT',
+          properties: {
+            title: { type: 'STRING' },
+            description: { type: 'STRING' }
+          },
+          required: ['title', 'description']
+        }
+      }
+    };
+
+    const res = UrlFetchApp.fetch(endpoint, {
+      method: 'post',
+      contentType: 'application/json',
+      payload: JSON.stringify(payload),
+      muteHttpExceptions: true
+    });
+
+    if (res.getResponseCode() >= 200 && res.getResponseCode() < 300) {
+      const json = JSON.parse(res.getContentText());
+      const text = json.candidates[0].content.parts[0].text;
+      const parsed = JSON.parse(text);
+      return {
+        title: parsed.title || fallbackTitle,
+        description: parsed.description || fallbackDesc
+      };
+    }
+    Logger.log('Gemini API 응답 오류: ' + res.getContentText());
+  } catch (e) {
+    Logger.log('Gemini 분석 예외 발생: ' + e.message);
+  }
+
+  return { title: fallbackTitle, description: fallbackDesc };
+}
+
+/**
+ * 스크립트 속성(YT_CLIENT_ID, YT_CLIENT_SECRET, YT_REFRESH_TOKEN)으로 브랜드 채널 Access Token 발급
+ */
+function getYouTubeAccessToken_() {
+  const props = PropertiesService.getScriptProperties();
+  const clientId = props.getProperty('YT_CLIENT_ID');
+  const clientSecret = props.getProperty('YT_CLIENT_SECRET');
+  const refreshToken = props.getProperty('YT_REFRESH_TOKEN');
+
+  if (!clientId || !clientSecret || !refreshToken) {
+    throw new Error('스크립트 속성에 YT_CLIENT_ID, YT_CLIENT_SECRET, YT_REFRESH_TOKEN을 설정해주세요.');
+  }
+
+  const res = UrlFetchApp.fetch('https://oauth2.googleapis.com/token', {
+    method: 'post',
+    payload: {
+      client_id: clientId,
+      client_secret: clientSecret,
+      refresh_token: refreshToken,
+      grant_type: 'refresh_token'
+    },
+    muteHttpExceptions: true
+  });
+
+  if (res.getResponseCode() < 200 || res.getResponseCode() >= 300) {
+    throw new Error('YouTube Access Token 발급 실패: ' + res.getContentText());
+  }
+
+  const data = JSON.parse(res.getContentText());
+  if (!data.access_token) {
+    throw new Error('YouTube Access Token 응답에 access_token이 없습니다.');
+  }
+  return data.access_token;
+}
+
+/**
+ * YouTube Resumable Upload(10MB 청크 분할)로 브랜드 채널에 '일부 공개(unlisted)' 업로드
+ */
+function uploadToYouTubeUnlisted_(file, title, description, mediaType) {
+  const accessToken = getYouTubeAccessToken_();
+  const fileId = file.getId();
+  const fileSize = file.getSize();
+  const mimeType = file.getMimeType() || 'video/mp4';
+
+  const metadata = {
+    snippet: {
+      title: title,
+      description: description,
+      categoryId: '28' // Science & Technology
+    },
+    status: {
+      privacyStatus: 'unlisted',
+      selfDeclaredMadeForKids: false
+    }
+  };
+
+  // 1. Resumable Upload 세션 초기화
+  const initRes = UrlFetchApp.fetch(
+    'https://www.googleapis.com/upload/youtube/v3/videos?uploadType=resumable&part=snippet,status',
+    {
+      method: 'post',
+      contentType: 'application/json; charset=UTF-8',
+      headers: {
+        Authorization: 'Bearer ' + accessToken,
+        'X-Upload-Content-Length': String(fileSize),
+        'X-Upload-Content-Type': mimeType
+      },
+      payload: JSON.stringify(metadata),
+      muteHttpExceptions: true
+    }
+  );
+
+  if (initRes.getResponseCode() < 200 || initRes.getResponseCode() >= 300) {
+    throw new Error('YouTube 업로드 세션 생성 실패: ' + initRes.getContentText());
+  }
+
+  const headers = initRes.getAllHeaders();
+  const uploadUrl = headers.Location || headers.location;
+  if (!uploadUrl) {
+    throw new Error('YouTube Resumable Upload Location 헤더를 받지 못했습니다.');
+  }
+
+  // 2. 10MB 청크 단위로 Drive API에서 스트림 조회 후 YouTube로 분할 PUT
+  const CHUNK_SIZE = 10 * 1024 * 1024;
+  const driveToken = ScriptApp.getOAuthToken();
+  let start = 0;
+  let uploadedVideo = null;
+
+  while (start < fileSize) {
+    const end = Math.min(start + CHUNK_SIZE - 1, fileSize - 1);
+
+    const driveRes = UrlFetchApp.fetch(
+      'https://www.googleapis.com/drive/v3/files/' + encodeURIComponent(fileId) + '?alt=media&supportsAllDrives=true',
+      {
+        method: 'get',
+        headers: {
+          Authorization: 'Bearer ' + driveToken,
+          Range: 'bytes=' + start + '-' + end
+        },
+        muteHttpExceptions: true
+      }
+    );
+
+    const driveCode = driveRes.getResponseCode();
+    if (driveCode !== 200 && driveCode !== 206) {
+      throw new Error('Drive 청크 읽기 실패 (' + start + '-' + end + '): ' + driveRes.getContentText());
+    }
+
+    const chunkBytes = driveRes.getContent();
+    const putRes = UrlFetchApp.fetch(uploadUrl, {
+      method: 'put',
+      contentType: mimeType,
+      headers: {
+        'Content-Range': 'bytes ' + start + '-' + end + '/' + fileSize
+      },
+      payload: chunkBytes,
+      muteHttpExceptions: true
+    });
+
+    const putCode = putRes.getResponseCode();
+    if (putCode === 200 || putCode === 201) {
+      uploadedVideo = JSON.parse(putRes.getContentText());
+      break;
+    } else if (putCode === 308) {
+      start = end + 1;
+    } else {
+      throw new Error('YouTube 청크 업로드 실패 (' + putCode + '): ' + putRes.getContentText());
+    }
+  }
+
+  if (!uploadedVideo || !uploadedVideo.id) {
+    throw new Error('YouTube 업로드 완료 응답에서 video.id를 확인할 수 없습니다.');
+  }
+
+  const videoId = uploadedVideo.id;
+  const youtubeUrl =
+    mediaType === 'Short form'
+      ? 'https://www.youtube.com/shorts/' + videoId
+      : 'https://www.youtube.com/watch?v=' + videoId;
+
+  return {
+    youtubeUrl: youtubeUrl,
+    thumbnailUrl: 'https://img.youtube.com/vi/' + videoId + '/hqdefault.jpg'
+  };
+}
+
+/**
+ * Print Collateral(PDF/이미지) 공개 공유 설정 및 직통 다운로드 링크 생성
+ */
+function publishPrintCollateral_(file) {
+  file.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
+  const fileId = file.getId();
+  return {
+    downloadUrl: 'https://drive.google.com/uc?export=download&id=' + fileId,
+    thumbnailUrl: 'https://drive.google.com/thumbnail?id=' + fileId + '&sz=w800'
+  };
+}
