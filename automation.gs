@@ -524,6 +524,7 @@ function uploadToYouTubeUnlisted_(file, title, description, mediaType) {
     },
     status: {
       privacyStatus: 'unlisted',
+      embeddable: true,
       selfDeclaredMadeForKids: false
     }
   };

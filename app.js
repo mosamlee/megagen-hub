@@ -464,7 +464,12 @@
     });
 
     if (item.youtubeId) {
-      els.videoIframe.src = `https://www.youtube.com/embed/${item.youtubeId}?autoplay=1&rel=0`;
+      const originParam =
+        window.location.origin && window.location.origin.startsWith('http')
+          ? `&origin=${encodeURIComponent(window.location.origin)}`
+          : '';
+      els.videoIframe.referrerPolicy = 'strict-origin-when-cross-origin';
+      els.videoIframe.src = `https://www.youtube.com/embed/${item.youtubeId}?autoplay=1&rel=0&playsinline=1${originParam}`;
     } else {
       els.videoIframe.src = '';
       showToast('유효한 유튜브 URL이 없어 임베드를 표시할 수 없습니다.');
