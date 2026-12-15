@@ -592,6 +592,10 @@
       els.videoModalTags.appendChild(tag);
     });
 
+    if (els.videoIframe && els.videoIframe.parentElement) {
+      els.videoIframe.parentElement.classList.toggle('is-short', item.mediaType === 'Short form');
+    }
+
     if (item.youtubeId) {
       els.videoIframe.referrerPolicy = 'strict-origin-when-cross-origin';
       els.videoIframe.src = `https://www.youtube.com/embed/${item.youtubeId}?rel=0&playsinline=1`;

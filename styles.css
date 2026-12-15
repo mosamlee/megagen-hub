@@ -721,6 +721,12 @@ input {
   margin-bottom: 16px;
 }
 
+.video-frame-wrap.is-short {
+  max-width: 340px;
+  aspect-ratio: 9 / 16;
+  margin: 0 auto 16px;
+}
+
 .video-frame-wrap iframe {
   width: 100%;
   height: 100%;
@@ -825,6 +831,38 @@ input {
 
   .data-status-pill {
     display: none;
+  }
+
+  .btn-admin {
+    padding: 6px 10px;
+    font-size: 12px;
+  }
+
+  .filter-panel {
+    padding: 14px 16px;
+    gap: 12px;
+  }
+
+  .solution-tabs,
+  .format-chips {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    padding-bottom: 4px;
+    width: 100%;
+  }
+
+  .solution-tabs::-webkit-scrollbar,
+  .format-chips::-webkit-scrollbar {
+    display: none;
+  }
+
+  .solution-tab,
+  .format-chip,
+  .filter-label {
+    flex: 0 0 auto;
+    white-space: nowrap;
   }
 
   .search-box {
