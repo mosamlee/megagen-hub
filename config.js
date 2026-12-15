@@ -10,6 +10,10 @@ window.MEGAGEN_CONFIG = {
   // [관리자] 버튼에서 연결할 Google Drive 루트 폴더(MEGAGEN_국내영업_미디어허브) URL
   DRIVE_ROOT_URL: 'https://drive.google.com/drive/my-drive',
 
+  // Google Analytics 4 측정 ID (전체 트래픽 통계용, 예: 'G-XXXXXXXXXX')
+  // 비워두면 GA4가 비활성화됩니다.
+  GA4_MEASUREMENT_ID: '',
+
   // 브랜드 및 자산 경로 설정 (기존 프로젝트 자산 경로 유지)
   ASSETS: {
     LOGO_PATH: 'assets/logo.png',

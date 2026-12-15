@@ -1,7 +1,8 @@
 (() => {
   const STORAGE_KEYS = {
     SHEETS_URL: 'megagen_hub_sheets_api_url',
-    DRIVE_URL: 'megagen_hub_drive_root_url'
+    DRIVE_URL: 'megagen_hub_drive_root_url',
+    USER_ID: 'megagen_hub_user_id'
   };
 
   const cfg = window.MEGAGEN_CONFIG || {};
@@ -25,7 +26,8 @@
     selectedSolution: '전체',
     selectedFormat: '전체',
     searchQuery: '',
-    activeModalItem: null
+    activeModalItem: null,
+    userId: ''
   };
 
   const els = {
@@ -55,6 +57,11 @@
     videoModalCopy: document.getElementById('video-modal-copy'),
     videoModalClose: document.getElementById('video-modal-close'),
     btnAdmin: document.getElementById('btn-admin'),
+    btnUserId: document.getElementById('btn-user-id'),
+    userIdModal: document.getElementById('user-id-modal'),
+    userIdModalClose: document.getElementById('user-id-modal-close'),
+    userIdForm: document.getElementById('user-id-form'),
+    inputUserId: document.getElementById('input-user-id'),
     adminModal: document.getElementById('admin-modal'),
     adminModalClose: document.getElementById('admin-modal-close'),
     adminDriveLink: document.getElementById('admin-drive-link'),
@@ -81,6 +88,94 @@
       if (cfg.ASSETS.FAVICON_PATH && els.siteFavicon) {
         els.siteFavicon.href = cfg.ASSETS.FAVICON_PATH;
       }
+    }
+  }
+
+  function initGA4() {
+    const gaId = String(cfg.GA4_MEASUREMENT_ID || '').trim();
+    if (!gaId) return;
+
+    window.dataLayer = window.dataLayer || [];
+    window.gtag = function () {
+      window.dataLayer.push(arguments);
+    };
+    window.gtag('js', new Date());
+    window.gtag('config', gaId);
+
+    const script = document.createElement('script');
+    script.async = true;
+    script.src = `https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(gaId)}`;
+    document.head.appendChild(script);
+  }
+
+  function sendAccessLog(logAction, item) {
+    if (typeof window.gtag === 'function') {
+      window.gtag('event', `showroom_${logAction}`, {
+        item_id: item ? item.id : '',
+        item_title: item ? item.title : '',
+        media_type: item ? item.mediaType : '',
+        solutions: item ? item.solutionList.join(', ') : ''
+      });
+    }
+
+    const apiUrl = getSheetsApiUrl();
+    if (!apiUrl || !state.userId) return;
+
+    const payload = {
+      action: 'log',
+      userId: state.userId,
+      logAction,
+      itemId: item ? item.id : '',
+      itemTitle: item ? item.title : '',
+      mediaType: item ? item.mediaType : '',
+      solutions: item ? item.solutionList.join(', ') : '',
+      userAgent: navigator.userAgent || ''
+    };
+
+    fetch(apiUrl, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify(payload),
+      keepalive: true
+    }).catch(() => {});
+  }
+
+  function updateUserIdUi() {
+    if (!els.btnUserId) return;
+    els.btnUserId.textContent = state.userId ? `👤 ${state.userId}` : '👤 아이디 등록';
+  }
+
+  function openUserIdModal(allowDismiss) {
+    if (!els.userIdModal) return;
+    els.inputUserId.value = state.userId || '';
+    if (els.userIdModalClose) {
+      els.userIdModalClose.style.display = allowDismiss ? 'flex' : 'none';
+    }
+    els.userIdModal.dataset.dismissible = allowDismiss ? 'true' : 'false';
+    els.userIdModal.classList.add('is-open');
+    setTimeout(() => els.inputUserId.focus(), 50);
+  }
+
+  function closeUserIdModal() {
+    if (!els.userIdModal) return;
+    if (els.userIdModal.dataset.dismissible !== 'true' && !state.userId) return;
+    els.userIdModal.classList.remove('is-open');
+  }
+
+  function initUserIdentity() {
+    const params = new URLSearchParams(window.location.search);
+    const urlUid = (params.get('uid') || '').trim();
+    const savedUid = (localStorage.getItem(STORAGE_KEYS.USER_ID) || '').trim();
+    const resolved = urlUid || savedUid;
+
+    if (resolved) {
+      state.userId = resolved;
+      localStorage.setItem(STORAGE_KEYS.USER_ID, resolved);
+      updateUserIdUi();
+      sendAccessLog('view', null);
+    } else {
+      updateUserIdUi();
+      openUserIdModal(false);
     }
   }
 
@@ -235,7 +330,10 @@
       thumbWrap.appendChild(overlay);
       thumbWrap.addEventListener('click', () => openVideoModal(item));
     } else if (item.downloadUrl) {
-      thumbWrap.addEventListener('click', () => window.open(item.downloadUrl, '_blank', 'noopener,noreferrer'));
+      thumbWrap.addEventListener('click', () => {
+        sendAccessLog('download', item);
+        window.open(item.downloadUrl, '_blank', 'noopener,noreferrer');
+      });
     }
 
     const badgesTop = document.createElement('div');
@@ -303,6 +401,8 @@
           e.preventDefault();
           showToast('다운로드 URL이 아직 등록되지 않았습니다.');
         });
+      } else {
+        dlLink.addEventListener('click', () => sendAccessLog('download', item));
       }
 
       const copyBtn = document.createElement('button');
@@ -436,6 +536,7 @@
 
   async function copySalesPitch(item) {
     const text = buildSalesPitchText(item);
+    sendAccessLog('copy', item);
     try {
       await navigator.clipboard.writeText(text);
       showToast('영업 멘트 및 링크가 클립보드에 복사되었습니다.');
@@ -483,6 +584,7 @@
     }
 
     els.videoModal.classList.add('is-open');
+    sendAccessLog('play', item);
   }
 
   function closeVideoModal() {
@@ -536,6 +638,38 @@
       if (state.activeModalItem) copySalesPitch(state.activeModalItem);
     });
 
+    if (els.videoModalDownload) {
+      els.videoModalDownload.addEventListener('click', () => {
+        if (state.activeModalItem) sendAccessLog('download', state.activeModalItem);
+      });
+    }
+
+    if (els.btnUserId) {
+      els.btnUserId.addEventListener('click', () => openUserIdModal(true));
+    }
+    if (els.userIdModalClose) {
+      els.userIdModalClose.addEventListener('click', closeUserIdModal);
+    }
+    if (els.userIdModal) {
+      els.userIdModal.addEventListener('click', (e) => {
+        if (e.target === els.userIdModal) closeUserIdModal();
+      });
+    }
+    if (els.userIdForm) {
+      els.userIdForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const uid = els.inputUserId.value.trim();
+        if (!uid) return;
+        const isFirstEntry = !state.userId;
+        state.userId = uid;
+        localStorage.setItem(STORAGE_KEYS.USER_ID, uid);
+        updateUserIdUi();
+        els.userIdModal.classList.remove('is-open');
+        showToast(`${uid}님으로 접속되었습니다.`);
+        if (isFirstEntry) sendAccessLog('view', null);
+      });
+    }
+
     els.adminModalClose.addEventListener('click', closeAdminModal);
     els.adminModal.addEventListener('click', (e) => {
       if (e.target === els.adminModal) closeAdminModal();
@@ -569,11 +703,14 @@
       if (e.key === 'Escape') {
         closeVideoModal();
         closeAdminModal();
+        closeUserIdModal();
       }
     });
   }
 
   applyBrandAssets();
+  initGA4();
   bindEvents();
+  initUserIdentity();
   loadData();
 })();

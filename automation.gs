@@ -21,6 +21,8 @@
  */
 
 const FEATURED_FOLDER_NAME = '00_Featured';
+const LOG_SHEET_NAME = 'AccessLog';
+const VALID_LOG_ACTIONS = ['view', 'play', 'copy', 'download'];
 const VALID_SOLUTIONS = [
   'Accelerated Loading Solution',
   'Molar Immediate Solution',
@@ -42,6 +44,17 @@ const SHEET_HEADERS = [
   'downloadUrl',
   'thumbnailUrl',
   'createdAt'
+];
+
+const LOG_HEADERS = [
+  'timestamp',
+  'userId',
+  'action',
+  'itemId',
+  'itemTitle',
+  'mediaType',
+  'solutions',
+  'userAgent'
 ];
 
 /**
@@ -141,12 +154,65 @@ function jsonResponse_(obj) {
 }
 
 /**
- * 관리자 페이지(admin.html) 전용 POST API (auth / update / delete / sync)
+ * AccessLog 시트 초기화 헬퍼
+ */
+function ensureLogSheet_(ss) {
+  let logSheet = ss.getSheetByName(LOG_SHEET_NAME);
+  if (!logSheet) {
+    logSheet = ss.insertSheet(LOG_SHEET_NAME);
+  }
+  if (logSheet.getLastRow() === 0) {
+    logSheet.appendRow(LOG_HEADERS);
+    logSheet.getRange(1, 1, 1, LOG_HEADERS.length).setFontWeight('bold');
+    logSheet.setFrozenRows(1);
+  }
+  return logSheet;
+}
+
+/**
+ * 접속 및 활용 로그(AccessLog) 기록
+ */
+function appendAccessLog_(body) {
+  const userId = String(body.userId || '').trim();
+  const action = String(body.logAction || '').trim();
+  if (!userId || VALID_LOG_ACTIONS.indexOf(action) === -1) {
+    return jsonResponse_({ status: 'error', message: '유효한 userId 및 logAction이 필요합니다.' });
+  }
+
+  const { spreadsheetId } = getConfig_();
+  const ss = SpreadsheetApp.openById(spreadsheetId);
+  const logSheet = ensureLogSheet_(ss);
+
+  const nowKst = Utilities.formatDate(new Date(), 'Asia/Seoul', 'yyyy-MM-dd HH:mm:ss');
+  logSheet.appendRow([
+    nowKst,
+    userId,
+    action,
+    String(body.itemId || ''),
+    String(body.itemTitle || ''),
+    String(body.mediaType || ''),
+    String(body.solutions || ''),
+    String(body.userAgent || '').slice(0, 200)
+  ]);
+
+  return jsonResponse_({ status: 'ok', action: 'log' });
+}
+
+/**
+ * POST API 엔드포인트:
+ * - 일반 접속/활용 로그(action: 'log')는 비밀번호 없이 기록
+ * - 관리자 작업(auth / update / delete / sync)은 ADMIN_PASSWORD 검증 필수
  */
 function doPost(e) {
   try {
     const rawBody = e && e.postData && e.postData.contents ? e.postData.contents : '{}';
     const body = JSON.parse(rawBody);
+    const action = String(body.action || '').trim();
+
+    if (action === 'log') {
+      return appendAccessLog_(body);
+    }
+
     const props = PropertiesService.getScriptProperties();
     const adminPassword = props.getProperty('ADMIN_PASSWORD');
 
@@ -164,8 +230,6 @@ function doPost(e) {
         message: '비밀번호가 올바르지 않습니다.'
       });
     }
-
-    const action = String(body.action || '').trim();
 
     if (action === 'auth') {
       return jsonResponse_({ status: 'ok', authenticated: true });

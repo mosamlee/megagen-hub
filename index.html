@@ -34,6 +34,9 @@
           <span class="data-status-dot"></span>
           <span id="data-status-text">데이터 불러오는 중...</span>
         </div>
+        <button id="btn-user-id" class="btn-admin" type="button" title="접속자 사내 아이디 변경">
+          👤 아이디 등록
+        </button>
         <a id="btn-admin" class="btn-admin" href="admin.html" title="콘텐츠 관리 및 드라이브 동기화 페이지로 이동" style="text-decoration: none;">
           ⚙️ 관리자
         </a>
@@ -177,10 +180,41 @@
     </div>
   </div>
 
+  <!-- 접속자 사내 아이디 등록/변경 모달 -->
+  <div id="user-id-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="user-id-modal-title">
+    <div class="modal-dialog is-compact">
+      <div class="modal-header">
+        <h3 id="user-id-modal-title" class="modal-title">👤 사내 아이디 확인</h3>
+        <button id="user-id-modal-close" class="modal-close" type="button" aria-label="닫기">✕</button>
+      </div>
+      <form id="user-id-form">
+        <div class="modal-body">
+          <p class="form-help" style="margin-top: 0; margin-bottom: 14px; font-size: 13.5px; color: var(--mg-text);">
+            쇼룸 활용도 통계를 위해 기존에 사용하시는 <strong>사내 아이디(또는 사번)</strong>를 입력해 주세요.<br />
+            현재 브라우저에 1회만 입력하면 다음 접속부터는 바로 열립니다.
+          </p>
+          <div class="form-group" style="margin-bottom: 0;">
+            <label class="form-label" for="input-user-id">사내 아이디 / 사번</label>
+            <input
+              id="input-user-id"
+              class="form-input"
+              type="text"
+              placeholder="예: hong.gildong 또는 20240101"
+              required
+            />
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button id="user-id-submit-btn" class="btn btn-primary" type="submit">확인하고 쇼룸 시작</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <!-- 토스트 알림 -->
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
-  <script src="config.js?v=3"></script>
-  <script src="app.js?v=3"></script>
+  <script src="config.js?v=4"></script>
+  <script src="app.js?v=4"></script>
 </body>
 </html>
