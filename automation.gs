@@ -148,8 +148,46 @@ function onOpen() {
   SpreadsheetApp.getUi()
     .createMenu('⚡ 메가젠 쇼룸')
     .addItem('🔄 지금 즉시 동기화 (syncMediaHub)', 'runSyncFromSheetMenu_')
+    .addItem('📊 활용 통계 피벗 시트 생성', 'createAnalyticsPivot')
     .addItem('🛠️ 시트 헤더 초기화 (setupInitialSheet)', 'setupInitialSheet')
     .addToUi();
+}
+
+/**
+ * AccessLog 기반 활용 통계 피벗 테이블(사원별 + 콘텐츠별) 자동 생성
+ */
+function createAnalyticsPivot() {
+  const { spreadsheetId } = getConfig_();
+  const ss = SpreadsheetApp.openById(spreadsheetId);
+  const logSheet = ensureLogSheet_(ss);
+
+  const statsSheetName = 'ShowroomStats';
+  let statsSheet = ss.getSheetByName(statsSheetName);
+  if (statsSheet) {
+    statsSheet.clear();
+  } else {
+    statsSheet = ss.insertSheet(statsSheetName);
+  }
+
+  statsSheet.getRange('A1').setValue('1. 사내 아이디별 쇼룸 활용 현황 (AccessLog 기준)').setFontWeight('bold').setFontSize(12);
+  statsSheet.getRange('H1').setValue('2. 콘텐츠별 재생·복사·다운로드 현황').setFontWeight('bold').setFontSize(12);
+
+  const sourceRange = logSheet.getRange('A1:H');
+
+  // 피벗 1: 사내 아이디별 (행: userId, 열: action, 값: COUNTA)
+  const pivotByUser = statsSheet.getRange('A3').createPivotTable(sourceRange);
+  pivotByUser.addRowGroup(2).showTotals(true);
+  pivotByUser.addColumnGroup(3).showTotals(true);
+  pivotByUser.addPivotValue(3, SpreadsheetApp.PivotTableSummarizeFunction.COUNTA);
+
+  // 피벗 2: 콘텐츠별 (행: itemTitle, 열: action, 값: COUNTA)
+  const pivotByItem = statsSheet.getRange('H3').createPivotTable(sourceRange);
+  pivotByItem.addRowGroup(5).showTotals(true);
+  pivotByItem.addColumnGroup(3).showTotals(true);
+  pivotByItem.addPivotValue(3, SpreadsheetApp.PivotTableSummarizeFunction.COUNTA);
+
+  ss.setActiveSheet(statsSheet);
+  ss.toast('ShowroomStats 탭에 피벗 테이블 2종을 생성했습니다!', '메가젠 쇼룸', 5);
 }
 
 /**
