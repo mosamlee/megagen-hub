@@ -630,7 +630,7 @@
     }
 
     body.append(tagsEl, titleEl, descEl, actions);
-    card.append(thumbWrap, body);
+    card.append(body);
     return card;
   }
 
