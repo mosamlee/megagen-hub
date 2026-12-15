@@ -642,12 +642,29 @@
   }
 
   function buildSalesPitchText(item) {
-    const parts = [`[${item.title}]`];
-    if (item.description) parts.push(item.description);
-    if (item.youtubeUrl) parts.push(`▶ 영상 보기: ${item.youtubeUrl}`);
-    else if (item.downloadUrl) {
-      parts.push(item.mediaType === 'Clinical Paper' ? `논문 보기: ${item.downloadUrl}` : `자료 다운로드: ${item.downloadUrl}`);
+    const solutionLabel = item.solutionList && item.solutionList.length > 0 ? item.solutionList[0] : '메가젠 솔루션';
+    let intro = `원장님, 안녕하세요! 메가젠임플란트입니다.\n${solutionLabel} 관련하여 진료에 참고하실 만한 자료를 공유드립니다.`;
+    let closing = '보시고 궁금하신 점이나 데모·추가 자료가 필요하시면 언제든 편하게 말씀해 주세요!';
+
+    if (item.mediaType === 'Short form') {
+      intro = `원장님, 안녕하세요! 메가젠임플란트입니다.\n진료 틈틈이 1분 내로 가볍게 보실 수 있는 ${solutionLabel} 핵심 영상 공유드립니다.`;
+      closing = '관련 케이스나 장비 데모가 궁금하시면 편하게 회신 주세요!';
+    } else if (item.mediaType === 'Clinical Paper') {
+      intro = `원장님, 안녕하세요! 메가젠임플란트입니다.\n${solutionLabel} 관련 최신 PubMed 임상 근거 논문을 정리해 공유드립니다.`;
+      closing = '학술 자료나 임상 프로토콜 상세 문의는 언제든 말씀해 주세요!';
+    } else if (item.mediaType === 'Print Collateral') {
+      intro = `원장님, 안녕하세요! 메가젠임플란트입니다.\n${solutionLabel} 핵심 내용을 한눈에 보실 수 있는 브로슈어(PDF)를 보내드립니다.`;
+      closing = '인쇄본 전달이나 원내 브리핑이 필요하시면 언제든 말씀해 주세요!';
     }
+
+    const parts = [intro, `[${item.title}]`];
+    if (item.description) parts.push(item.description);
+    if (item.youtubeUrl) {
+      parts.push(`▶ 영상 바로 보기: ${item.youtubeUrl}`);
+    } else if (item.downloadUrl) {
+      parts.push(item.mediaType === 'Clinical Paper' ? `▶ 논문 원문 보기: ${item.downloadUrl}` : `▶ 자료 다운로드: ${item.downloadUrl}`);
+    }
+    parts.push(closing);
     return parts.join('\n\n');
   }
 
