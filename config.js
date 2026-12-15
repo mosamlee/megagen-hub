@@ -12,7 +12,7 @@ window.MEGAGEN_CONFIG = {
 
   // Google Analytics 4 측정 ID (G-...) 또는 Google 태그 관리자 ID (GTM-...)
   // 비워두면 비활성화됩니다.
-  GA4_MEASUREMENT_ID: 'GTM-THSK97ZT',
+  GA4_MEASUREMENT_ID: 'G-7SW7RC87D3',
 
   // 브랜드 및 자산 경로 설정 (기존 프로젝트 자산 경로 유지)
   ASSETS: {
