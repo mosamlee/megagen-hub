@@ -4,7 +4,7 @@
   --mg-blue: #00529b;
   --mg-blue-light: #e8f1fa;
   --mg-accent: #0095d9;
-  --mg-gold: #f59e0b;
+  --mg-gold: #b45309;
   --mg-gold-bg: #fffbeb;
   --mg-bg: #f4f7fb;
   --mg-surface: #ffffff;
@@ -32,7 +32,10 @@ body {
   font-family: 'Pretendard', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   background-color: var(--mg-bg);
   color: var(--mg-text);
-  line-height: 1.5;
+  font-size: 15px;
+  line-height: 1.55;
+  word-break: keep-all;
+  overflow-wrap: break-word;
   -webkit-font-smoothing: antialiased;
 }
 
@@ -214,9 +217,9 @@ input {
 
 /* Featured Section */
 .featured-section {
-  background: linear-gradient(180deg, #ffffff 0%, #f8fbff 100%);
+  background: var(--mg-surface);
   border: 1px solid #d4e3f6;
-  border-top: 4px solid var(--mg-gold);
+  border-top: 3px solid var(--mg-navy);
   border-radius: var(--radius-lg);
   padding: 22px;
   margin-bottom: 32px;
@@ -258,12 +261,13 @@ input {
 }
 
 .solution-tab {
+  min-height: 40px;
   padding: 9px 15px;
   border-radius: var(--radius-sm);
   border: 1px solid var(--mg-border);
   background: #f8fafd;
   color: var(--mg-text);
-  font-size: 13px;
+  font-size: 13.5px;
   font-weight: 600;
   cursor: pointer;
   transition: all 0.16s ease;
@@ -300,19 +304,20 @@ input {
 }
 
 .filter-label {
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 700;
   color: var(--mg-text-muted);
   margin-right: 4px;
 }
 
 .format-chip {
-  padding: 6px 13px;
-  border-radius: 999px;
+  min-height: 38px;
+  padding: 8px 14px;
+  border-radius: var(--radius-sm);
   border: 1px solid var(--mg-border);
   background: #ffffff;
-  color: var(--mg-text-muted);
-  font-size: 12.5px;
+  color: var(--mg-text);
+  font-size: 13px;
   font-weight: 600;
   cursor: pointer;
   transition: all 0.16s ease;
@@ -493,38 +498,38 @@ input {
 
 .format-badge {
   padding: 4px 10px;
-  border-radius: 999px;
-  font-size: 11px;
+  border-radius: 6px;
+  font-size: 12px;
   font-weight: 700;
-  letter-spacing: 0.02em;
+  letter-spacing: 0.01em;
   color: #ffffff;
   backdrop-filter: blur(6px);
 }
 
 .format-badge.is-long {
-  background: rgba(0, 82, 155, 0.92);
+  background: #004585;
 }
 
 .format-badge.is-short {
-  background: rgba(0, 149, 217, 0.92);
+  background: #0369a1;
 }
 
 .format-badge.is-print {
-  background: rgba(13, 148, 136, 0.92);
+  background: #0f766e;
 }
 
 .featured-star-badge {
   padding: 4px 9px;
-  border-radius: 999px;
-  font-size: 11px;
+  border-radius: 6px;
+  font-size: 12px;
   font-weight: 700;
-  background: var(--mg-gold);
+  background: #b45309;
   color: #ffffff;
   box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
 }
 
 .card-body {
-  padding: 16px 18px 18px;
+  padding: 18px;
   display: flex;
   flex-direction: column;
   flex: 1;
@@ -538,20 +543,20 @@ input {
 }
 
 .solution-tag {
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 600;
   color: var(--mg-blue);
   background: var(--mg-blue-light);
-  padding: 3px 8px;
+  padding: 4px 9px;
   border-radius: 6px;
 }
 
 .card-title {
   margin: 0;
-  font-size: 15.5px;
+  font-size: 16.5px;
   font-weight: 700;
   color: var(--mg-navy);
-  line-height: 1.4;
+  line-height: 1.45;
   display: -webkit-box;
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
@@ -560,7 +565,8 @@ input {
 
 .card-desc {
   margin: 0;
-  font-size: 13px;
+  font-size: 14.5px;
+  line-height: 1.6;
   color: var(--mg-text-muted);
   white-space: pre-line;
   display: -webkit-box;
@@ -821,12 +827,33 @@ input {
 }
 
 @media (max-width: 768px) {
+  .container {
+    padding: 0 16px;
+  }
+
+  .site-header {
+    position: static;
+  }
+
   .header-inner {
     flex-wrap: wrap;
+    padding: 12px 0;
+    gap: 10px;
+  }
+
+  .brand-logo-wrap {
+    height: 36px;
+    padding: 4px 10px;
+  }
+
+  .brand-logo {
+    height: 22px;
   }
 
   .brand-title {
     font-size: 16px;
+    line-height: 1.3;
+    white-space: normal;
   }
 
   .data-status-pill {
@@ -834,8 +861,18 @@ input {
   }
 
   .btn-admin {
-    padding: 6px 10px;
-    font-size: 12px;
+    min-height: 38px;
+    padding: 6px 11px;
+    font-size: 13px;
+  }
+
+  .main-content {
+    padding: 20px 0 48px;
+  }
+
+  .solution-tab,
+  .format-chip {
+    min-height: 44px;
   }
 
   .filter-panel {

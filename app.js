@@ -2,7 +2,8 @@
   const STORAGE_KEYS = {
     SHEETS_URL: 'megagen_hub_sheets_api_url',
     DRIVE_URL: 'megagen_hub_drive_root_url',
-    USER_ID: 'megagen_hub_user_id'
+    USER_ID: 'megagen_hub_user_id',
+    CACHE_ITEMS: 'megagen_hub_cached_items'
   };
 
   const cfg = window.MEGAGEN_CONFIG || {};
@@ -31,6 +32,7 @@
   };
 
   const els = {
+    mainContent: document.getElementById('main-content'),
     brandLogoImg: document.getElementById('brand-logo-img'),
     siteFavicon: document.getElementById('site-favicon'),
     dataStatusPill: document.getElementById('data-status-pill'),
@@ -62,6 +64,8 @@
     userIdModalClose: document.getElementById('user-id-modal-close'),
     userIdForm: document.getElementById('user-id-form'),
     inputUserId: document.getElementById('input-user-id'),
+    userIdSubmitBtn: document.getElementById('user-id-submit-btn'),
+    userIdError: document.getElementById('user-id-error'),
     adminModal: document.getElementById('admin-modal'),
     adminModalClose: document.getElementById('admin-modal-close'),
     adminDriveLink: document.getElementById('admin-drive-link'),
@@ -159,14 +163,15 @@
 
   function updateUserIdUi() {
     if (!els.btnUserId) return;
-    els.btnUserId.textContent = state.userId ? `👤 ${state.userId}` : '👤 아이디 등록';
+    els.btnUserId.textContent = state.userId ? state.userId : '아이디 등록';
   }
 
   function openUserIdModal(allowDismiss) {
     if (!els.userIdModal) return;
     els.inputUserId.value = state.userId || '';
+    if (els.userIdError) els.userIdError.hidden = true;
     if (els.userIdModalClose) {
-      els.userIdModalClose.style.display = allowDismiss ? 'flex' : 'none';
+      els.userIdModalClose.hidden = !allowDismiss;
     }
     els.userIdModal.dataset.dismissible = allowDismiss ? 'true' : 'false';
     els.userIdModal.classList.add('is-open');
@@ -179,21 +184,62 @@
     els.userIdModal.classList.remove('is-open');
   }
 
-  function initUserIdentity() {
+  async function verifyEmployeeId(uid) {
+    const apiUrl = getSheetsApiUrl();
+    if (!apiUrl) return { ok: true };
+    const res = await fetch(apiUrl, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({ action: 'verify_user', userId: uid })
+    });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const data = await res.json();
+    if (data.status !== 'ok') {
+      return { ok: false, message: data.message || '사내 아이디 확인에 실패했습니다.' };
+    }
+    return { ok: true };
+  }
+
+  function unlockShowroom(uid, sendViewLog) {
+    state.userId = uid;
+    localStorage.setItem(STORAGE_KEYS.USER_ID, uid);
+    updateUserIdUi();
+    closeUserIdModal();
+    if (els.mainContent) els.mainContent.hidden = false;
+    loadData();
+    if (sendViewLog) sendAccessLog('view', null);
+  }
+
+  async function initUserIdentity() {
     const params = new URLSearchParams(window.location.search);
     const urlUid = (params.get('uid') || '').trim();
     const savedUid = (localStorage.getItem(STORAGE_KEYS.USER_ID) || '').trim();
     const resolved = urlUid || savedUid;
 
     if (resolved) {
-      state.userId = resolved;
-      localStorage.setItem(STORAGE_KEYS.USER_ID, resolved);
-      updateUserIdUi();
-      sendAccessLog('view', null);
-    } else {
-      updateUserIdUi();
-      openUserIdModal(false);
+      try {
+        const check = await verifyEmployeeId(resolved);
+        if (check.ok) {
+          unlockShowroom(resolved, true);
+          return;
+        }
+        localStorage.removeItem(STORAGE_KEYS.USER_ID);
+        updateUserIdUi();
+        openUserIdModal(false);
+        if (els.userIdError) {
+          els.userIdError.textContent = check.message;
+          els.userIdError.hidden = false;
+        }
+        return;
+      } catch {
+        // 네트워크 일시 오류 시 기존 저장 아이디로 진행
+        unlockShowroom(resolved, true);
+        return;
+      }
     }
+
+    updateUserIdUi();
+    openUserIdModal(false);
   }
 
   function parseBoolean(val) {
@@ -276,20 +322,46 @@
 
   async function loadData() {
     const apiUrl = getSheetsApiUrl();
+    let hasCached = false;
+
+    // 1. 캐시된 시트 데이터가 있으면 즉시 렌더링해 체감 로딩 최소화
+    try {
+      const cachedRaw = localStorage.getItem(STORAGE_KEYS.CACHE_ITEMS);
+      if (cachedRaw) {
+        const cachedRows = JSON.parse(cachedRaw);
+        if (Array.isArray(cachedRows)) {
+          state.items = cachedRows.map(normalizeItem);
+          hasCached = true;
+          setStatus(`실시간 시트 연동 (${state.items.length}건)`, false);
+          renderAll();
+        }
+      }
+    } catch {
+      // 캐시 파싱 실패 시 무시
+    }
 
     if (apiUrl) {
       try {
-        setStatus('Google Sheets 동기화 중...', false);
+        if (!hasCached) setStatus('시트 동기화 중...', false);
         const res = await fetch(apiUrl, { cache: 'no-store' });
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const payload = await res.json();
         const rows = Array.isArray(payload) ? payload : payload.items || payload.data || [];
+        try {
+          localStorage.setItem(STORAGE_KEYS.CACHE_ITEMS, JSON.stringify(rows));
+        } catch {
+          // 저장소 용량 초과 시 무시
+        }
         state.items = rows.map(normalizeItem);
         setStatus(`실시간 시트 연동 (${state.items.length}건)`, false);
         renderAll();
         return;
       } catch (err) {
-        console.warn('Google Sheets API 호출 실패, 백업 데이터로 전환합니다:', err);
+        console.warn('Google Sheets API 호출 실패:', err);
+        if (hasCached) {
+          setStatus(`오프라인 캐시 (${state.items.length}건)`, true);
+          return;
+        }
       }
     }
 
@@ -364,7 +436,7 @@
     if (item.isFeatured) {
       const starBadge = document.createElement('span');
       starBadge.className = 'featured-star-badge';
-      starBadge.textContent = '⭐ 추천';
+      starBadge.textContent = '추천';
       badgesTop.appendChild(starBadge);
     }
     thumbWrap.appendChild(badgesTop);
@@ -396,13 +468,13 @@
       const playBtn = document.createElement('button');
       playBtn.type = 'button';
       playBtn.className = 'btn btn-primary';
-      playBtn.textContent = '▶ 영상 재생';
+      playBtn.textContent = '영상 재생';
       playBtn.addEventListener('click', () => openVideoModal(item));
 
       const copyBtn = document.createElement('button');
       copyBtn.type = 'button';
       copyBtn.className = 'btn btn-secondary';
-      copyBtn.textContent = '📋 멘트 복사';
+      copyBtn.textContent = '멘트 복사';
       copyBtn.addEventListener('click', () => copySalesPitch(item));
 
       actions.append(playBtn, copyBtn);
@@ -412,7 +484,7 @@
       dlLink.href = item.downloadUrl || '#';
       dlLink.target = '_blank';
       dlLink.rel = 'noopener noreferrer';
-      dlLink.textContent = '⬇ 자료 다운로드';
+      dlLink.textContent = '자료 다운로드';
       if (!item.downloadUrl) {
         dlLink.addEventListener('click', (e) => {
           e.preventDefault();
@@ -425,7 +497,7 @@
       const copyBtn = document.createElement('button');
       copyBtn.type = 'button';
       copyBtn.className = 'btn btn-secondary';
-      copyBtn.textContent = '📋 설명 복사';
+      copyBtn.textContent = '설명 복사';
       copyBtn.addEventListener('click', () => copySalesPitch(item));
 
       actions.append(dlLink, copyBtn);
@@ -439,11 +511,10 @@
   function createPlaceholder(mediaType) {
     const box = document.createElement('div');
     box.className = 'card-thumb-placeholder';
-    const icon = isVideoType(mediaType) ? '🎬' : '📄';
-    box.innerHTML = `
-      <span class="placeholder-icon">${icon}</span>
-      <span class="placeholder-label">${mediaType}</span>
-    `;
+    const label = document.createElement('span');
+    label.className = 'placeholder-label';
+    label.textContent = mediaType;
+    box.appendChild(label);
     return box;
   }
 
@@ -484,7 +555,7 @@
 
   function renderFeatured() {
     const featuredItems = state.items.filter((item) => item.isFeatured);
-    els.featuredCount.textContent = String(featuredItems.length);
+    els.featuredCount.textContent = `${featuredItems.length}건`;
     els.featuredGrid.innerHTML = '';
 
     if (featuredItems.length === 0) {
@@ -523,7 +594,7 @@
       if (state.selectedFormat !== '전체') parts.push(state.selectedFormat);
       els.catalogTitleText.textContent = parts.join(' · ');
     }
-    els.catalogCount.textContent = String(filtered.length);
+    els.catalogCount.textContent = `${filtered.length}건`;
     els.catalogGrid.innerHTML = '';
 
     if (filtered.length === 0) {
@@ -677,17 +748,41 @@
       });
     }
     if (els.userIdForm) {
-      els.userIdForm.addEventListener('submit', (e) => {
+      els.userIdForm.addEventListener('submit', async (e) => {
         e.preventDefault();
         const uid = els.inputUserId.value.trim();
         if (!uid) return;
-        const isFirstEntry = !state.userId;
-        state.userId = uid;
-        localStorage.setItem(STORAGE_KEYS.USER_ID, uid);
-        updateUserIdUi();
-        els.userIdModal.classList.remove('is-open');
-        showToast(`${uid}님으로 접속되었습니다.`);
-        if (isFirstEntry) sendAccessLog('view', null);
+
+        if (els.userIdError) els.userIdError.hidden = true;
+        if (els.userIdSubmitBtn) {
+          els.userIdSubmitBtn.disabled = true;
+          els.userIdSubmitBtn.textContent = '확인 중...';
+        }
+
+        try {
+          const check = await verifyEmployeeId(uid);
+          if (!check.ok) {
+            if (els.userIdError) {
+              els.userIdError.textContent = check.message;
+              els.userIdError.hidden = false;
+            }
+            return;
+          }
+
+          const isFirstEntry = !state.userId;
+          unlockShowroom(uid, isFirstEntry);
+          showToast(`${uid}님으로 접속되었습니다.`);
+        } catch (err) {
+          if (els.userIdError) {
+            els.userIdError.textContent = '확인 중 오류가 발생했습니다: ' + err.message;
+            els.userIdError.hidden = false;
+          }
+        } finally {
+          if (els.userIdSubmitBtn) {
+            els.userIdSubmitBtn.disabled = false;
+            els.userIdSubmitBtn.textContent = '확인하고 시작';
+          }
+        }
       });
     }
 
@@ -733,5 +828,4 @@
   initGA4();
   bindEvents();
   initUserIdentity();
-  loadData();
 })();

@@ -22,6 +22,7 @@
 
 const FEATURED_FOLDER_NAME = '00_Featured';
 const LOG_SHEET_NAME = 'AccessLog';
+const ALLOWED_USERS_SHEET_NAME = 'AllowedUsers';
 const VALID_LOG_ACTIONS = ['view', 'play', 'copy', 'download'];
 const VALID_SOLUTIONS = [
   'Accelerated Loading Solution',
@@ -88,6 +89,58 @@ function setupInitialSheet() {
     sheet.getRange(1, 1, 1, SHEET_HEADERS.length).setFontWeight('bold');
     sheet.setFrozenRows(1);
   }
+  ensureAllowedUsersSheet_(ss);
+}
+
+/**
+ * AllowedUsers(허용 사내 아이디 명단) 시트 초기화 헬퍼
+ */
+function ensureAllowedUsersSheet_(ss) {
+  let userSheet = ss.getSheetByName(ALLOWED_USERS_SHEET_NAME);
+  if (!userSheet) {
+    userSheet = ss.insertSheet(ALLOWED_USERS_SHEET_NAME);
+  }
+  if (userSheet.getLastRow() === 0) {
+    userSheet.appendRow(['userId', 'name', 'department']);
+    userSheet.getRange(1, 1, 1, 3).setFontWeight('bold');
+    userSheet.setFrozenRows(1);
+  }
+  return userSheet;
+}
+
+/**
+ * 사내 아이디 검증 (AllowedUsers 탭에 1명 이상 등록된 경우 명단 대조)
+ */
+function verifyEmployeeId_(userId) {
+  const uid = String(userId || '').trim().toLowerCase();
+  if (!uid) {
+    return { ok: false, message: '사내 아이디를 입력해 주세요.' };
+  }
+
+  const check = verifyEmployeeId_(userId);
+  if (!check.ok) {
+    return jsonResponse_({ status: 'error', code: 'UNAUTHORIZED_USER', message: check.message });
+  }
+
+  const { spreadsheetId } = getConfig_();
+  const ss = SpreadsheetApp.openById(spreadsheetId);
+  const userSheet = ensureAllowedUsersSheet_(ss);
+  const lastRow = userSheet.getLastRow();
+
+  // 명단이 아직 비어있으면 초기 운영 편의를 위해 통과
+  if (lastRow <= 1) {
+    return { ok: true };
+  }
+
+  const values = userSheet.getRange(2, 1, lastRow - 1, 1).getValues();
+  for (let i = 0; i < values.length; i++) {
+    const allowed = String(values[i][0] || '').trim().toLowerCase();
+    if (allowed && allowed === uid) {
+      return { ok: true };
+    }
+  }
+
+  return { ok: false, message: '등록되지 않은 사내 아이디입니다. 관리자에게 문의하세요.' };
 }
 
 /**
@@ -179,6 +232,11 @@ function appendAccessLog_(body) {
     return jsonResponse_({ status: 'error', message: '유효한 userId 및 logAction이 필요합니다.' });
   }
 
+  const check = verifyEmployeeId_(userId);
+  if (!check.ok) {
+    return jsonResponse_({ status: 'error', code: 'UNAUTHORIZED_USER', message: check.message });
+  }
+
   const { spreadsheetId } = getConfig_();
   const ss = SpreadsheetApp.openById(spreadsheetId);
   const logSheet = ensureLogSheet_(ss);
@@ -208,6 +266,14 @@ function doPost(e) {
     const rawBody = e && e.postData && e.postData.contents ? e.postData.contents : '{}';
     const body = JSON.parse(rawBody);
     const action = String(body.action || '').trim();
+
+    if (action === 'verify_user') {
+      const check = verifyEmployeeId_(body.userId);
+      if (!check.ok) {
+        return jsonResponse_({ status: 'error', code: 'UNAUTHORIZED_USER', message: check.message });
+      }
+      return jsonResponse_({ status: 'ok', verified: true });
+    }
 
     if (action === 'log') {
       return appendAccessLog_(body);

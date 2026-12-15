@@ -3,10 +3,11 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
   <meta name="referrer" content="strict-origin-when-cross-origin" />
   <title>MEGAGEN 국내영업본부 미디어·자료 쇼룸</title>
   <link id="site-favicon" rel="icon" href="assets/favicon.ico" />
-  <link rel="stylesheet" href="styles.css?v=4" />
+  <link rel="stylesheet" href="styles.css?v=5" />
 </head>
 <body>
   <!-- 상단 브랜드 헤더 -->
@@ -24,7 +25,6 @@
           <span class="brand-logo-fallback">MEGAGEN</span>
         </div>
         <div class="brand-titles">
-          <div class="brand-eyebrow">Domestic Sales Division · Media Showroom</div>
           <h1 class="brand-title">메가젠 국내영업본부 미디어·자료 허브</h1>
         </div>
       </div>
@@ -32,27 +32,27 @@
       <div class="header-actions">
         <div id="data-status-pill" class="data-status-pill">
           <span class="data-status-dot"></span>
-          <span id="data-status-text">데이터 불러오는 중...</span>
+          <span id="data-status-text">불러오는 중...</span>
         </div>
         <button id="btn-user-id" class="btn-admin" type="button" title="접속자 사내 아이디 변경">
-          👤 아이디 등록
+          아이디 등록
         </button>
         <a id="btn-admin" class="btn-admin" href="admin.html" title="콘텐츠 관리 및 드라이브 동기화 페이지로 이동" style="text-decoration: none;">
-          ⚙️ 관리자
+          관리자
         </a>
       </div>
     </div>
   </header>
 
-  <main class="container main-content">
-    <!-- 상시 노출 섹션: ⭐ 주요 추천 콘텐츠 -->
+  <main id="main-content" class="container main-content" hidden>
+    <!-- 상시 노출 섹션: 주요 추천 콘텐츠 -->
     <section id="featured-section" class="featured-section" aria-label="주요 추천 콘텐츠">
       <div class="section-header">
         <h2 class="section-title">
-          ⭐ 주요 추천 콘텐츠
-          <span id="featured-count" class="section-count">0</span>
+          주요 추천 콘텐츠
+          <span id="featured-count" class="section-count">0건</span>
         </h2>
-        <span class="featured-badge-note">영업본부 핵심 추천 자료 상시 고정</span>
+        <span class="featured-badge-note">영업본부 핵심 추천 자료</span>
       </div>
       <div id="featured-grid" class="card-grid"></div>
     </section>
@@ -67,12 +67,15 @@
           <span class="filter-label">포맷</span>
         </div>
         <div class="search-box">
-          <span class="search-icon" aria-hidden="true">🔍</span>
+          <svg class="search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="8"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
           <input
             id="search-input"
             class="search-input"
             type="search"
-            placeholder="제목 또는 영업 설명 키워드 검색..."
+            placeholder="제목 또는 영업 설명 키워드 검색"
             aria-label="제목 또는 설명 검색"
           />
           <button id="search-clear" class="search-clear" type="button" aria-label="검색어 지우기">✕</button>
@@ -81,16 +84,15 @@
     </section>
 
     <!-- 전체 / 필터링된 콘텐츠 목록 -->
-    <section aria-label="전체 미디어 및 자료 목록">
+    <section aria-label="미디어 및 자료 목록">
       <div class="section-header">
         <h2 class="section-title">
           <span id="catalog-title-text">전체 콘텐츠</span>
-          <span id="catalog-count" class="section-count">0</span>
+          <span id="catalog-count" class="section-count">0건</span>
         </h2>
       </div>
       <div id="catalog-grid" class="card-grid"></div>
       <div id="empty-state" class="empty-state" hidden>
-        <div class="empty-state-icon">📭</div>
         <p>선택한 조건에 맞는 미디어·자료가 없습니다.</p>
       </div>
     </section>
@@ -122,13 +124,13 @@
       </div>
       <div class="modal-footer">
         <a id="video-modal-open-yt" class="btn btn-secondary" href="#" target="_blank" rel="noopener noreferrer">
-          ↗ 유튜브에서 열기
+          유튜브에서 열기
         </a>
         <a id="video-modal-download" class="btn btn-download" href="#" target="_blank" rel="noopener noreferrer" style="flex: 0 0 auto;">
-          ⬇ 원본 다운로드
+          원본 다운로드
         </a>
         <button id="video-modal-copy" class="btn btn-primary" type="button">
-          📋 영업 멘트/설명 복사
+          영업 멘트/설명 복사
         </button>
       </div>
     </div>
@@ -184,14 +186,14 @@
   <div id="user-id-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="user-id-modal-title">
     <div class="modal-dialog is-compact">
       <div class="modal-header">
-        <h3 id="user-id-modal-title" class="modal-title">👤 사내 아이디 확인</h3>
-        <button id="user-id-modal-close" class="modal-close" type="button" aria-label="닫기">✕</button>
+        <h3 id="user-id-modal-title" class="modal-title">사내 아이디 확인</h3>
+        <button id="user-id-modal-close" class="modal-close" type="button" aria-label="닫기" hidden>✕</button>
       </div>
       <form id="user-id-form">
         <div class="modal-body">
-          <p class="form-help" style="margin-top: 0; margin-bottom: 14px; font-size: 13.5px; color: var(--mg-text);">
-            쇼룸 활용도 통계를 위해 기존에 사용하시는 <strong>사내 아이디</strong>를 입력해 주세요.<br />
-            현재 브라우저에 1회만 입력하면 다음 접속부터는 바로 열립니다.
+          <p class="form-help" style="margin-top: 0; margin-bottom: 14px; font-size: 14px; color: var(--mg-text);">
+            쇼룸 열람 및 활용도 통계를 위해 기존에 사용하시는 <strong>사내 아이디</strong>를 입력해 주세요.<br />
+            현재 브라우저에 1회만 인증하면 다음 접속부터는 바로 열립니다.
           </p>
           <div class="form-group" style="margin-bottom: 0;">
             <label class="form-label" for="input-user-id">사내 아이디</label>
@@ -203,9 +205,10 @@
               required
             />
           </div>
+          <div id="user-id-error" class="admin-error-msg" hidden></div>
         </div>
         <div class="modal-footer">
-          <button id="user-id-submit-btn" class="btn btn-primary" type="submit">확인하고 쇼룸 시작</button>
+          <button id="user-id-submit-btn" class="btn btn-primary" type="submit">확인하고 시작</button>
         </div>
       </form>
     </div>
@@ -214,7 +217,7 @@
   <!-- 토스트 알림 -->
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
-  <script src="config.js?v=4"></script>
-  <script src="app.js?v=5"></script>
+  <script src="config.js?v=5"></script>
+  <script src="app.js?v=6"></script>
 </body>
 </html>
