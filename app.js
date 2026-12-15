@@ -22,12 +22,42 @@
     'Short form'
   ];
 
-  const PAPER_EN_TITLES = {
-    'PAPER-2026-001': 'Influence of Implant Macrodesign on Primary Stability Across Different Bone Density Models: A Comparative In Vitro Study',
-    'PAPER-2026-002': 'Influence of splinted vs. non-splinted scan bodies on digital impression accuracy in all-on-four implant rehabilitation',
-    'PAPER-2026-003': 'Histological evaluation of energy-intensive irrigation systems for debridement of uninstrumented oval root canals with different access cavity designs',
-    'PAPER-2026-004': 'Spectrometric Analysis of Titanium Particle Release Based on Various Implant Surface Detoxification Methods'
+  const PAPER_META = {
+    'PAPER-2026-001': {
+      englishTitle: 'Influence of Implant Macrodesign on Primary Stability Across Different Bone Density Models: A Comparative In Vitro Study',
+      journal: 'Journal of functional biomaterials',
+      year: '2026',
+      pmid: '43083014'
+    },
+    'PAPER-2026-002': {
+      englishTitle: 'Influence of splinted vs. non-splinted scan bodies on digital impression accuracy in all-on-four implant rehabilitation',
+      journal: 'BMC oral health',
+      year: '2026',
+      pmid: '43064970'
+    },
+    'PAPER-2026-003': {
+      englishTitle: 'Histological evaluation of energy-intensive irrigation systems for debridement of uninstrumented oval root canals with different access cavity designs',
+      journal: 'Lasers in medical science',
+      year: '2026',
+      pmid: '42430013'
+    },
+    'PAPER-2026-004': {
+      englishTitle: 'Spectrometric Analysis of Titanium Particle Release Based on Various Implant Surface Detoxification Methods',
+      journal: 'Int J Oral Maxillofac Implants',
+      year: '2026',
+      pmid: '41061196'
+    }
   };
+
+  function formatSolutionLabel(sol) {
+    return sol === 'Waterlase_Biolase' ? 'Waterlase · Biolase' : sol;
+  }
+
+  function normalizeDescription(text) {
+    return String(text || '')
+      .trim()
+      .replace(/\s+(?=[23]\.\s)/g, '\n');
+  }
 
   const state = {
     items: [],
@@ -50,6 +80,8 @@
     featuredCount: document.getElementById('featured-count'),
     solutionTabs: document.getElementById('solution-tabs'),
     formatChips: document.getElementById('format-chips'),
+    mobileSolutionSelect: document.getElementById('mobile-solution-select'),
+    mobileFormatSelect: document.getElementById('mobile-format-select'),
     searchInput: document.getElementById('search-input'),
     searchClear: document.getElementById('search-clear'),
     catalogGrid: document.getElementById('catalog-grid'),
@@ -313,14 +345,21 @@
     }
 
     const id = String(raw.id || `ITEM-${idx + 1}`);
-    const englishTitle = String(raw.englishTitle || PAPER_EN_TITLES[id] || '').trim();
+    const paperInfo = PAPER_META[id] || {};
+    const englishTitle = String(raw.englishTitle || paperInfo.englishTitle || '').trim();
+    const journal = String(raw.journal || paperInfo.journal || '').trim();
+    const pubYear = String(raw.pubYear || paperInfo.year || '').trim();
+    const pmid = String(raw.pmid || paperInfo.pmid || '').trim();
 
     return {
       id,
       driveFileId,
       title: String(raw.title || '제목 없음').trim(),
       englishTitle,
-      description: String(raw.description || '').trim(),
+      journal,
+      pubYear,
+      pmid,
+      description: normalizeDescription(raw.description),
       mediaType,
       solutionList: parseSolutions(raw.solutions),
       isFeatured: parseBoolean(raw.isFeatured),
@@ -432,56 +471,100 @@
     return mediaType === 'Long form' || mediaType === 'Short form';
   }
 
-  function createCardElement(item) {
+  function createCardElement(item, isHero = false) {
     const card = document.createElement('article');
-    card.className = 'media-card';
+    card.className = isHero ? 'media-card is-hero' : 'media-card';
 
-    const thumbWrap = document.createElement('div');
-    thumbWrap.className = 'card-thumb-wrap';
+    if (item.mediaType === 'Clinical Paper' && !item.thumbnailUrl) {
+      const banner = document.createElement('div');
+      banner.className = 'card-paper-banner';
+      if (item.downloadUrl) {
+        banner.addEventListener('click', () => {
+          sendAccessLog('download', item);
+          window.open(item.downloadUrl, '_blank', 'noopener,noreferrer');
+        });
+      }
 
-    if (item.thumbnailUrl) {
-      const img = document.createElement('img');
-      img.className = 'card-thumb';
-      img.src = item.thumbnailUrl;
-      img.alt = item.title;
-      img.loading = 'lazy';
-      img.onerror = () => {
-        img.remove();
-        thumbWrap.prepend(createPlaceholder(item));
-      };
-      thumbWrap.appendChild(img);
+      const topRow = document.createElement('div');
+      topRow.className = 'card-paper-banner-top';
+
+      const formatBadge = document.createElement('span');
+      formatBadge.className = `format-badge ${getFormatBadgeClass(item.mediaType)}`;
+      formatBadge.textContent = item.mediaType;
+      topRow.appendChild(formatBadge);
+
+      const metaParts = [item.journal, item.pubYear, item.pmid ? `PMID ${item.pmid}` : ''].filter(Boolean);
+      if (metaParts.length > 0) {
+        const metaEl = document.createElement('span');
+        metaEl.className = 'paper-citation-meta';
+        metaEl.textContent = metaParts.join(' · ');
+        topRow.appendChild(metaEl);
+      }
+
+      if (item.isFeatured) {
+        const starBadge = document.createElement('span');
+        starBadge.className = 'featured-star-badge';
+        starBadge.textContent = '추천';
+        topRow.appendChild(starBadge);
+      }
+
+      banner.appendChild(topRow);
+      if (item.englishTitle) {
+        const enTitle = document.createElement('p');
+        enTitle.className = 'paper-en-subtitle';
+        enTitle.textContent = item.englishTitle;
+        banner.appendChild(enTitle);
+      }
+      card.appendChild(banner);
     } else {
-      thumbWrap.appendChild(createPlaceholder(item));
+      const thumbWrap = document.createElement('div');
+      thumbWrap.className = 'card-thumb-wrap';
+
+      if (item.thumbnailUrl) {
+        const img = document.createElement('img');
+        img.className = 'card-thumb';
+        img.src = item.thumbnailUrl;
+        img.alt = item.title;
+        img.loading = 'lazy';
+        img.onerror = () => {
+          img.remove();
+          thumbWrap.prepend(createPlaceholder(item));
+        };
+        thumbWrap.appendChild(img);
+      } else {
+        thumbWrap.appendChild(createPlaceholder(item));
+      }
+
+      if (isVideoType(item.mediaType)) {
+        const overlay = document.createElement('div');
+        overlay.className = 'card-play-overlay';
+        overlay.innerHTML = '<div class="play-circle" aria-hidden="true">▶</div>';
+        thumbWrap.appendChild(overlay);
+        thumbWrap.addEventListener('click', () => openVideoModal(item));
+      } else if (item.downloadUrl) {
+        thumbWrap.addEventListener('click', () => {
+          sendAccessLog('download', item);
+          window.open(item.downloadUrl, '_blank', 'noopener,noreferrer');
+        });
+      }
+
+      const badgesTop = document.createElement('div');
+      badgesTop.className = 'card-badges-top';
+
+      const formatBadge = document.createElement('span');
+      formatBadge.className = `format-badge ${getFormatBadgeClass(item.mediaType)}`;
+      formatBadge.textContent = item.mediaType;
+      badgesTop.appendChild(formatBadge);
+
+      if (item.isFeatured) {
+        const starBadge = document.createElement('span');
+        starBadge.className = 'featured-star-badge';
+        starBadge.textContent = '추천';
+        badgesTop.appendChild(starBadge);
+      }
+      thumbWrap.appendChild(badgesTop);
+      card.appendChild(thumbWrap);
     }
-
-    if (isVideoType(item.mediaType)) {
-      const overlay = document.createElement('div');
-      overlay.className = 'card-play-overlay';
-      overlay.innerHTML = '<div class="play-circle" aria-hidden="true">▶</div>';
-      thumbWrap.appendChild(overlay);
-      thumbWrap.addEventListener('click', () => openVideoModal(item));
-    } else if (item.downloadUrl) {
-      thumbWrap.addEventListener('click', () => {
-        sendAccessLog('download', item);
-        window.open(item.downloadUrl, '_blank', 'noopener,noreferrer');
-      });
-    }
-
-    const badgesTop = document.createElement('div');
-    badgesTop.className = 'card-badges-top';
-
-    const formatBadge = document.createElement('span');
-    formatBadge.className = `format-badge ${getFormatBadgeClass(item.mediaType)}`;
-    formatBadge.textContent = item.mediaType;
-    badgesTop.appendChild(formatBadge);
-
-    if (item.isFeatured) {
-      const starBadge = document.createElement('span');
-      starBadge.className = 'featured-star-badge';
-      starBadge.textContent = '추천';
-      badgesTop.appendChild(starBadge);
-    }
-    thumbWrap.appendChild(badgesTop);
 
     const body = document.createElement('div');
     body.className = 'card-body';
@@ -491,7 +574,7 @@
     item.solutionList.forEach((sol) => {
       const tag = document.createElement('span');
       tag.className = 'solution-tag';
-      tag.textContent = sol;
+      tag.textContent = formatSolutionLabel(sol);
       tagsEl.appendChild(tag);
     });
 
@@ -572,38 +655,87 @@
     return box;
   }
 
+  function countBySolution(sol) {
+    return state.items.filter((item) => {
+      const matchSol = sol === '전체' || item.solutionList.includes(sol);
+      const matchFmt = state.selectedFormat === '전체' || item.mediaType === state.selectedFormat;
+      return matchSol && matchFmt;
+    }).length;
+  }
+
+  function countByFormat(fmt) {
+    return state.items.filter((item) => {
+      const matchSol = state.selectedSolution === '전체' || item.solutionList.includes(state.selectedSolution);
+      const matchFmt = fmt === '전체' || item.mediaType === fmt;
+      return matchSol && matchFmt;
+    }).length;
+  }
+
   function renderFilterControls() {
     els.solutionTabs.innerHTML = '';
+    if (els.mobileSolutionSelect) els.mobileSolutionSelect.innerHTML = '';
+
     SOLUTIONS.forEach((sol) => {
+      const cnt = countBySolution(sol);
+      const isDisabled = sol !== '전체' && cnt === 0;
+      const label = `${formatSolutionLabel(sol)} (${cnt})`;
+
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.role = 'tab';
-      btn.className = `solution-tab${state.selectedSolution === sol ? ' is-active' : ''}`;
+      btn.disabled = isDisabled;
+      btn.className = `solution-tab${state.selectedSolution === sol ? ' is-active' : ''}${isDisabled ? ' is-disabled' : ''}`;
       btn.setAttribute('aria-selected', state.selectedSolution === sol ? 'true' : 'false');
-      btn.textContent = sol;
+      btn.textContent = label;
       btn.addEventListener('click', () => {
+        if (isDisabled) return;
         state.selectedSolution = sol;
         renderFilterControls();
         renderCatalog();
       });
       els.solutionTabs.appendChild(btn);
+
+      if (els.mobileSolutionSelect) {
+        const opt = document.createElement('option');
+        opt.value = sol;
+        opt.textContent = label;
+        opt.disabled = isDisabled;
+        opt.selected = state.selectedSolution === sol;
+        els.mobileSolutionSelect.appendChild(opt);
+      }
     });
 
     const existingLabel = els.formatChips.querySelector('.filter-label');
     els.formatChips.innerHTML = '';
     if (existingLabel) els.formatChips.appendChild(existingLabel);
+    if (els.mobileFormatSelect) els.mobileFormatSelect.innerHTML = '';
 
     MEDIA_TYPES.forEach((fmt) => {
+      const cnt = countByFormat(fmt);
+      const isDisabled = fmt !== '전체' && cnt === 0;
+      const label = `${fmt} (${cnt})`;
+
       const chip = document.createElement('button');
       chip.type = 'button';
-      chip.className = `format-chip${state.selectedFormat === fmt ? ' is-active' : ''}`;
-      chip.textContent = fmt;
+      chip.disabled = isDisabled;
+      chip.className = `format-chip${state.selectedFormat === fmt ? ' is-active' : ''}${isDisabled ? ' is-disabled' : ''}`;
+      chip.textContent = label;
       chip.addEventListener('click', () => {
+        if (isDisabled) return;
         state.selectedFormat = fmt;
         renderFilterControls();
         renderCatalog();
       });
       els.formatChips.appendChild(chip);
+
+      if (els.mobileFormatSelect) {
+        const opt = document.createElement('option');
+        opt.value = fmt;
+        opt.textContent = label;
+        opt.disabled = isDisabled;
+        opt.selected = state.selectedFormat === fmt;
+        els.mobileFormatSelect.appendChild(opt);
+      }
     });
   }
 
@@ -611,6 +743,7 @@
     const featuredItems = state.items.filter((item) => item.isFeatured);
     els.featuredCount.textContent = `${featuredItems.length}건`;
     els.featuredGrid.innerHTML = '';
+    els.featuredGrid.classList.toggle('is-single-hero', featuredItems.length === 1);
 
     if (featuredItems.length === 0) {
       els.featuredSection.hidden = true;
@@ -618,15 +751,23 @@
     }
 
     els.featuredSection.hidden = false;
+    const isSingleHero = featuredItems.length === 1;
     featuredItems.forEach((item) => {
-      els.featuredGrid.appendChild(createCardElement(item));
+      els.featuredGrid.appendChild(createCardElement(item, isSingleHero));
     });
   }
 
   function renderCatalog() {
     const query = state.searchQuery.trim().toLowerCase();
+    const excludeFeaturedInAll =
+      state.selectedSolution === '전체' &&
+      state.selectedFormat === '전체' &&
+      !query &&
+      !els.featuredSection.hidden;
 
     const filtered = state.items.filter((item) => {
+      if (excludeFeaturedInAll && item.isFeatured) return false;
+
       const matchSolution =
         state.selectedSolution === '전체' ||
         item.solutionList.includes(state.selectedSolution);
@@ -644,7 +785,8 @@
     });
 
     if (els.catalogTitleText) {
-      const parts = [state.selectedSolution === '전체' ? '전체 콘텐츠' : state.selectedSolution];
+      const solLabel = state.selectedSolution === '전체' ? '전체 콘텐츠' : formatSolutionLabel(state.selectedSolution);
+      const parts = [solLabel];
       if (state.selectedFormat !== '전체') parts.push(state.selectedFormat);
       els.catalogTitleText.textContent = parts.join(' · ');
     }
@@ -658,7 +800,7 @@
 
     els.emptyState.hidden = true;
     filtered.forEach((item) => {
-      els.catalogGrid.appendChild(createCardElement(item));
+      els.catalogGrid.appendChild(createCardElement(item, false));
     });
   }
 
@@ -669,7 +811,7 @@
   }
 
   function buildSalesPitchText(item) {
-    const solutionLabel = item.solutionList && item.solutionList.length > 0 ? item.solutionList[0] : '메가젠 솔루션';
+    const solutionLabel = item.solutionList && item.solutionList.length > 0 ? formatSolutionLabel(item.solutionList[0]) : '메가젠 솔루션';
     let intro = `원장님, 안녕하세요! 메가젠임플란트입니다.\n${solutionLabel} 관련하여 진료에 참고하실 만한 자료를 공유드립니다.`;
     let closing = '보시고 궁금하신 점이나 데모·추가 자료가 필요하시면 언제든 편하게 말씀해 주세요!';
 
@@ -749,7 +891,7 @@
     item.solutionList.forEach((sol) => {
       const tag = document.createElement('span');
       tag.className = 'solution-tag';
-      tag.textContent = sol;
+      tag.textContent = formatSolutionLabel(sol);
       els.videoModalTags.appendChild(tag);
     });
 
@@ -797,6 +939,21 @@
   }
 
   function bindEvents() {
+    if (els.mobileSolutionSelect) {
+      els.mobileSolutionSelect.addEventListener('change', (e) => {
+        state.selectedSolution = e.target.value;
+        renderFilterControls();
+        renderCatalog();
+      });
+    }
+    if (els.mobileFormatSelect) {
+      els.mobileFormatSelect.addEventListener('change', (e) => {
+        state.selectedFormat = e.target.value;
+        renderFilterControls();
+        renderCatalog();
+      });
+    }
+
     els.searchInput.addEventListener('input', (e) => {
       state.searchQuery = e.target.value;
       els.searchClear.classList.toggle('is-visible', Boolean(state.searchQuery));

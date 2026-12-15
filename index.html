@@ -8,7 +8,7 @@
   <title>MEGAGEN 국내영업본부 미디어·자료 쇼룸</title>
   <link id="site-favicon" rel="icon" href="assets/favicon.ico" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard-dynamic-subset.min.css" />
-  <link rel="stylesheet" href="styles.css?v=9" />
+  <link rel="stylesheet" href="styles.css?v=10" />
 </head>
 <body>
   <!-- 상단 브랜드 헤더 -->
@@ -60,6 +60,16 @@
 
     <!-- 2중 필터 및 실시간 검색 -->
     <section class="filter-panel" aria-label="콘텐츠 필터 및 검색">
+      <div class="mobile-filter-selects">
+        <div class="mobile-select-group">
+          <label class="mobile-select-label" for="mobile-solution-select">솔루션</label>
+          <select id="mobile-solution-select" class="mobile-select" aria-label="솔루션별 필터"></select>
+        </div>
+        <div class="mobile-select-group">
+          <label class="mobile-select-label" for="mobile-format-select">포맷</label>
+          <select id="mobile-format-select" class="mobile-select" aria-label="포맷별 필터"></select>
+        </div>
+      </div>
       <div class="filter-top-row">
         <div id="solution-tabs" class="solution-tabs" role="tablist" aria-label="솔루션별 필터"></div>
       </div>
@@ -239,6 +249,6 @@
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
   <script src="config.js?v=6"></script>
-  <script src="app.js?v=10"></script>
+  <script src="app.js?v=11"></script>
 </body>
 </html>

@@ -240,6 +240,35 @@ input {
   box-shadow: var(--shadow-sm);
 }
 
+.card-grid.is-single-hero {
+  grid-template-columns: 1fr;
+}
+
+.media-card.is-hero {
+  display: grid;
+  grid-template-columns: minmax(280px, 44%) 1fr;
+  align-items: stretch;
+}
+
+.media-card.is-hero .card-thumb-wrap {
+  height: 100%;
+  min-height: 240px;
+}
+
+.media-card.is-hero .card-body {
+  padding: 22px 24px;
+  justify-content: center;
+}
+
+.media-card.is-hero .card-title {
+  font-size: 19px;
+  -webkit-line-clamp: unset;
+}
+
+.mobile-filter-selects {
+  display: none;
+}
+
 .featured-badge-note {
   font-size: 12px;
   color: var(--mg-text-muted);
@@ -298,6 +327,13 @@ input {
   border-color: var(--mg-navy);
   color: #ffffff;
   box-shadow: 0 4px 10px rgba(0, 40, 85, 0.2);
+}
+
+.solution-tab.is-disabled,
+.format-chip.is-disabled {
+  opacity: 0.42;
+  cursor: not-allowed;
+  pointer-events: none;
 }
 
 .filter-bottom-row {
@@ -612,16 +648,53 @@ input {
   overflow: hidden;
 }
 
+/* Clinical Paper compact 1/3 height header */
+.card-paper-banner {
+  background: #0f2544;
+  color: #ffffff;
+  padding: 14px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  cursor: pointer;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.card-paper-banner-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.paper-citation-meta {
+  font-size: 12px;
+  font-weight: 500;
+  color: #bfdbfe;
+  font-variant-numeric: tabular-nums;
+}
+
+.paper-en-subtitle {
+  margin: 0;
+  font-size: 12.5px;
+  font-weight: 500;
+  line-height: 1.4;
+  color: rgba(255, 255, 255, 0.86);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  word-break: normal;
+  overflow-wrap: break-word;
+}
+
 .card-desc {
   margin: 0;
   font-size: 14.5px;
-  line-height: 1.6;
+  line-height: 1.65;
   color: var(--mg-text-muted);
   white-space: pre-line;
-  display: -webkit-box;
-  -webkit-line-clamp: 3;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
   flex: 1;
 }
 
@@ -676,12 +749,12 @@ input {
 
 .btn-download {
   flex: 1;
-  background: var(--mg-blue);
+  background: var(--mg-navy);
   color: #ffffff;
 }
 
 .btn-download:hover {
-  background: #003f78;
+  background: var(--mg-blue);
 }
 
 /* Skeleton Loader */
@@ -987,26 +1060,54 @@ input {
     gap: 12px;
   }
 
-  .solution-tabs,
+  .filter-top-row,
   .format-chips {
-    flex-wrap: nowrap;
-    overflow-x: auto;
-    -webkit-overflow-scrolling: touch;
-    scrollbar-width: none;
-    padding-bottom: 4px;
-    width: 100%;
-  }
-
-  .solution-tabs::-webkit-scrollbar,
-  .format-chips::-webkit-scrollbar {
     display: none;
   }
 
-  .solution-tab,
-  .format-chip,
-  .filter-label {
-    flex: 0 0 auto;
-    white-space: nowrap;
+  .filter-bottom-row {
+    padding-top: 0;
+    border-top: 0;
+  }
+
+  .mobile-filter-selects {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+
+  .mobile-select-group {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+  }
+
+  .mobile-select-label {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--mg-text-muted);
+  }
+
+  .mobile-select {
+    width: 100%;
+    min-height: 44px;
+    padding: 8px 10px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--mg-border);
+    background: #f8fafd;
+    color: var(--mg-text);
+    font-family: inherit;
+    font-size: 13.5px;
+    font-weight: 600;
+  }
+
+  .media-card.is-hero {
+    grid-template-columns: 1fr;
+  }
+
+  .media-card.is-hero .card-thumb-wrap {
+    min-height: 180px;
   }
 
   .search-box {
