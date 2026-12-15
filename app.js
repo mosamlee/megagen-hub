@@ -337,6 +337,26 @@
     els.dataStatusPill.classList.toggle('is-backup', Boolean(isBackup));
   }
 
+  function renderSkeletons(count) {
+    if (!els.catalogGrid) return;
+    if (els.featuredSection) els.featuredSection.hidden = true;
+    if (els.emptyState) els.emptyState.hidden = true;
+    els.catalogGrid.innerHTML = '';
+    for (let i = 0; i < count; i++) {
+      const card = document.createElement('div');
+      card.className = 'skeleton-card';
+      card.innerHTML =
+        '<div class="skeleton-thumb"></div>' +
+        '<div class="skeleton-body">' +
+        '<div class="skeleton-line is-short"></div>' +
+        '<div class="skeleton-line is-title"></div>' +
+        '<div class="skeleton-line"></div>' +
+        '<div class="skeleton-line"></div>' +
+        '</div>';
+      els.catalogGrid.appendChild(card);
+    }
+  }
+
   async function loadData() {
     const apiUrl = getSheetsApiUrl();
     let hasCached = false;
@@ -359,7 +379,11 @@
 
     if (apiUrl) {
       try {
-        if (!hasCached) setStatus('시트 동기화 중...', false);
+        if (!hasCached) {
+          setStatus('시트 동기화 중...', false);
+          renderFilterControls();
+          renderSkeletons(3);
+        }
         const res = await fetch(apiUrl, { cache: 'no-store' });
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const payload = await res.json();
@@ -531,10 +555,13 @@
     const box = document.createElement('div');
     if (item.mediaType === 'Clinical Paper') {
       box.className = 'card-thumb-placeholder is-paper-thumb';
+      const kicker = document.createElement('div');
+      kicker.className = 'paper-thumb-kicker';
+      kicker.textContent = 'CLINICAL EVIDENCE';
       const title = document.createElement('div');
       title.className = 'paper-thumb-title';
       title.textContent = item.englishTitle || item.title;
-      box.appendChild(title);
+      box.append(kicker, title);
       return box;
     }
     box.className = 'card-thumb-placeholder';
