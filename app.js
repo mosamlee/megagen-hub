@@ -92,23 +92,40 @@
   }
 
   function initGA4() {
-    const gaId = String(cfg.GA4_MEASUREMENT_ID || '').trim();
-    if (!gaId) return;
+    const tagId = String(cfg.GA4_MEASUREMENT_ID || '').trim();
+    if (!tagId) return;
 
     window.dataLayer = window.dataLayer || [];
     window.gtag = function () {
       window.dataLayer.push(arguments);
     };
-    window.gtag('js', new Date());
-    window.gtag('config', gaId);
 
-    const script = document.createElement('script');
-    script.async = true;
-    script.src = `https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(gaId)}`;
-    document.head.appendChild(script);
+    if (tagId.toUpperCase().startsWith('GTM-')) {
+      window.dataLayer.push({ 'gtm.start': new Date().getTime(), event: 'gtm.js' });
+      const script = document.createElement('script');
+      script.async = true;
+      script.src = `https://www.googletagmanager.com/gtm.js?id=${encodeURIComponent(tagId)}`;
+      document.head.appendChild(script);
+    } else {
+      window.gtag('js', new Date());
+      window.gtag('config', tagId);
+      const script = document.createElement('script');
+      script.async = true;
+      script.src = `https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(tagId)}`;
+      document.head.appendChild(script);
+    }
   }
 
   function sendAccessLog(logAction, item) {
+    if (Array.isArray(window.dataLayer)) {
+      window.dataLayer.push({
+        event: `showroom_${logAction}`,
+        item_id: item ? item.id : '',
+        item_title: item ? item.title : '',
+        media_type: item ? item.mediaType : '',
+        solutions: item ? item.solutionList.join(', ') : ''
+      });
+    }
     if (typeof window.gtag === 'function') {
       window.gtag('event', `showroom_${logAction}`, {
         item_id: item ? item.id : '',
