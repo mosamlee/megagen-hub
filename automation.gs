@@ -101,7 +101,7 @@ function ensureAllowedUsersSheet_(ss) {
     userSheet = ss.insertSheet(ALLOWED_USERS_SHEET_NAME);
   }
   if (userSheet.getLastRow() === 0) {
-    userSheet.appendRow(['userId', 'name', 'department']);
+    userSheet.appendRow(['부서', '이름 및 직위', '사내 아이디']);
     userSheet.getRange(1, 1, 1, 3).setFontWeight('bold');
     userSheet.setFrozenRows(1);
   }
@@ -117,11 +117,6 @@ function verifyEmployeeId_(userId) {
     return { ok: false, message: '사내 아이디를 입력해 주세요.' };
   }
 
-  const check = verifyEmployeeId_(userId);
-  if (!check.ok) {
-    return jsonResponse_({ status: 'error', code: 'UNAUTHORIZED_USER', message: check.message });
-  }
-
   const { spreadsheetId } = getConfig_();
   const ss = SpreadsheetApp.openById(spreadsheetId);
   const userSheet = ensureAllowedUsersSheet_(ss);
@@ -132,7 +127,10 @@ function verifyEmployeeId_(userId) {
     return { ok: true };
   }
 
-  const values = userSheet.getRange(2, 1, lastRow - 1, 1).getValues();
+  // 헤더에 'userId'가 1열에 있으면 1열, 기본('부서 | 이름 및 직위 | 사내 아이디')이면 3열(C열) 조회
+  const headers = userSheet.getRange(1, 1, 1, 3).getValues()[0];
+  const idColIndex = String(headers[0] || '').trim().toLowerCase() === 'userid' ? 1 : 3;
+  const values = userSheet.getRange(2, idColIndex, lastRow - 1, 1).getValues();
   for (let i = 0; i < values.length; i++) {
     const allowed = String(values[i][0] || '').trim().toLowerCase();
     if (allowed && allowed === uid) {
