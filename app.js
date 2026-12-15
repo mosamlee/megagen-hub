@@ -22,12 +22,20 @@
     'Short form'
   ];
 
+  const PAPER_EN_TITLES = {
+    'PAPER-2026-001': 'Influence of Implant Macrodesign on Primary Stability Across Different Bone Density Models: A Comparative In Vitro Study',
+    'PAPER-2026-002': 'Influence of splinted vs. non-splinted scan bodies on digital impression accuracy in all-on-four implant rehabilitation',
+    'PAPER-2026-003': 'Histological evaluation of energy-intensive irrigation systems for debridement of uninstrumented oval root canals with different access cavity designs',
+    'PAPER-2026-004': 'Spectrometric Analysis of Titanium Particle Release Based on Various Implant Surface Detoxification Methods'
+  };
+
   const state = {
     items: [],
     selectedSolution: '전체',
     selectedFormat: '전체',
     searchQuery: '',
     activeModalItem: null,
+    activePitchItem: null,
     userId: ''
   };
 
@@ -58,6 +66,11 @@
     videoModalDownload: document.getElementById('video-modal-download'),
     videoModalCopy: document.getElementById('video-modal-copy'),
     videoModalClose: document.getElementById('video-modal-close'),
+    pitchModal: document.getElementById('pitch-modal'),
+    pitchModalClose: document.getElementById('pitch-modal-close'),
+    pitchPreviewText: document.getElementById('pitch-preview-text'),
+    pitchModalCancel: document.getElementById('pitch-modal-cancel'),
+    pitchModalConfirm: document.getElementById('pitch-modal-confirm'),
     btnAdmin: document.getElementById('btn-admin'),
     btnUserId: document.getElementById('btn-user-id'),
     userIdModal: document.getElementById('user-id-modal'),
@@ -299,10 +312,14 @@
       downloadUrl = `https://drive.google.com/uc?export=download&id=${encodeURIComponent(driveFileId)}`;
     }
 
+    const id = String(raw.id || `ITEM-${idx + 1}`);
+    const englishTitle = String(raw.englishTitle || PAPER_EN_TITLES[id] || '').trim();
+
     return {
-      id: String(raw.id || `ITEM-${idx + 1}`),
+      id,
       driveFileId,
       title: String(raw.title || '제목 없음').trim(),
+      englishTitle,
       description: String(raw.description || '').trim(),
       mediaType,
       solutionList: parseSolutions(raw.solutions),
@@ -406,11 +423,11 @@
       img.loading = 'lazy';
       img.onerror = () => {
         img.remove();
-        thumbWrap.prepend(createPlaceholder(item.mediaType));
+        thumbWrap.prepend(createPlaceholder(item));
       };
       thumbWrap.appendChild(img);
     } else {
-      thumbWrap.appendChild(createPlaceholder(item.mediaType));
+      thumbWrap.appendChild(createPlaceholder(item));
     }
 
     if (isVideoType(item.mediaType)) {
@@ -476,7 +493,7 @@
       copyBtn.type = 'button';
       copyBtn.className = 'btn btn-secondary';
       copyBtn.textContent = '멘트 복사';
-      copyBtn.addEventListener('click', () => copySalesPitch(item));
+      copyBtn.addEventListener('click', () => openPitchModal(item));
 
       actions.append(playBtn, copyBtn);
     } else {
@@ -500,7 +517,7 @@
       copyBtn.type = 'button';
       copyBtn.className = 'btn btn-secondary';
       copyBtn.textContent = isPaper ? '멘트 복사' : '설명 복사';
-      copyBtn.addEventListener('click', () => copySalesPitch(item));
+      copyBtn.addEventListener('click', () => openPitchModal(item));
 
       actions.append(dlLink, copyBtn);
     }
@@ -510,12 +527,20 @@
     return card;
   }
 
-  function createPlaceholder(mediaType) {
+  function createPlaceholder(item) {
     const box = document.createElement('div');
+    if (item.mediaType === 'Clinical Paper') {
+      box.className = 'card-thumb-placeholder is-paper-thumb';
+      const title = document.createElement('div');
+      title.className = 'paper-thumb-title';
+      title.textContent = item.englishTitle || item.title;
+      box.appendChild(title);
+      return box;
+    }
     box.className = 'card-thumb-placeholder';
     const label = document.createElement('span');
     label.className = 'placeholder-label';
-    label.textContent = mediaType;
+    label.textContent = item.mediaType;
     box.appendChild(label);
     return box;
   }
@@ -626,9 +651,26 @@
     return parts.join('\n\n');
   }
 
-  async function copySalesPitch(item) {
-    const text = buildSalesPitchText(item);
-    sendAccessLog('copy', item);
+  function openPitchModal(item) {
+    if (!els.pitchModal || !els.pitchPreviewText) {
+      copySalesPitch(item, buildSalesPitchText(item));
+      return;
+    }
+    state.activePitchItem = item;
+    els.pitchPreviewText.value = buildSalesPitchText(item);
+    els.pitchModal.classList.add('is-open');
+    setTimeout(() => els.pitchPreviewText.focus(), 50);
+  }
+
+  function closePitchModal() {
+    if (!els.pitchModal) return;
+    els.pitchModal.classList.remove('is-open');
+    state.activePitchItem = null;
+  }
+
+  async function copySalesPitch(item, customText) {
+    const text = customText !== undefined ? customText : buildSalesPitchText(item);
+    if (item) sendAccessLog('copy', item);
     try {
       await navigator.clipboard.writeText(text);
       showToast('영업 멘트 및 링크가 클립보드에 복사되었습니다.');
@@ -731,8 +773,27 @@
     });
 
     els.videoModalCopy.addEventListener('click', () => {
-      if (state.activeModalItem) copySalesPitch(state.activeModalItem);
+      if (state.activeModalItem) openPitchModal(state.activeModalItem);
     });
+
+    if (els.pitchModalClose) {
+      els.pitchModalClose.addEventListener('click', closePitchModal);
+    }
+    if (els.pitchModalCancel) {
+      els.pitchModalCancel.addEventListener('click', closePitchModal);
+    }
+    if (els.pitchModal) {
+      els.pitchModal.addEventListener('click', (e) => {
+        if (e.target === els.pitchModal) closePitchModal();
+      });
+    }
+    if (els.pitchModalConfirm) {
+      els.pitchModalConfirm.addEventListener('click', async () => {
+        const text = els.pitchPreviewText ? els.pitchPreviewText.value : '';
+        await copySalesPitch(state.activePitchItem, text);
+        closePitchModal();
+      });
+    }
 
     if (els.videoModalDownload) {
       els.videoModalDownload.addEventListener('click', () => {
@@ -821,6 +882,7 @@
 
     document.addEventListener('keydown', (e) => {
       if (e.key === 'Escape') {
+        closePitchModal();
         closeVideoModal();
         closeAdminModal();
         closeUserIdModal();

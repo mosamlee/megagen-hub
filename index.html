@@ -7,7 +7,7 @@
   <meta name="referrer" content="strict-origin-when-cross-origin" />
   <title>MEGAGEN 국내영업본부 미디어·자료 쇼룸</title>
   <link id="site-favicon" rel="icon" href="assets/favicon.ico" />
-  <link rel="stylesheet" href="styles.css?v=6" />
+  <link rel="stylesheet" href="styles.css?v=7" />
 </head>
 <body>
   <!-- 상단 브랜드 헤더 -->
@@ -136,6 +136,26 @@
     </div>
   </div>
 
+  <!-- 영업 멘트 미리보기 및 복사 모달 -->
+  <div id="pitch-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="pitch-modal-title">
+    <div class="modal-dialog is-compact">
+      <div class="modal-header">
+        <h3 id="pitch-modal-title" class="modal-title">영업 멘트 미리보기</h3>
+        <button id="pitch-modal-close" class="modal-close" type="button" aria-label="닫기">✕</button>
+      </div>
+      <div class="modal-body">
+        <p class="form-help" style="margin-top: 0; margin-bottom: 10px; font-size: 13.5px; color: var(--mg-text-muted);">
+          아래 내용을 확인하거나 필요에 맞게 수정한 뒤 복사하세요.
+        </p>
+        <textarea id="pitch-preview-text" class="admin-textarea" rows="8" aria-label="영업 멘트 미리보기"></textarea>
+      </div>
+      <div class="modal-footer">
+        <button id="pitch-modal-cancel" class="btn btn-secondary" type="button">닫기</button>
+        <button id="pitch-modal-confirm" class="btn btn-primary" type="button" style="flex: 0 0 auto;">복사하기</button>
+      </div>
+    </div>
+  </div>
+
   <!-- 관리자 설정 및 드라이브 이동 모달 -->
   <div id="admin-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="admin-modal-title">
     <div class="modal-dialog is-compact">
@@ -218,6 +238,6 @@
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
   <script src="config.js?v=6"></script>
-  <script src="app.js?v=7"></script>
+  <script src="app.js?v=8"></script>
 </body>
 </html>

@@ -440,8 +440,29 @@ input {
   justify-content: center;
   gap: 8px;
   color: #ffffff;
-  padding: 16px;
+  padding: 18px;
   text-align: center;
+}
+
+.card-thumb-placeholder.is-paper-thumb {
+  background: linear-gradient(135deg, #1e1b4b 0%, #312e81 60%, #4338ca 100%);
+  align-items: flex-start;
+  justify-content: flex-end;
+  text-align: left;
+  padding: 18px 18px 16px;
+}
+
+.paper-thumb-title {
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.45;
+  color: #ffffff;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  word-break: normal;
+  overflow-wrap: break-word;
 }
 
 .placeholder-icon {
