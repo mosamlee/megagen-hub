@@ -518,6 +518,10 @@ input {
   background: #0f766e;
 }
 
+.format-badge.is-paper {
+  background: #4338ca;
+}
+
 .featured-star-badge {
   padding: 4px 9px;
   border-radius: 6px;

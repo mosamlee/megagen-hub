@@ -383,6 +383,7 @@
   function getFormatBadgeClass(mediaType) {
     if (mediaType === 'Long form') return 'is-long';
     if (mediaType === 'Short form') return 'is-short';
+    if (mediaType === 'Clinical Paper') return 'is-paper';
     return 'is-print';
   }
 
@@ -479,16 +480,17 @@
 
       actions.append(playBtn, copyBtn);
     } else {
+      const isPaper = item.mediaType === 'Clinical Paper';
       const dlLink = document.createElement('a');
       dlLink.className = 'btn btn-download';
       dlLink.href = item.downloadUrl || '#';
       dlLink.target = '_blank';
       dlLink.rel = 'noopener noreferrer';
-      dlLink.textContent = '자료 다운로드';
+      dlLink.textContent = isPaper ? '논문 원문 보기' : '자료 다운로드';
       if (!item.downloadUrl) {
         dlLink.addEventListener('click', (e) => {
           e.preventDefault();
-          showToast('다운로드 URL이 아직 등록되지 않았습니다.');
+          showToast(isPaper ? '논문 URL이 아직 등록되지 않았습니다.' : '다운로드 URL이 아직 등록되지 않았습니다.');
         });
       } else {
         dlLink.addEventListener('click', () => sendAccessLog('download', item));
@@ -497,7 +499,7 @@
       const copyBtn = document.createElement('button');
       copyBtn.type = 'button';
       copyBtn.className = 'btn btn-secondary';
-      copyBtn.textContent = '설명 복사';
+      copyBtn.textContent = isPaper ? '멘트 복사' : '설명 복사';
       copyBtn.addEventListener('click', () => copySalesPitch(item));
 
       actions.append(dlLink, copyBtn);
@@ -618,7 +620,9 @@
     const parts = [`[${item.title}]`];
     if (item.description) parts.push(item.description);
     if (item.youtubeUrl) parts.push(`▶ 영상 보기: ${item.youtubeUrl}`);
-    else if (item.downloadUrl) parts.push(`📄 자료 다운로드: ${item.downloadUrl}`);
+    else if (item.downloadUrl) {
+      parts.push(item.mediaType === 'Clinical Paper' ? `논문 보기: ${item.downloadUrl}` : `자료 다운로드: ${item.downloadUrl}`);
+    }
     return parts.join('\n\n');
   }
 
