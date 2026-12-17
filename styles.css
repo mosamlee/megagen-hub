@@ -34,10 +34,11 @@ body {
   margin: 0;
   padding: 0;
   font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-  background-color: var(--mg-bg);
+  background-color: #e4eef9;
   background-image:
-    radial-gradient(circle at 12% 0%, rgba(0, 149, 217, 0.08) 0%, transparent 42%),
-    radial-gradient(circle at 88% 8%, rgba(0, 82, 155, 0.07) 0%, transparent 38%);
+    radial-gradient(circle at 10% 8%, rgba(0, 149, 217, 0.24) 0%, transparent 45%),
+    radial-gradient(circle at 90% 12%, rgba(0, 82, 155, 0.20) 0%, transparent 42%),
+    radial-gradient(circle at 50% 85%, rgba(56, 189, 248, 0.16) 0%, transparent 50%);
   background-attachment: fixed;
   color: var(--mg-text);
   font-size: 15px;
@@ -66,15 +67,15 @@ input {
 
 /* Header (Frosted Navy Glass) */
 .site-header {
-  background: rgba(0, 40, 85, 0.86);
-  backdrop-filter: blur(18px) saturate(160%);
-  -webkit-backdrop-filter: blur(18px) saturate(160%);
-  border-bottom: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(0, 35, 75, 0.72);
+  backdrop-filter: blur(24px) saturate(180%);
+  -webkit-backdrop-filter: blur(24px) saturate(180%);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.25);
   color: #ffffff;
   position: sticky;
   top: 0;
   z-index: 40;
-  box-shadow: 0 4px 20px rgba(0, 27, 58, 0.14);
+  box-shadow: 0 8px 32px rgba(0, 27, 58, 0.18), inset 0 -1px 0 rgba(255, 255, 255, 0.12);
 }
 
 .header-inner {
@@ -237,15 +238,15 @@ input {
 
 /* Featured Section (Subtle Ice Glass Frame) */
 .featured-section {
-  background: rgba(237, 243, 251, 0.78);
-  backdrop-filter: blur(14px) saturate(140%);
-  -webkit-backdrop-filter: blur(14px) saturate(140%);
-  border: 1px solid rgba(255, 255, 255, 0.85);
+  background: rgba(255, 255, 255, 0.54);
+  backdrop-filter: blur(22px) saturate(180%);
+  -webkit-backdrop-filter: blur(22px) saturate(180%);
+  border: 1.5px solid rgba(255, 255, 255, 0.88);
   border-top: 3px solid var(--mg-navy);
   border-radius: var(--radius-lg);
   padding: 22px;
   margin-bottom: 32px;
-  box-shadow: 0 8px 24px rgba(0, 40, 85, 0.06), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  box-shadow: 0 12px 32px rgba(0, 40, 85, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.95);
 }
 
 .card-grid.is-single-hero {
@@ -285,14 +286,14 @@ input {
 
 /* Filter & Search Panel (Frosted Glass) */
 .filter-panel {
-  background: rgba(255, 255, 255, 0.78);
-  backdrop-filter: blur(16px) saturate(150%);
-  -webkit-backdrop-filter: blur(16px) saturate(150%);
-  border: 1px solid rgba(255, 255, 255, 0.9);
+  background: rgba(255, 255, 255, 0.58);
+  backdrop-filter: blur(22px) saturate(180%);
+  -webkit-backdrop-filter: blur(22px) saturate(180%);
+  border: 1.5px solid rgba(255, 255, 255, 0.92);
   border-radius: var(--radius-lg);
   padding: 20px 22px;
   margin-bottom: 26px;
-  box-shadow: 0 8px 28px rgba(0, 40, 85, 0.07), inset 0 1px 0 rgba(255, 255, 255, 0.95);
+  box-shadow: 0 12px 32px rgba(0, 40, 85, 0.08), inset 0 1px 0 rgba(255, 255, 255, 1);
   display: flex;
   flex-direction: column;
   gap: 16px;
@@ -454,13 +455,13 @@ input {
 }
 
 .media-card {
-  background: var(--mg-surface);
-  border: 1px solid var(--mg-border);
+  background: rgba(255, 255, 255, 0.88);
+  border: 1px solid rgba(255, 255, 255, 0.95);
   border-radius: var(--radius-md);
   overflow: hidden;
   display: flex;
   flex-direction: column;
-  box-shadow: var(--shadow-sm);
+  box-shadow: 0 8px 24px rgba(0, 40, 85, 0.07), inset 0 1px 0 rgba(255, 255, 255, 1);
   transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
 }
 
