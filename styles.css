@@ -35,6 +35,10 @@ body {
   padding: 0;
   font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   background-color: var(--mg-bg);
+  background-image:
+    radial-gradient(circle at 12% 0%, rgba(0, 149, 217, 0.08) 0%, transparent 42%),
+    radial-gradient(circle at 88% 8%, rgba(0, 82, 155, 0.07) 0%, transparent 38%);
+  background-attachment: fixed;
   color: var(--mg-text);
   font-size: 15px;
   line-height: 1.55;
@@ -60,15 +64,17 @@ input {
   padding-right: 24px;
 }
 
-/* Header */
+/* Header (Frosted Navy Glass) */
 .site-header {
-  background-color: var(--mg-navy);
-  border-bottom: 3px solid var(--mg-blue);
+  background: rgba(0, 40, 85, 0.86);
+  backdrop-filter: blur(18px) saturate(160%);
+  -webkit-backdrop-filter: blur(18px) saturate(160%);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.16);
   color: #ffffff;
   position: sticky;
   top: 0;
   z-index: 40;
-  box-shadow: 0 2px 12px rgba(0, 27, 58, 0.14);
+  box-shadow: 0 4px 20px rgba(0, 27, 58, 0.14);
 }
 
 .header-inner {
@@ -229,15 +235,17 @@ input {
   border-radius: 6px;
 }
 
-/* Featured Section */
+/* Featured Section (Subtle Ice Glass Frame) */
 .featured-section {
-  background: #edf3fb;
-  border: 1px solid #c9dbf2;
+  background: rgba(237, 243, 251, 0.78);
+  backdrop-filter: blur(14px) saturate(140%);
+  -webkit-backdrop-filter: blur(14px) saturate(140%);
+  border: 1px solid rgba(255, 255, 255, 0.85);
   border-top: 3px solid var(--mg-navy);
   border-radius: var(--radius-lg);
   padding: 22px;
   margin-bottom: 32px;
-  box-shadow: var(--shadow-sm);
+  box-shadow: 0 8px 24px rgba(0, 40, 85, 0.06), inset 0 1px 0 rgba(255, 255, 255, 0.9);
 }
 
 .card-grid.is-single-hero {
@@ -275,14 +283,16 @@ input {
   font-weight: 500;
 }
 
-/* Filter & Search Panel */
+/* Filter & Search Panel (Frosted Glass) */
 .filter-panel {
-  background: var(--mg-surface);
-  border: 1px solid var(--mg-border);
+  background: rgba(255, 255, 255, 0.78);
+  backdrop-filter: blur(16px) saturate(150%);
+  -webkit-backdrop-filter: blur(16px) saturate(150%);
+  border: 1px solid rgba(255, 255, 255, 0.9);
   border-radius: var(--radius-lg);
   padding: 20px 22px;
   margin-bottom: 26px;
-  box-shadow: var(--shadow-sm);
+  box-shadow: 0 8px 28px rgba(0, 40, 85, 0.07), inset 0 1px 0 rgba(255, 255, 255, 0.95);
   display: flex;
   flex-direction: column;
   gap: 16px;
@@ -822,12 +832,13 @@ input {
   margin-bottom: 10px;
 }
 
-/* Modals */
+/* Modals (Glass Backdrop) */
 .modal-backdrop {
   position: fixed;
   inset: 0;
-  background: rgba(0, 18, 40, 0.65);
-  backdrop-filter: blur(4px);
+  background: rgba(0, 18, 40, 0.45);
+  backdrop-filter: blur(8px) saturate(130%);
+  -webkit-backdrop-filter: blur(8px) saturate(130%);
   display: none;
   align-items: center;
   justify-content: center;
@@ -842,10 +853,13 @@ input {
 .modal-dialog {
   width: 100%;
   max-width: 820px;
-  background: var(--mg-surface);
+  background: rgba(255, 255, 255, 0.95);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid rgba(255, 255, 255, 0.65);
   border-radius: var(--radius-lg);
   overflow: hidden;
-  box-shadow: var(--shadow-lg);
+  box-shadow: 0 24px 56px rgba(0, 24, 56, 0.24);
   max-height: 92vh;
   display: flex;
   flex-direction: column;
