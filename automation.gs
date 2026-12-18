@@ -517,7 +517,7 @@ function syncYouTubeChannel_(sheet, config) {
         continue;
       }
 
-      const mediaType = aiMeta.mediaType === 'Short form' ? 'Short form' : 'Long form';
+      const mediaType = isYouTubeShort_(videoId) ? 'Short form' : 'Long form';
       const youtubeUrl =
         mediaType === 'Short form'
           ? 'https://www.youtube.com/shorts/' + videoId
@@ -548,6 +548,22 @@ function syncYouTubeChannel_(sheet, config) {
     Logger.log('일타강사 유튜브 동기화 완료 (신규 ' + addedCount + '건)');
   } catch (e) {
     Logger.log('YouTube RSS 동기화 예외: ' + e.message);
+  }
+}
+
+/**
+ * YouTube /shorts/{id} HTTP 상태코드(200=Shorts, 303=일반 Long form)로 정확한 포맷 판별
+ */
+function isYouTubeShort_(videoId) {
+  try {
+    const res = UrlFetchApp.fetch('https://www.youtube.com/shorts/' + encodeURIComponent(videoId), {
+      method: 'get',
+      followRedirects: false,
+      muteHttpExceptions: true
+    });
+    return res.getResponseCode() === 200;
+  } catch (e) {
+    return false;
   }
 }
 
