@@ -35,7 +35,6 @@ window.MEGAGEN_CONFIG = {
     '전체',
     'Print Collateral',
     'Long form',
-    'Short form',
-    'Clinical Paper'
+    'Short form'
   ]
 };
