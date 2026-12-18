@@ -23,6 +23,7 @@
 const FEATURED_FOLDER_NAME = '00_Featured';
 const LOG_SHEET_NAME = 'AccessLog';
 const ALLOWED_USERS_SHEET_NAME = 'AllowedUsers';
+const ONE_POINT_MASTER_CHANNEL_ID = 'UCPxt9ttQPdTD5rjOysT-fNA';
 const VALID_LOG_ACTIONS = ['view', 'play', 'copy', 'download'];
 const VALID_SOLUTIONS = [
   'Accelerated Loading Solution',
@@ -148,6 +149,7 @@ function onOpen() {
   SpreadsheetApp.getUi()
     .createMenu('⚡ 메가젠 쇼룸')
     .addItem('🔄 지금 즉시 동기화 (syncMediaHub)', 'runSyncFromSheetMenu_')
+    .addItem('🎓 일타강사 유튜브 동기화', 'syncOnePointMasterChannel')
     .addItem('📊 활용 통계 피벗 시트 생성', 'createAnalyticsPivot')
     .addItem('🛠️ 시트 헤더 초기화 (setupInitialSheet)', 'setupInitialSheet')
     .addToUi();
@@ -447,7 +449,188 @@ function syncMediaHub() {
     }
   }
 
-  Logger.log('동기화 종료 (하위 폴더 ' + folderCount + '개 확인)');
+  Logger.log('드라이브 동기화 종료 (하위 폴더 ' + folderCount + '개 확인)');
+
+  // 메가젠 일타강사(@MegaGen-Mr.Albert) 유튜브 채널 신규 영상 자동 수집 (유튜브 재생 전용)
+  syncYouTubeChannel_(sheet, config);
+}
+
+/**
+ * 시트 메뉴/단독 실행용 메가젠 일타강사 유튜브 동기화
+ */
+function syncOnePointMasterChannel() {
+  const config = getConfig_();
+  setupInitialSheet();
+  const ss = SpreadsheetApp.openById(config.spreadsheetId);
+  const sheet = ss.getSheetByName(config.sheetName);
+  syncYouTubeChannel_(sheet, config);
+  try {
+    ss.toast('메가젠 일타강사 유튜브 동기화가 완료되었습니다!', '메가젠 쇼룸', 5);
+  } catch (e) {
+    // 트리거 실행 시 UI 없음 무시
+  }
+}
+
+/**
+ * YouTube RSS 피드 기반 신규 영상 자동 수집 (다운로드 링크 없이 유튜브 재생 전용 등록)
+ */
+function syncYouTubeChannel_(sheet, config) {
+  if (!ONE_POINT_MASTER_CHANNEL_ID) return;
+
+  try {
+    const rssUrl = 'https://www.youtube.com/feeds/videos.xml?channel_id=' + encodeURIComponent(ONE_POINT_MASTER_CHANNEL_ID);
+    const res = UrlFetchApp.fetch(rssUrl, { muteHttpExceptions: true });
+    if (res.getResponseCode() !== 200) {
+      Logger.log('YouTube RSS 조회 실패: ' + res.getResponseCode());
+      return;
+    }
+
+    const existingYtIds = loadExistingYouTubeIds_(sheet);
+    const doc = XmlService.parse(res.getContentText());
+    const root = doc.getRootElement();
+    const atomNs = XmlService.getNamespace('http://www.w3.org/2005/Atom');
+    const ytNs = XmlService.getNamespace('yt', 'http://www.youtube.com/xml/schemas/2015');
+    const mediaNs = XmlService.getNamespace('media', 'http://search.yahoo.com/mrss/');
+    const entries = root.getChildren('entry', atomNs);
+
+    let addedCount = 0;
+    for (let i = 0; i < entries.length; i++) {
+      const entry = entries[i];
+      const videoIdEl = entry.getChild('videoId', ytNs);
+      const titleEl = entry.getChild('title', atomNs);
+      const publishedEl = entry.getChild('published', atomNs);
+      if (!videoIdEl || !titleEl) continue;
+
+      const videoId = videoIdEl.getText().trim();
+      if (!videoId || existingYtIds[videoId]) continue;
+
+      const rawTitle = titleEl.getText().trim();
+      let rawDesc = '';
+      const groupEl = entry.getChild('group', mediaNs);
+      if (groupEl && groupEl.getChild('description', mediaNs)) {
+        rawDesc = groupEl.getChild('description', mediaNs).getText().trim();
+      }
+
+      const aiMeta = classifyYouTubeVideoWithGemini_(rawTitle, rawDesc, config.geminiApiKey);
+      if (aiMeta.skip || !aiMeta.solutions) {
+        Logger.log('솔루션 무관 유튜브 영상 스킵: ' + rawTitle);
+        continue;
+      }
+
+      const mediaType = aiMeta.mediaType === 'Short form' ? 'Short form' : 'Long form';
+      const youtubeUrl =
+        mediaType === 'Short form'
+          ? 'https://www.youtube.com/shorts/' + videoId
+          : 'https://www.youtube.com/watch?v=' + videoId;
+      const thumbnailUrl = 'https://img.youtube.com/vi/' + videoId + '/hqdefault.jpg';
+      const createdAt = publishedEl ? publishedEl.getText().trim() : new Date().toISOString();
+
+      const newRow = [
+        'YT-' + videoId,
+        '', // driveFileId 비움 -> 다운로드 버튼 미노출 (유튜브 재생 전용)
+        aiMeta.title,
+        aiMeta.description,
+        mediaType,
+        aiMeta.solutions,
+        false,
+        youtubeUrl,
+        '', // downloadUrl 비움 -> 유튜브 재생 전용
+        thumbnailUrl,
+        createdAt
+      ];
+
+      sheet.appendRow(newRow);
+      existingYtIds[videoId] = true;
+      addedCount++;
+      Logger.log('일타강사 유튜브 등록 완료: ' + aiMeta.title + ' (' + aiMeta.solutions + ')');
+    }
+
+    Logger.log('일타강사 유튜브 동기화 완료 (신규 ' + addedCount + '건)');
+  } catch (e) {
+    Logger.log('YouTube RSS 동기화 예외: ' + e.message);
+  }
+}
+
+/**
+ * 시트에 이미 등록된 YouTube Video ID 인덱스 로드
+ */
+function loadExistingYouTubeIds_(sheet) {
+  const map = {};
+  const lastRow = sheet.getLastRow();
+  if (lastRow <= 1) return map;
+  const ytCol = SHEET_HEADERS.indexOf('youtubeUrl') + 1;
+  const vals = sheet.getRange(2, ytCol, lastRow - 1, 1).getValues();
+  vals.forEach((row) => {
+    const url = String(row[0] || '');
+    const m = url.match(/(?:v=|\/shorts\/|youtu\.be\/|\/embed\/)([A-Za-z0-9_-]{11})/);
+    if (m) map[m[1]] = true;
+  });
+  return map;
+}
+
+/**
+ * Gemini 3.5 Flash Lite로 유튜브 영상의 솔루션 매칭 및 3줄 요약 생성
+ */
+function classifyYouTubeVideoWithGemini_(rawTitle, rawDesc, apiKey) {
+  const fallback = {
+    skip: false,
+    title: rawTitle,
+    description:
+      '1. 메가젠 일타강사 채널의 공식 임상·제품 가이드 영상입니다.\n' +
+      '2. 원장님 상담 시 핵심 포인트를 쉽고 명확하게 전달할 수 있습니다.\n' +
+      '3. 유튜브 링크를 통해 바로 시청해 보세요.',
+    solutions: 'Accelerated Loading Solution',
+    mediaType: rawTitle.toLowerCase().indexOf('short') !== -1 ? 'Short form' : 'Long form'
+  };
+
+  if (!apiKey) return fallback;
+
+  try {
+    const prompt =
+      '당신은 메가젠임플란트(MEGAGEN) 국내영업본부 마케팅 전문가입니다.\n' +
+      '아래 유튜브 영상(메가젠 일타강사)을 분석하여 JSON으로 응답하세요.\n' +
+      '허용 솔루션 목록: ["Accelerated Loading Solution", "Molar Immediate Solution", "Full Mouth Solution", "Waterlase_Biolase", "ENDO Solution"]\n' +
+      '- skip: 위 5개 솔루션과 무관한 단순 행사/전시회 브이로그면 true, 임상/제품/솔루션 영상이면 false\n' +
+      '- solutions: 해당되는 솔루션명을 콤마(,)로 구분해 문자열로 반환 (없으면 빈 문자열)\n' +
+      '- mediaType: 쇼츠/1분 내외 핵심 팁이면 "Short form", 일반 해설 영상이면 "Long form"\n' +
+      '- title: 영업 현장에서 쓰기 좋은 깔끔한 한국어 제목 (40자 이내)\n' +
+      '- description: 원장님 카톡 전달용 3줄 요약 ("1. ...\\n2. ...\\n3. ...")\n\n' +
+      '제목: ' + rawTitle + '\n설명: ' + String(rawDesc || '').slice(0, 800);
+
+    const endpoint = 'https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=' + encodeURIComponent(apiKey);
+    const payload = {
+      contents: [{ parts: [{ text: prompt }] }],
+      generationConfig: {
+        responseMimeType: 'application/json',
+        responseSchema: {
+          type: 'OBJECT',
+          properties: {
+            skip: { type: 'BOOLEAN' },
+            solutions: { type: 'STRING' },
+            mediaType: { type: 'STRING' },
+            title: { type: 'STRING' },
+            description: { type: 'STRING' }
+          },
+          required: ['skip', 'solutions', 'mediaType', 'title', 'description']
+        }
+      }
+    };
+
+    const res = UrlFetchApp.fetch(endpoint, {
+      method: 'post',
+      contentType: 'application/json',
+      payload: JSON.stringify(payload),
+      muteHttpExceptions: true
+    });
+
+    if (res.getResponseCode() >= 200 && res.getResponseCode() < 300) {
+      const json = JSON.parse(res.getContentText());
+      return JSON.parse(json.candidates[0].content.parts[0].text);
+    }
+  } catch (e) {
+    Logger.log('YouTube Gemini 분류 예외: ' + e.message);
+  }
+  return fallback;
 }
 
 /**
