@@ -472,82 +472,92 @@ function syncOnePointMasterChannel() {
 }
 
 /**
- * YouTube RSS 피드 기반 신규 영상 자동 수집 (다운로드 링크 없이 유튜브 재생 전용 등록)
+ * YouTube Data API v3를 이용해 메가젠 일타강사 채널 전체 업로드 영상 스캔 (1회 최대 25건 처리)
+ * - 다운로드 링크 없이 유튜브 재생 전용으로 등록
  */
 function syncYouTubeChannel_(sheet, config) {
   if (!ONE_POINT_MASTER_CHANNEL_ID) return;
 
   try {
-    const rssUrl = 'https://www.youtube.com/feeds/videos.xml?channel_id=' + encodeURIComponent(ONE_POINT_MASTER_CHANNEL_ID);
-    const res = UrlFetchApp.fetch(rssUrl, { muteHttpExceptions: true });
-    if (res.getResponseCode() !== 200) {
-      Logger.log('YouTube RSS 조회 실패: ' + res.getResponseCode());
-      return;
-    }
-
+    const uploadsPlaylistId = 'UU' + ONE_POINT_MASTER_CHANNEL_ID.slice(2);
     const existingYtIds = loadExistingYouTubeIds_(sheet);
-    const doc = XmlService.parse(res.getContentText());
-    const root = doc.getRootElement();
-    const atomNs = XmlService.getNamespace('http://www.w3.org/2005/Atom');
-    const ytNs = XmlService.getNamespace('yt', 'http://www.youtube.com/xml/schemas/2015');
-    const mediaNs = XmlService.getNamespace('media', 'http://search.yahoo.com/mrss/');
-    const entries = root.getChildren('entry', atomNs);
-
-    let addedCount = 0;
-    for (let i = 0; i < entries.length; i++) {
-      const entry = entries[i];
-      const videoIdEl = entry.getChild('videoId', ytNs);
-      const titleEl = entry.getChild('title', atomNs);
-      const publishedEl = entry.getChild('published', atomNs);
-      if (!videoIdEl || !titleEl) continue;
-
-      const videoId = videoIdEl.getText().trim();
-      if (!videoId || existingYtIds[videoId]) continue;
-
-      const rawTitle = titleEl.getText().trim();
-      let rawDesc = '';
-      const groupEl = entry.getChild('group', mediaNs);
-      if (groupEl && groupEl.getChild('description', mediaNs)) {
-        rawDesc = groupEl.getChild('description', mediaNs).getText().trim();
-      }
-
-      const aiMeta = classifyYouTubeVideoWithGemini_(rawTitle, rawDesc, config.geminiApiKey);
-      if (aiMeta.skip || !aiMeta.solutions) {
-        Logger.log('솔루션 무관 유튜브 영상 스킵: ' + rawTitle);
-        continue;
-      }
-
-      const mediaType = isYouTubeShort_(videoId) ? 'Short form' : 'Long form';
-      const youtubeUrl =
-        mediaType === 'Short form'
-          ? 'https://www.youtube.com/shorts/' + videoId
-          : 'https://www.youtube.com/watch?v=' + videoId;
-      const thumbnailUrl = 'https://img.youtube.com/vi/' + videoId + '/hqdefault.jpg';
-      const createdAt = publishedEl ? publishedEl.getText().trim() : new Date().toISOString();
-
-      const newRow = [
-        'YT-' + videoId,
-        '', // driveFileId 비움 -> 다운로드 버튼 미노출 (유튜브 재생 전용)
-        aiMeta.title,
-        aiMeta.description,
-        mediaType,
-        aiMeta.solutions,
-        false,
-        youtubeUrl,
-        '', // downloadUrl 비움 -> 유튜브 재생 전용
-        thumbnailUrl,
-        createdAt
-      ];
-
-      sheet.appendRow(newRow);
-      existingYtIds[videoId] = true;
-      addedCount++;
-      Logger.log('일타강사 유튜브 등록 완료: ' + aiMeta.title + ' (' + aiMeta.solutions + ')');
+    const props = PropertiesService.getScriptProperties();
+    let skippedMap = {};
+    try {
+      skippedMap = JSON.parse(props.getProperty('SKIPPED_YT_IDS') || '{}');
+    } catch (e) {
+      skippedMap = {};
     }
 
-    Logger.log('일타강사 유튜브 동기화 완료 (신규 ' + addedCount + '건)');
+    const MAX_PER_RUN = 25;
+    let processedNew = 0;
+    let addedCount = 0;
+    let pageToken = '';
+
+    do {
+      const params = {
+        playlistId: uploadsPlaylistId,
+        maxResults: 50
+      };
+      if (pageToken) params.pageToken = pageToken;
+
+      const resp = YouTube.PlaylistItems.list('snippet,contentDetails', params);
+      const items = resp.items || [];
+
+      for (let i = 0; i < items.length; i++) {
+        if (processedNew >= MAX_PER_RUN) break;
+
+        const snippet = items[i].snippet || {};
+        const details = items[i].contentDetails || {};
+        const videoId = String(details.videoId || (snippet.resourceId && snippet.resourceId.videoId) || '').trim();
+        if (!videoId || existingYtIds[videoId] || skippedMap[videoId]) continue;
+
+        processedNew++;
+        const rawTitle = String(snippet.title || '').trim();
+        const rawDesc = String(snippet.description || '').trim();
+
+        const aiMeta = classifyYouTubeVideoWithGemini_(rawTitle, rawDesc, config.geminiApiKey);
+        if (aiMeta.skip || !aiMeta.solutions) {
+          skippedMap[videoId] = 1;
+          Logger.log('솔루션 무관 유튜브 영상 스킵: ' + rawTitle);
+          continue;
+        }
+
+        const mediaType = isYouTubeShort_(videoId) ? 'Short form' : 'Long form';
+        const youtubeUrl =
+          mediaType === 'Short form'
+            ? 'https://www.youtube.com/shorts/' + videoId
+            : 'https://www.youtube.com/watch?v=' + videoId;
+        const thumbnailUrl = 'https://img.youtube.com/vi/' + videoId + '/hqdefault.jpg';
+        const createdAt = details.videoPublishedAt || snippet.publishedAt || new Date().toISOString();
+
+        const newRow = [
+          'YT-' + videoId,
+          '', // driveFileId 비움 -> 다운로드 버튼 미노출 (유튜브 재생 전용)
+          aiMeta.title,
+          aiMeta.description,
+          mediaType,
+          aiMeta.solutions,
+          false,
+          youtubeUrl,
+          '', // downloadUrl 비움 -> 유튜브 재생 전용
+          thumbnailUrl,
+          createdAt
+        ];
+
+        sheet.appendRow(newRow);
+        existingYtIds[videoId] = true;
+        addedCount++;
+        Logger.log('일타강사 유튜브 등록 완료: ' + aiMeta.title + ' (' + aiMeta.solutions + ')');
+      }
+
+      pageToken = resp.nextPageToken || '';
+    } while (pageToken && processedNew < MAX_PER_RUN);
+
+    props.setProperty('SKIPPED_YT_IDS', JSON.stringify(skippedMap));
+    Logger.log('일타강사 유튜브 전체 스캔 완료 (신규 등록 ' + addedCount + '건, 스킵 누적 ' + Object.keys(skippedMap).length + '건)');
   } catch (e) {
-    Logger.log('YouTube RSS 동기화 예외: ' + e.message);
+    Logger.log('YouTube 채널 동기화 예외: ' + e.message);
   }
 }
 
