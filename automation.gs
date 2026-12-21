@@ -22,9 +22,10 @@
 
 const FEATURED_FOLDER_NAME = '00_Featured';
 const LOG_SHEET_NAME = 'AccessLog';
+const FEEDBACK_SHEET_NAME = 'Feedback';
 const ALLOWED_USERS_SHEET_NAME = 'AllowedUsers';
 const ONE_POINT_MASTER_CHANNEL_ID = 'UCPxt9ttQPdTD5rjOysT-fNA';
-const VALID_LOG_ACTIONS = ['view', 'play', 'copy', 'download'];
+const VALID_LOG_ACTIONS = ['view', 'play', 'copy', 'download', 'helpful'];
 const VALID_SOLUTIONS = [
   'Accelerated Loading Solution',
   'Molar Immediate Solution',
@@ -295,6 +296,49 @@ function appendAccessLog_(body) {
 }
 
 /**
+ * Feedback 시트 초기화 헬퍼
+ */
+function ensureFeedbackSheet_(ss) {
+  let fbSheet = ss.getSheetByName(FEEDBACK_SHEET_NAME);
+  if (!fbSheet) {
+    fbSheet = ss.insertSheet(FEEDBACK_SHEET_NAME);
+  }
+  if (fbSheet.getLastRow() === 0) {
+    fbSheet.appendRow(['timestamp', 'userId', 'category', 'message', 'status']);
+    fbSheet.getRange(1, 1, 1, 5).setFontWeight('bold');
+    fbSheet.setFrozenRows(1);
+  }
+  return fbSheet;
+}
+
+/**
+ * 사용자 피드백 및 자료 요청(Feedback) 기록
+ */
+function appendFeedback_(body) {
+  const userId = String(body.userId || '').trim();
+  const category = String(body.category || '기타 의견').trim();
+  const message = String(body.message || '').trim();
+
+  if (!message) {
+    return jsonResponse_({ status: 'error', message: '피드백 내용을 입력해 주세요.' });
+  }
+
+  const check = verifyEmployeeId_(userId);
+  if (!check.ok) {
+    return jsonResponse_({ status: 'error', code: 'UNAUTHORIZED_USER', message: check.message });
+  }
+
+  const { spreadsheetId } = getConfig_();
+  const ss = SpreadsheetApp.openById(spreadsheetId);
+  const fbSheet = ensureFeedbackSheet_(ss);
+
+  const nowKst = Utilities.formatDate(new Date(), 'Asia/Seoul', 'yyyy-MM-dd HH:mm:ss');
+  fbSheet.appendRow([nowKst, userId, category, message, '접수']);
+
+  return jsonResponse_({ status: 'ok', action: 'feedback' });
+}
+
+/**
  * POST API 엔드포인트:
  * - 일반 접속/활용 로그(action: 'log')는 비밀번호 없이 기록
  * - 관리자 작업(auth / update / delete / sync)은 ADMIN_PASSWORD 검증 필수
@@ -315,6 +359,10 @@ function doPost(e) {
 
     if (action === 'log') {
       return appendAccessLog_(body);
+    }
+
+    if (action === 'feedback') {
+      return appendFeedback_(body);
     }
 
     const props = PropertiesService.getScriptProperties();

@@ -3,7 +3,8 @@
     SHEETS_URL: 'megagen_hub_sheets_api_url',
     DRIVE_URL: 'megagen_hub_drive_root_url',
     USER_ID: 'megagen_hub_user_id',
-    CACHE_ITEMS: 'megagen_hub_cached_items'
+    CACHE_ITEMS: 'megagen_hub_cached_items',
+    HELPFUL_IDS: 'megagen_hub_helpful_ids'
   };
 
   const cfg = window.MEGAGEN_CONFIG || {};
@@ -96,8 +97,17 @@
     videoModalDesc: document.getElementById('video-modal-desc'),
     videoModalOpenYt: document.getElementById('video-modal-open-yt'),
     videoModalDownload: document.getElementById('video-modal-download'),
+    videoModalHelpful: document.getElementById('video-modal-helpful'),
     videoModalCopy: document.getElementById('video-modal-copy'),
     videoModalClose: document.getElementById('video-modal-close'),
+    btnFeedback: document.getElementById('btn-feedback'),
+    feedbackModal: document.getElementById('feedback-modal'),
+    feedbackModalClose: document.getElementById('feedback-modal-close'),
+    feedbackModalCancel: document.getElementById('feedback-modal-cancel'),
+    feedbackForm: document.getElementById('feedback-form'),
+    feedbackCategory: document.getElementById('feedback-category'),
+    feedbackMessage: document.getElementById('feedback-message'),
+    feedbackSubmitBtn: document.getElementById('feedback-submit-btn'),
     pitchModal: document.getElementById('pitch-modal'),
     pitchModalClose: document.getElementById('pitch-modal-close'),
     pitchPreviewText: document.getElementById('pitch-preview-text'),
@@ -626,7 +636,8 @@
       copyBtn.textContent = isPaper ? '멘트 복사' : '설명 복사';
       copyBtn.addEventListener('click', () => openPitchModal(item));
 
-      actions.append(dlLink, copyBtn);
+      const helpfulBtn = createHelpfulButton(item);
+      actions.append(dlLink, copyBtn, helpfulBtn);
     }
 
     body.append(tagsEl, titleEl, descEl, actions);
@@ -873,8 +884,73 @@
     }
   }
 
+  function getHelpfulIds() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEYS.HELPFUL_IDS);
+      const arr = raw ? JSON.parse(raw) : [];
+      return Array.isArray(arr) ? arr : [];
+    } catch {
+      return [];
+    }
+  }
+
+  function isMarkedHelpful(itemId) {
+    return getHelpfulIds().includes(itemId);
+  }
+
+  function syncHelpfulButtonState(btn, itemId) {
+    if (!btn) return;
+    const active = isMarkedHelpful(itemId);
+    btn.classList.toggle('is-active', active);
+    btn.textContent = active ? '도움됨 ✓' : '도움돼요';
+  }
+
+  function markItemHelpful(item, btn) {
+    if (!item) return;
+    const ids = getHelpfulIds();
+    if (!ids.includes(item.id)) {
+      ids.push(item.id);
+      try {
+        localStorage.setItem(STORAGE_KEYS.HELPFUL_IDS, JSON.stringify(ids));
+      } catch {}
+      sendAccessLog('helpful', item);
+      showToast('피드백이 기록되었습니다.');
+    } else {
+      showToast('이미 도움돼요를 누르신 자료입니다.');
+    }
+    syncHelpfulButtonState(btn, item.id);
+    if (els.videoModalHelpful && state.activeModalItem && state.activeModalItem.id === item.id) {
+      syncHelpfulButtonState(els.videoModalHelpful, item.id);
+    }
+  }
+
+  function createHelpfulButton(item) {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'btn btn-secondary btn-helpful';
+    btn.style.flex = '0 0 auto';
+    syncHelpfulButtonState(btn, item.id);
+    btn.addEventListener('click', () => markItemHelpful(item, btn));
+    return btn;
+  }
+
+  function openFeedbackModal() {
+    if (!els.feedbackModal) return;
+    if (els.feedbackMessage) els.feedbackMessage.value = '';
+    els.feedbackModal.classList.add('is-open');
+    if (els.feedbackMessage) setTimeout(() => els.feedbackMessage.focus(), 50);
+  }
+
+  function closeFeedbackModal() {
+    if (!els.feedbackModal) return;
+    els.feedbackModal.classList.remove('is-open');
+  }
+
   function openVideoModal(item) {
     state.activeModalItem = item;
+    if (els.videoModalHelpful) {
+      syncHelpfulButtonState(els.videoModalHelpful, item.id);
+    }
     els.videoModalTitle.textContent = item.title;
     els.videoModalDesc.textContent = item.description || '등록된 요약 설명이 없습니다.';
     els.videoModalOpenYt.href = item.youtubeUrl || '#';
@@ -1002,6 +1078,65 @@
       });
     }
 
+    if (els.videoModalHelpful) {
+      els.videoModalHelpful.addEventListener('click', () => {
+        if (state.activeModalItem) markItemHelpful(state.activeModalItem, els.videoModalHelpful);
+      });
+    }
+
+    if (els.btnFeedback) {
+      els.btnFeedback.addEventListener('click', openFeedbackModal);
+    }
+    if (els.feedbackModalClose) {
+      els.feedbackModalClose.addEventListener('click', closeFeedbackModal);
+    }
+    if (els.feedbackModalCancel) {
+      els.feedbackModalCancel.addEventListener('click', closeFeedbackModal);
+    }
+    if (els.feedbackModal) {
+      els.feedbackModal.addEventListener('click', (e) => {
+        if (e.target === els.feedbackModal) closeFeedbackModal();
+      });
+    }
+    if (els.feedbackForm) {
+      els.feedbackForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const apiUrl = getSheetsApiUrl();
+        const category = els.feedbackCategory ? els.feedbackCategory.value : '기타 의견';
+        const message = els.feedbackMessage ? els.feedbackMessage.value.trim() : '';
+        if (!message) return;
+
+        if (els.feedbackSubmitBtn) {
+          els.feedbackSubmitBtn.disabled = true;
+          els.feedbackSubmitBtn.textContent = '전송 중...';
+        }
+
+        try {
+          const res = await fetch(apiUrl, {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify({
+              action: 'feedback',
+              userId: state.userId,
+              category,
+              message
+            })
+          });
+          const data = await res.json();
+          if (data.status !== 'ok') throw new Error(data.message || '전송 실패');
+          closeFeedbackModal();
+          showToast('소중한 의견이 시트에 전달되었습니다.');
+        } catch (err) {
+          showToast('전송 중 오류가 발생했습니다: ' + err.message);
+        } finally {
+          if (els.feedbackSubmitBtn) {
+            els.feedbackSubmitBtn.disabled = false;
+            els.feedbackSubmitBtn.textContent = '보내기';
+          }
+        }
+      });
+    }
+
     if (els.btnUserId) {
       els.btnUserId.addEventListener('click', () => openUserIdModal(true));
     }
@@ -1083,6 +1218,7 @@
 
     document.addEventListener('keydown', (e) => {
       if (e.key === 'Escape') {
+        closeFeedbackModal();
         closePitchModal();
         closeVideoModal();
         closeAdminModal();

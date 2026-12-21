@@ -1522,3 +1522,9 @@ input {
     display: none;
   }
 }
+
+.btn-helpful.is-active {
+  background: var(--mg-blue-light);
+  border-color: var(--mg-blue);
+  color: var(--mg-navy);
+}

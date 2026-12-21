@@ -8,7 +8,7 @@
   <title>MEGAGEN 국내영업본부 미디어·자료 쇼룸</title>
   <link id="site-favicon" rel="icon" href="assets/favicon.ico" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard-dynamic-subset.min.css" />
-  <link rel="stylesheet" href="styles.css?v=13" />
+  <link rel="stylesheet" href="styles.css?v=15" />
 </head>
 <body>
   <!-- 상단 브랜드 헤더 -->
@@ -35,6 +35,9 @@
           <span class="data-status-dot"></span>
           <span id="data-status-text">불러오는 중...</span>
         </div>
+        <button id="btn-feedback" class="btn-admin" type="button" title="자료 요청 및 개선 의견 남기기">
+          피드백
+        </button>
         <button id="btn-user-id" class="btn-admin" type="button" title="접속자 사내 아이디 변경">
           아이디 등록
         </button>
@@ -134,6 +137,9 @@
         <div id="video-modal-desc" class="modal-desc-box"></div>
       </div>
       <div class="modal-footer">
+        <button id="video-modal-helpful" class="btn btn-secondary btn-helpful" type="button">
+          도움돼요
+        </button>
         <a id="video-modal-open-yt" class="btn btn-secondary" href="#" target="_blank" rel="noopener noreferrer">
           유튜브에서 열기
         </a>
@@ -245,10 +251,49 @@
     </div>
   </div>
 
+  <!-- 자료 요청 및 피드백 모달 -->
+  <div id="feedback-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="feedback-modal-title">
+    <div class="modal-dialog is-compact">
+      <div class="modal-header">
+        <h3 id="feedback-modal-title" class="modal-title">자료 요청 · 피드백</h3>
+        <button id="feedback-modal-close" class="modal-close" type="button" aria-label="닫기">✕</button>
+      </div>
+      <form id="feedback-form">
+        <div class="modal-body">
+          <p class="form-help" style="margin-top: 0; margin-bottom: 14px; font-size: 13.5px; color: var(--mg-text-muted);">
+            현장에서 필요한 자료나 쇼룸 개선 의견을 남겨주시면 담당자가 확인 후 바로 반영합니다.
+          </p>
+          <div class="form-group">
+            <label class="form-label" for="feedback-category">구분</label>
+            <select id="feedback-category" class="form-input">
+              <option value="필요한 자료 요청">필요한 자료 요청</option>
+              <option value="불편·오류 제보">불편·오류 제보</option>
+              <option value="기타 의견">기타 의견</option>
+            </select>
+          </div>
+          <div class="form-group" style="margin-bottom: 0;">
+            <label class="form-label" for="feedback-message">내용</label>
+            <textarea
+              id="feedback-message"
+              class="admin-textarea"
+              rows="4"
+              placeholder="예: AnyRidge 발치 즉시 식립 1분 요약 영상도 올려주세요."
+              required
+            ></textarea>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button id="feedback-modal-cancel" class="btn btn-secondary" type="button">닫기</button>
+          <button id="feedback-submit-btn" class="btn btn-primary" type="submit" style="flex: 0 0 auto;">보내기</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <!-- 토스트 알림 -->
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
   <script src="config.js?v=7"></script>
-  <script src="app.js?v=12"></script>
+  <script src="app.js?v=13"></script>
 </body>
 </html>
