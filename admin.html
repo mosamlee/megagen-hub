@@ -8,7 +8,7 @@
   <title>관리자 | MEGAGEN 국내영업본부 미디어·자료 쇼룸</title>
   <link id="site-favicon" rel="icon" href="assets/favicon.ico" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard-dynamic-subset.min.css" />
-  <link rel="stylesheet" href="styles.css?v=13" />
+  <link rel="stylesheet" href="styles.css?v=14" />
 </head>
 <body>
   <header class="site-header">
@@ -70,23 +70,46 @@
     <section id="dashboard-section" hidden aria-label="콘텐츠 관리 대시보드">
       <div class="admin-toolbar">
         <div class="section-title" style="margin: 0;">
-          📋 전체 콘텐츠 관리
-          <span id="admin-total-count" class="section-count">0</span>
+          전체 콘텐츠 관리
+          <span id="admin-total-count" class="section-count">0건</span>
         </div>
         <div class="admin-toolbar-actions">
           <button id="btn-sync" class="btn btn-primary" type="button" style="flex: 0 0 auto;">
-            🔄 지금 드라이브 동기화 실행
+            지금 드라이브 동기화 실행
           </button>
           <a id="btn-drive-folder" class="btn btn-secondary" href="#" target="_blank" rel="noopener noreferrer">
-            📁 구글 드라이브 폴더 열기
+            구글 드라이브 폴더 열기
           </a>
         </div>
       </div>
 
-      <div id="admin-list" class="admin-list"></div>
+      <!-- 관리자 필터 및 검색 바 -->
+      <div class="admin-filter-bar" aria-label="관리자 필터 및 검색">
+        <select id="admin-filter-solution" class="admin-filter-select" aria-label="솔루션 필터"></select>
+        <select id="admin-filter-format" class="admin-filter-select" aria-label="포맷 필터"></select>
+        <select id="admin-filter-featured" class="admin-filter-select" aria-label="추천 여부 필터">
+          <option value="all">추천 여부: 전체</option>
+          <option value="featured">추천만 보기</option>
+          <option value="normal">일반만 보기</option>
+        </select>
+        <select id="admin-sort" class="admin-filter-select" aria-label="정렬">
+          <option value="newest">최신 등록순</option>
+          <option value="title">제목 가나다순</option>
+        </select>
+        <div class="admin-search-wrap">
+          <input
+            id="admin-search-input"
+            class="form-input"
+            type="search"
+            placeholder="제목, 설명, ID 검색..."
+            aria-label="제목, 설명, ID 검색"
+          />
+        </div>
+      </div>
+
+      <div id="admin-list" class="admin-table-wrap"></div>
       <div id="admin-empty" class="empty-state" hidden>
-        <div class="empty-state-icon">📭</div>
-        <p>등록된 콘텐츠가 없습니다. 상단 [지금 드라이브 동기화 실행]을 눌러 데이터를 불러오세요.</p>
+        <p>조건에 맞는 콘텐츠가 없습니다.</p>
       </div>
     </section>
   </main>
@@ -94,6 +117,6 @@
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
   <script src="config.js?v=7"></script>
-  <script src="admin.js?v=1"></script>
+  <script src="admin.js?v=2"></script>
 </body>
 </html>
