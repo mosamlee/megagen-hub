@@ -60,11 +60,14 @@
       .replace(/\s+(?=[23]\.\s)/g, '\n');
   }
 
+  const PAGE_SIZE = 24;
+
   const state = {
     items: [],
     selectedSolution: '전체',
     selectedFormat: '전체',
     searchQuery: '',
+    visibleCount: PAGE_SIZE,
     activeModalItem: null,
     activePitchItem: null,
     userId: ''
@@ -89,6 +92,9 @@
     catalogTitleText: document.getElementById('catalog-title-text'),
     catalogCount: document.getElementById('catalog-count'),
     emptyState: document.getElementById('empty-state'),
+    loadMoreWrap: document.getElementById('load-more-wrap'),
+    btnLoadMore: document.getElementById('btn-load-more'),
+    btnScrollTop: document.getElementById('btn-scroll-top'),
     videoModal: document.getElementById('video-modal'),
     videoModalTitle: document.getElementById('video-modal-title'),
     videoIframe: document.getElementById('video-iframe'),
@@ -701,6 +707,8 @@
       btn.addEventListener('click', () => {
         if (isDisabled) return;
         state.selectedSolution = sol;
+        state.visibleCount = PAGE_SIZE;
+        renderFeatured();
         renderFilterControls();
         renderCatalog();
       });
@@ -734,6 +742,8 @@
       chip.addEventListener('click', () => {
         if (isDisabled) return;
         state.selectedFormat = fmt;
+        state.visibleCount = PAGE_SIZE;
+        renderFeatured();
         renderFilterControls();
         renderCatalog();
       });
@@ -751,12 +761,16 @@
   }
 
   function renderFeatured() {
+    const isFiltering =
+      state.selectedSolution !== '전체' ||
+      state.selectedFormat !== '전체' ||
+      state.searchQuery.trim() !== '';
     const featuredItems = state.items.filter((item) => item.isFeatured);
     els.featuredCount.textContent = `${featuredItems.length}건`;
     els.featuredGrid.innerHTML = '';
     els.featuredGrid.classList.toggle('is-single-hero', featuredItems.length === 1);
 
-    if (featuredItems.length === 0) {
+    if (featuredItems.length === 0 || isFiltering) {
       els.featuredSection.hidden = true;
       return;
     }
@@ -806,13 +820,23 @@
 
     if (filtered.length === 0) {
       els.emptyState.hidden = false;
+      if (els.loadMoreWrap) els.loadMoreWrap.hidden = true;
       return;
     }
 
     els.emptyState.hidden = true;
-    filtered.forEach((item) => {
+    const visibleItems = filtered.slice(0, state.visibleCount);
+    visibleItems.forEach((item) => {
       els.catalogGrid.appendChild(createCardElement(item, false));
     });
+
+    if (els.loadMoreWrap && els.btnLoadMore) {
+      const hasMore = visibleItems.length < filtered.length;
+      els.loadMoreWrap.hidden = !hasMore;
+      if (hasMore) {
+        els.btnLoadMore.textContent = `더 보기 (${visibleItems.length} / ${filtered.length}건)`;
+      }
+    }
   }
 
   function renderAll() {
@@ -1018,6 +1042,8 @@
     if (els.mobileSolutionSelect) {
       els.mobileSolutionSelect.addEventListener('change', (e) => {
         state.selectedSolution = e.target.value;
+        state.visibleCount = PAGE_SIZE;
+        renderFeatured();
         renderFilterControls();
         renderCatalog();
       });
@@ -1025,6 +1051,8 @@
     if (els.mobileFormatSelect) {
       els.mobileFormatSelect.addEventListener('change', (e) => {
         state.selectedFormat = e.target.value;
+        state.visibleCount = PAGE_SIZE;
+        renderFeatured();
         renderFilterControls();
         renderCatalog();
       });
@@ -1032,17 +1060,37 @@
 
     els.searchInput.addEventListener('input', (e) => {
       state.searchQuery = e.target.value;
+      state.visibleCount = PAGE_SIZE;
       els.searchClear.classList.toggle('is-visible', Boolean(state.searchQuery));
+      renderFeatured();
       renderCatalog();
     });
 
     els.searchClear.addEventListener('click', () => {
       state.searchQuery = '';
+      state.visibleCount = PAGE_SIZE;
       els.searchInput.value = '';
       els.searchClear.classList.remove('is-visible');
+      renderFeatured();
       renderCatalog();
       els.searchInput.focus();
     });
+
+    if (els.btnLoadMore) {
+      els.btnLoadMore.addEventListener('click', () => {
+        state.visibleCount += PAGE_SIZE;
+        renderCatalog();
+      });
+    }
+
+    if (els.btnScrollTop) {
+      window.addEventListener('scroll', () => {
+        els.btnScrollTop.hidden = window.scrollY < 400;
+      }, { passive: true });
+      els.btnScrollTop.addEventListener('click', () => {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
+    }
 
     els.videoModalClose.addEventListener('click', closeVideoModal);
     els.videoModal.addEventListener('click', (e) => {

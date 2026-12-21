@@ -8,7 +8,7 @@
   <title>MEGAGEN 국내영업본부 미디어·자료 쇼룸</title>
   <link id="site-favicon" rel="icon" href="assets/favicon.ico" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard-dynamic-subset.min.css" />
-  <link rel="stylesheet" href="styles.css?v=15" />
+  <link rel="stylesheet" href="styles.css?v=16" />
 </head>
 <body>
   <!-- 상단 브랜드 헤더 -->
@@ -106,6 +106,9 @@
         </h2>
       </div>
       <div id="catalog-grid" class="card-grid"></div>
+      <div id="load-more-wrap" class="load-more-wrap" hidden>
+        <button id="btn-load-more" class="btn btn-secondary load-more-btn" type="button">더 보기</button>
+      </div>
       <div id="empty-state" class="empty-state" hidden>
         <p>선택한 조건에 맞는 미디어·자료가 없습니다.</p>
       </div>
@@ -290,10 +293,13 @@
     </div>
   </div>
 
+  <!-- 맨 위로 플로팅 버튼 -->
+  <button id="btn-scroll-top" class="btn-scroll-top" type="button" aria-label="맨 위로 이동" hidden>↑ 맨 위로</button>
+
   <!-- 토스트 알림 -->
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
   <script src="config.js?v=7"></script>
-  <script src="app.js?v=13"></script>
+  <script src="app.js?v=14"></script>
 </body>
 </html>
