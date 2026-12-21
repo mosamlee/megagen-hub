@@ -60,12 +60,27 @@
       .replace(/\s+(?=[23]\.\s)/g, '\n');
   }
 
+  const TOPIC_FILTERS = [
+    { id: '전체', label: '전체', keywords: [] },
+    { id: 'ARi', label: 'ARi', keywords: ['ari'] },
+    { id: 'BLUEDIAMOND', label: 'BLUEDIAMOND · BD Cuff', keywords: ['bluediamond', 'bd cuff', 'bd에서'] },
+    { id: 'AnyRidge', label: 'AnyRidge', keywords: ['anyridge'] },
+    { id: 'R2GATE', label: 'R2GATE · 디지털', keywords: ['r2gate', 'r2 ', '디지털'] },
+    { id: 'AXA', label: 'AXA · 보철', keywords: ['axa', '보철', 'asc', 'srp', '어떻게', '어버트먼트'] },
+    { id: 'Sinus', label: 'Sinus · GBR', keywords: ['mica', 'mila', 'sinus', 'meg-col', 'mega-oss', '상악동', 'gbr'] },
+    { id: 'MegGyver', label: 'MegGyver · 유지관리', keywords: ['meggyver', '제거', '파절', '끼임'] },
+    { id: 'Plasma', label: '플라즈마 X · 표면', keywords: ['plasma', '플라즈마', 'xpeed', 'clean implant'] },
+    { id: 'Aligner', label: '투명교정 · 기타', keywords: ['megaligner', 'r2i3', '투명교정', 'molar immediate', 'st 식립'] }
+  ];
+
   const PAGE_SIZE = 24;
 
   const state = {
     items: [],
     selectedSolution: '전체',
     selectedFormat: '전체',
+    selectedTopic: '전체',
+    selectedSort: 'default',
     searchQuery: '',
     visibleCount: PAGE_SIZE,
     activeModalItem: null,
@@ -84,6 +99,8 @@
     featuredCount: document.getElementById('featured-count'),
     solutionTabs: document.getElementById('solution-tabs'),
     formatChips: document.getElementById('format-chips'),
+    topicChips: document.getElementById('topic-chips'),
+    sortSelect: document.getElementById('sort-select'),
     mobileSolutionSelect: document.getElementById('mobile-solution-select'),
     mobileFormatSelect: document.getElementById('mobile-format-select'),
     searchInput: document.getElementById('search-input'),
@@ -596,7 +613,7 @@
 
     const titleEl = document.createElement('h3');
     titleEl.className = 'card-title';
-    titleEl.textContent = item.title;
+    titleEl.textContent = cleanDisplayTitle(item.title);
 
     const descEl = document.createElement('p');
     descEl.className = 'card-desc';
@@ -672,6 +689,29 @@
     return box;
   }
 
+  function cleanDisplayTitle(title) {
+    return String(title || '제목 없음')
+      .replace(/\s*#[^\s#]+/g, '')
+      .replace(/\s{2,}/g, ' ')
+      .trim() || String(title || '제목 없음').trim();
+  }
+
+  function matchesTopic(item, topicId) {
+    if (!topicId || topicId === '전체') return true;
+    const topic = TOPIC_FILTERS.find((t) => t.id === topicId);
+    if (!topic) return true;
+    const haystack = `${item.title} ${item.description}`.toLowerCase();
+    return topic.keywords.some((kw) => haystack.includes(kw));
+  }
+
+  function countByTopic(topicId) {
+    return state.items.filter((item) => {
+      const matchSol = state.selectedSolution === '전체' || item.solutionList.includes(state.selectedSolution);
+      const matchFmt = state.selectedFormat === '전체' || item.mediaType === state.selectedFormat;
+      return matchSol && matchFmt && matchesTopic(item, topicId);
+    }).length;
+  }
+
   function countBySolution(sol) {
     return state.items.filter((item) => {
       const matchSol = sol === '전체' || item.solutionList.includes(sol);
@@ -731,16 +771,16 @@
 
     MEDIA_TYPES.forEach((fmt) => {
       const cnt = countByFormat(fmt);
-      const isDisabled = fmt !== '전체' && cnt === 0;
+      if (fmt !== '전체' && cnt === 0) return;
+      const isDisabled = false;
       const label = `${fmt} (${cnt})`;
 
       const chip = document.createElement('button');
       chip.type = 'button';
       chip.disabled = isDisabled;
-      chip.className = `format-chip${state.selectedFormat === fmt ? ' is-active' : ''}${isDisabled ? ' is-disabled' : ''}`;
+      chip.className = `format-chip${state.selectedFormat === fmt ? ' is-active' : ''}`;
       chip.textContent = label;
       chip.addEventListener('click', () => {
-        if (isDisabled) return;
         state.selectedFormat = fmt;
         state.visibleCount = PAGE_SIZE;
         renderFeatured();
@@ -753,17 +793,40 @@
         const opt = document.createElement('option');
         opt.value = fmt;
         opt.textContent = label;
-        opt.disabled = isDisabled;
         opt.selected = state.selectedFormat === fmt;
         els.mobileFormatSelect.appendChild(opt);
       }
     });
+
+    if (els.topicChips) {
+      const topicLabel = els.topicChips.querySelector('.filter-label');
+      els.topicChips.innerHTML = '';
+      if (topicLabel) els.topicChips.appendChild(topicLabel);
+
+      TOPIC_FILTERS.forEach((topic) => {
+        const cnt = countByTopic(topic.id);
+        if (topic.id !== '전체' && cnt === 0) return;
+        const chip = document.createElement('button');
+        chip.type = 'button';
+        chip.className = `topic-chip${state.selectedTopic === topic.id ? ' is-active' : ''}`;
+        chip.textContent = `${topic.label} (${cnt})`;
+        chip.addEventListener('click', () => {
+          state.selectedTopic = topic.id;
+          state.visibleCount = PAGE_SIZE;
+          renderFeatured();
+          renderFilterControls();
+          renderCatalog();
+        });
+        els.topicChips.appendChild(chip);
+      });
+    }
   }
 
   function renderFeatured() {
     const isFiltering =
       state.selectedSolution !== '전체' ||
       state.selectedFormat !== '전체' ||
+      state.selectedTopic !== '전체' ||
       state.searchQuery.trim() !== '';
     const featuredItems = state.items.filter((item) => item.isFeatured);
     els.featuredCount.textContent = `${featuredItems.length}건`;
@@ -787,6 +850,7 @@
     const excludeFeaturedInAll =
       state.selectedSolution === '전체' &&
       state.selectedFormat === '전체' &&
+      state.selectedTopic === '전체' &&
       !query &&
       !els.featuredSection.hidden;
 
@@ -801,18 +865,38 @@
         state.selectedFormat === '전체' ||
         item.mediaType === state.selectedFormat;
 
+      const matchTopic =
+        state.selectedTopic === '전체' ||
+        matchesTopic(item, state.selectedTopic);
+
       const matchSearch =
         !query ||
         item.title.toLowerCase().includes(query) ||
         item.description.toLowerCase().includes(query);
 
-      return matchSolution && matchFormat && matchSearch;
+      return matchSolution && matchFormat && matchTopic && matchSearch;
     });
+
+    if (state.selectedSort === 'newest') {
+      filtered.sort((a, b) => (b.createdAt || '').localeCompare(a.createdAt || ''));
+    } else if (state.selectedSort === 'title') {
+      filtered.sort((a, b) => cleanDisplayTitle(a.title).localeCompare(cleanDisplayTitle(b.title), 'ko'));
+    } else if (state.selectedSort === 'short_first') {
+      filtered.sort((a, b) => {
+        const aShort = a.mediaType === 'Short form' ? 0 : 1;
+        const bShort = b.mediaType === 'Short form' ? 0 : 1;
+        return aShort - bShort || (b.createdAt || '').localeCompare(a.createdAt || '');
+      });
+    }
 
     if (els.catalogTitleText) {
       const solLabel = state.selectedSolution === '전체' ? '전체 콘텐츠' : formatSolutionLabel(state.selectedSolution);
       const parts = [solLabel];
       if (state.selectedFormat !== '전체') parts.push(state.selectedFormat);
+      if (state.selectedTopic !== '전체') {
+        const topicObj = TOPIC_FILTERS.find((t) => t.id === state.selectedTopic);
+        parts.push(topicObj ? topicObj.label : state.selectedTopic);
+      }
       els.catalogTitleText.textContent = parts.join(' · ');
     }
     els.catalogCount.textContent = `${filtered.length}건`;
@@ -975,7 +1059,7 @@
     if (els.videoModalHelpful) {
       syncHelpfulButtonState(els.videoModalHelpful, item.id);
     }
-    els.videoModalTitle.textContent = item.title;
+    els.videoModalTitle.textContent = cleanDisplayTitle(item.title);
     els.videoModalDesc.textContent = item.description || '등록된 요약 설명이 없습니다.';
     els.videoModalOpenYt.href = item.youtubeUrl || '#';
     els.videoModalOpenYt.style.display = item.youtubeUrl ? 'inline-flex' : 'none';
@@ -1075,6 +1159,14 @@
       renderCatalog();
       els.searchInput.focus();
     });
+
+    if (els.sortSelect) {
+      els.sortSelect.addEventListener('change', (e) => {
+        state.selectedSort = e.target.value;
+        state.visibleCount = PAGE_SIZE;
+        renderCatalog();
+      });
+    }
 
     if (els.btnLoadMore) {
       els.btnLoadMore.addEventListener('click', () => {

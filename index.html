@@ -8,7 +8,7 @@
   <title>MEGAGEN 국내영업본부 미디어·자료 쇼룸</title>
   <link id="site-favicon" rel="icon" href="assets/favicon.ico" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard-dynamic-subset.min.css" />
-  <link rel="stylesheet" href="styles.css?v=16" />
+  <link rel="stylesheet" href="styles.css?v=17" />
 </head>
 <body>
   <!-- 상단 브랜드 헤더 -->
@@ -95,6 +95,11 @@
           <button id="search-clear" class="search-clear" type="button" aria-label="검색어 지우기">✕</button>
         </div>
       </div>
+      <div class="filter-topic-row">
+        <div id="topic-chips" class="topic-chips" role="group" aria-label="제품·주제별 빠른 필터">
+          <span class="filter-label">제품·주제</span>
+        </div>
+      </div>
     </section>
 
     <!-- 전체 / 필터링된 콘텐츠 목록 -->
@@ -104,6 +109,12 @@
           <span id="catalog-title-text">전체 콘텐츠</span>
           <span id="catalog-count" class="section-count">0건</span>
         </h2>
+        <select id="sort-select" class="sort-select" aria-label="정렬 기준">
+          <option value="default">기본순 (시트순)</option>
+          <option value="newest">최신 등록순</option>
+          <option value="title">제목 가나다순</option>
+          <option value="short_first">숏폼 우선</option>
+        </select>
       </div>
       <div id="catalog-grid" class="card-grid"></div>
       <div id="load-more-wrap" class="load-more-wrap" hidden>
@@ -294,12 +305,12 @@
   </div>
 
   <!-- 맨 위로 플로팅 버튼 -->
-  <button id="btn-scroll-top" class="btn-scroll-top" type="button" aria-label="맨 위로 이동" hidden>↑ 맨 위로</button>
+  <button id="btn-scroll-top" class="btn-scroll-top" type="button" aria-label="맨 위로 이동" hidden>↑ <span class="scroll-top-label">맨 위로</span></button>
 
   <!-- 토스트 알림 -->
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
   <script src="config.js?v=7"></script>
-  <script src="app.js?v=14"></script>
+  <script src="app.js?v=15"></script>
 </body>
 </html>
