@@ -25,6 +25,10 @@
   box-sizing: border-box;
 }
 
+[hidden] {
+  display: none !important;
+}
+
 html {
   scroll-behavior: smooth;
 }
@@ -1368,14 +1372,28 @@ body.is-b2c-mode .topic-chip.is-active:not(.is-fav-chip) {
 
   .audience-switcher {
     display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     width: 100%;
     margin-bottom: 16px;
+    gap: 4px;
+    padding: 4px;
   }
 
   .audience-tab {
-    padding: 8px 10px;
-    font-size: 13px;
-    gap: 5px;
+    min-width: 0;
+    padding: 8px 6px;
+    font-size: 12px;
+    gap: 4px;
+    white-space: normal;
+    line-height: 1.25;
+  }
+
+  .audience-tab-count {
+    min-width: 20px;
+    height: 19px;
+    padding: 0 5px;
+    font-size: 11px;
+    flex-shrink: 0;
   }
 
   .solution-tab,
