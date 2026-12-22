@@ -8,7 +8,7 @@
   <title>관리자 | MEGAGEN 국내영업본부 미디어·자료 쇼룸</title>
   <link id="site-favicon" rel="icon" href="assets/favicon.ico" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard-dynamic-subset.min.css" />
-  <link rel="stylesheet" href="styles.css?v=14" />
+  <link rel="stylesheet" href="styles.css?v=19" />
 </head>
 <body>
   <header class="site-header">
@@ -85,6 +85,11 @@
 
       <!-- 관리자 필터 및 검색 바 -->
       <div class="admin-filter-bar" aria-label="관리자 필터 및 검색">
+        <select id="admin-filter-audience" class="admin-filter-select" aria-label="대상 구분 필터">
+          <option value="all">대상: 전체 (B2B+B2C)</option>
+          <option value="B2B">원장님용 (B2B)</option>
+          <option value="B2C">환자·대기실용 (B2C)</option>
+        </select>
         <select id="admin-filter-solution" class="admin-filter-select" aria-label="솔루션 필터"></select>
         <select id="admin-filter-format" class="admin-filter-select" aria-label="포맷 필터"></select>
         <select id="admin-filter-featured" class="admin-filter-select" aria-label="추천 여부 필터">
@@ -117,6 +122,6 @@
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
   <script src="config.js?v=7"></script>
-  <script src="admin.js?v=2"></script>
+  <script src="admin.js?v=3"></script>
 </body>
 </html>

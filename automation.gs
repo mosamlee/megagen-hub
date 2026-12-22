@@ -46,7 +46,8 @@ const SHEET_HEADERS = [
   'youtubeUrl',
   'downloadUrl',
   'thumbnailUrl',
-  'createdAt'
+  'createdAt',
+  'audience'
 ];
 
 const LOG_HEADERS = [
@@ -414,6 +415,7 @@ function doPost(e) {
       const descCol = SHEET_HEADERS.indexOf('description') + 1;
       const solCol = SHEET_HEADERS.indexOf('solutions') + 1;
       const featCol = SHEET_HEADERS.indexOf('isFeatured') + 1;
+      const audCol = SHEET_HEADERS.indexOf('audience') + 1;
 
       if (body.title !== undefined) {
         sheet.getRange(rowNumber, titleCol).setValue(String(body.title).trim());
@@ -430,6 +432,10 @@ function doPost(e) {
       if (body.isFeatured !== undefined) {
         const featBool = body.isFeatured === true || String(body.isFeatured).toUpperCase() === 'TRUE';
         sheet.getRange(rowNumber, featCol).setValue(featBool);
+      }
+      if (body.audience !== undefined && audCol > 0) {
+        const audVal = String(body.audience || '').trim().toUpperCase() === 'B2C' ? 'B2C' : 'B2B';
+        sheet.getRange(rowNumber, audCol).setValue(audVal);
       }
 
       return jsonResponse_({ status: 'ok', action: 'update', id: targetId });

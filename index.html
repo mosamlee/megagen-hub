@@ -8,7 +8,7 @@
   <title>MEGAGEN 국내영업본부 미디어·자료 쇼룸</title>
   <link id="site-favicon" rel="icon" href="assets/favicon.ico" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard-dynamic-subset.min.css" />
-  <link rel="stylesheet" href="styles.css?v=18" />
+  <link rel="stylesheet" href="styles.css?v=19" />
 </head>
 <body>
   <!-- 상단 브랜드 헤더 -->
@@ -49,6 +49,18 @@
   </header>
 
   <main id="main-content" class="container main-content" hidden>
+    <!-- B2B / B2C 대상 전환 스위치 -->
+    <div id="audience-switcher" class="audience-switcher" role="tablist" aria-label="콘텐츠 대상 구분">
+      <button id="tab-audience-b2b" class="audience-tab is-active" type="button" role="tab" aria-selected="true" data-audience="B2B">
+        <span class="audience-tab-title">원장님 · 임상용 (B2B)</span>
+        <span id="audience-count-b2b" class="audience-tab-count">0</span>
+      </button>
+      <button id="tab-audience-b2c" class="audience-tab is-b2c" type="button" role="tab" aria-selected="false" data-audience="B2C">
+        <span class="audience-tab-title">환자 · 대기실용 (B2C)</span>
+        <span id="audience-count-b2c" class="audience-tab-count">0</span>
+      </button>
+    </div>
+
     <!-- 상시 노출 섹션: 주요 추천 콘텐츠 -->
     <section id="featured-section" class="featured-section" aria-label="주요 추천 콘텐츠">
       <div class="section-header">
@@ -123,7 +135,7 @@
         <button id="btn-load-more" class="btn btn-secondary load-more-btn" type="button">더 보기</button>
       </div>
       <div id="empty-state" class="empty-state" hidden>
-        <p>선택한 조건에 맞는 미디어·자료가 없습니다.</p>
+        <p id="empty-state-text">선택한 조건에 맞는 미디어·자료가 없습니다.</p>
         <button id="btn-empty-reset" class="btn btn-secondary btn-empty-reset" type="button">필터·검색 초기화</button>
       </div>
     </section>
@@ -322,6 +334,6 @@
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
   <script src="config.js?v=7"></script>
-  <script src="app.js?v=16"></script>
+  <script src="app.js?v=17"></script>
 </body>
 </html>

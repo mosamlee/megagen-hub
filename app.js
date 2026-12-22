@@ -74,10 +74,21 @@
     { id: 'Aligner', label: '투명교정 · 기타', keywords: ['megaligner', 'r2i3', '투명교정', 'molar immediate', 'st 식립'] }
   ];
 
+  const B2C_TOPICS = [
+    { id: '전체', label: '전체', keywords: [] },
+    { id: 'waiting', label: '대기실 TV · DID', keywords: ['대기실', 'did', '홍보', '브랜드', '루프', 'tv'] },
+    { id: 'consult', label: '체어사이드 상담', keywords: ['상담', '설명', '이해', '과정', '비교'] },
+    { id: 'kakao', label: '환자 카톡 발송', keywords: ['카톡', '안내', '발송', '가이드'] },
+    { id: 'implant', label: '임플란트 이해', keywords: ['임플란트', '블루다이아몬드', 'ari', '애니릿지', '플라즈마'] },
+    { id: 'aligner', label: '투명교정 · 심미', keywords: ['투명교정', '교정', 'megaligner', '심미', '라미네이트'] },
+    { id: 'aftercare', label: '수술 후 주의사항', keywords: ['주의사항', '관리', '회복', '수술 후', '통증'] }
+  ];
+
   const PAGE_SIZE = 24;
 
   const state = {
     items: [],
+    selectedAudience: 'B2B',
     selectedSolution: '전체',
     selectedFormat: '전체',
     selectedTopic: '전체',
@@ -94,6 +105,11 @@
 
   const els = {
     mainContent: document.getElementById('main-content'),
+    audienceTabB2B: document.getElementById('tab-audience-b2b'),
+    audienceTabB2C: document.getElementById('tab-audience-b2c'),
+    audienceCountB2B: document.getElementById('audience-count-b2b'),
+    audienceCountB2C: document.getElementById('audience-count-b2c'),
+    emptyStateText: document.getElementById('empty-state-text'),
     brandLogoImg: document.getElementById('brand-logo-img'),
     siteFavicon: document.getElementById('site-favicon'),
     dataStatusPill: document.getElementById('data-status-pill'),
@@ -392,9 +408,13 @@
     const pubYear = String(raw.pubYear || paperInfo.year || '').trim();
     const pmid = String(raw.pmid || paperInfo.pmid || '').trim();
 
+    const rawAudience = String(raw.audience || '').trim().toUpperCase();
+    const audience = rawAudience === 'B2C' ? 'B2C' : 'B2B';
+
     return {
       id,
       driveFileId,
+      audience,
       title: String(raw.title || '제목 없음').trim(),
       englishTitle,
       journal,
@@ -507,6 +527,7 @@
     if (state.didApplyUrlParams || state.items.length === 0) return;
     state.didApplyUrlParams = true;
     const params = new URLSearchParams(window.location.search);
+    const audienceParam = (params.get('audience') || '').toUpperCase();
     const sol = params.get('solution');
     const fmt = params.get('format');
     const topic = params.get('topic');
@@ -515,9 +536,13 @@
     const fav = params.get('fav');
     const itemId = params.get('item');
 
+    if (audienceParam === 'B2C' || audienceParam === 'B2B') {
+      state.selectedAudience = audienceParam;
+    }
     if (sol && SOLUTIONS.includes(sol)) state.selectedSolution = sol;
     if (fmt && MEDIA_TYPES.includes(fmt)) state.selectedFormat = fmt;
-    if (topic && TOPIC_FILTERS.some((t) => t.id === topic)) state.selectedTopic = topic;
+    const activeTopics = state.selectedAudience === 'B2C' ? B2C_TOPICS : TOPIC_FILTERS;
+    if (topic && activeTopics.some((t) => t.id === topic)) state.selectedTopic = topic;
     if (q) {
       state.searchQuery = q;
       if (els.searchInput) els.searchInput.value = q;
@@ -531,8 +556,11 @@
 
     if (itemId) {
       const target = state.items.find((it) => it.id === itemId);
-      if (target && isVideoType(target.mediaType)) {
-        setTimeout(() => openVideoModal(target), 80);
+      if (target) {
+        state.selectedAudience = target.audience;
+        if (isVideoType(target.mediaType)) {
+          setTimeout(() => openVideoModal(target), 80);
+        }
       }
     }
   }
@@ -633,6 +661,12 @@
       formatBadge.textContent = item.mediaType;
       badgesTop.appendChild(formatBadge);
 
+      if (item.audience === 'B2C') {
+        const b2cBadge = document.createElement('span');
+        b2cBadge.className = 'b2c-badge';
+        b2cBadge.textContent = '환자용 B2C';
+        badgesTop.appendChild(b2cBadge);
+      }
       if (item.isFeatured) {
         const starBadge = document.createElement('span');
         starBadge.className = 'featured-star-badge';
@@ -680,7 +714,18 @@
       copyBtn.addEventListener('click', () => openPitchModal(item));
 
       const favBtn = createFavoriteButton(item);
-      actions.append(playBtn, copyBtn, favBtn);
+      if (item.downloadUrl) {
+        const dlBtn = document.createElement('a');
+        dlBtn.className = 'btn btn-download';
+        dlBtn.href = item.downloadUrl;
+        dlBtn.target = '_blank';
+        dlBtn.rel = 'noopener noreferrer';
+        dlBtn.textContent = '원본 다운로드';
+        dlBtn.addEventListener('click', () => sendAccessLog('download', item));
+        actions.append(playBtn, dlBtn, copyBtn, favBtn);
+      } else {
+        actions.append(playBtn, copyBtn, favBtn);
+      }
     } else {
       const isPaper = item.mediaType === 'Clinical Paper';
       const dlLink = document.createElement('a');
@@ -742,16 +787,24 @@
       .trim() || String(title || '제목 없음').trim();
   }
 
+  function getAudienceItems() {
+    return state.items.filter((item) => item.audience === state.selectedAudience);
+  }
+
+  function getActiveTopicList() {
+    return state.selectedAudience === 'B2C' ? B2C_TOPICS : TOPIC_FILTERS;
+  }
+
   function matchesTopic(item, topicId) {
     if (!topicId || topicId === '전체') return true;
-    const topic = TOPIC_FILTERS.find((t) => t.id === topicId);
+    const topic = getActiveTopicList().find((t) => t.id === topicId);
     if (!topic) return true;
-    const haystack = `${item.title} ${item.description}`.toLowerCase();
+    const haystack = `${item.title} ${item.description} ${item.solutionList.join(' ')}`.toLowerCase();
     return topic.keywords.some((kw) => haystack.includes(kw));
   }
 
   function countByTopic(topicId) {
-    return state.items.filter((item) => {
+    return getAudienceItems().filter((item) => {
       const matchSol = state.selectedSolution === '전체' || item.solutionList.includes(state.selectedSolution);
       const matchFmt = state.selectedFormat === '전체' || item.mediaType === state.selectedFormat;
       return matchSol && matchFmt && matchesTopic(item, topicId);
@@ -759,7 +812,7 @@
   }
 
   function countBySolution(sol) {
-    return state.items.filter((item) => {
+    return getAudienceItems().filter((item) => {
       const matchSol = sol === '전체' || item.solutionList.includes(sol);
       const matchFmt = state.selectedFormat === '전체' || item.mediaType === state.selectedFormat;
       return matchSol && matchFmt;
@@ -767,14 +820,34 @@
   }
 
   function countByFormat(fmt) {
-    return state.items.filter((item) => {
+    return getAudienceItems().filter((item) => {
       const matchSol = state.selectedSolution === '전체' || item.solutionList.includes(state.selectedSolution);
       const matchFmt = fmt === '전체' || item.mediaType === fmt;
       return matchSol && matchFmt;
     }).length;
   }
 
+  function syncAudienceSwitcher() {
+    const isB2C = state.selectedAudience === 'B2C';
+    document.body.classList.toggle('is-b2c-mode', isB2C);
+    if (els.audienceTabB2B) {
+      els.audienceTabB2B.classList.toggle('is-active', !isB2C);
+      els.audienceTabB2B.setAttribute('aria-selected', !isB2C ? 'true' : 'false');
+    }
+    if (els.audienceTabB2C) {
+      els.audienceTabB2C.classList.toggle('is-active', isB2C);
+      els.audienceTabB2C.setAttribute('aria-selected', isB2C ? 'true' : 'false');
+    }
+    if (els.audienceCountB2B) {
+      els.audienceCountB2B.textContent = String(state.items.filter((it) => it.audience === 'B2B').length);
+    }
+    if (els.audienceCountB2C) {
+      els.audienceCountB2C.textContent = String(state.items.filter((it) => it.audience === 'B2C').length);
+    }
+  }
+
   function renderFilterControls() {
+    syncAudienceSwitcher();
     els.solutionTabs.innerHTML = '';
     if (els.mobileSolutionSelect) els.mobileSolutionSelect.innerHTML = '';
 
@@ -847,7 +920,7 @@
     if (els.topicChips) {
       els.topicChips.innerHTML = '';
 
-      const favCount = state.items.filter((item) => isFavorite(item.id)).length;
+      const favCount = getAudienceItems().filter((item) => isFavorite(item.id)).length;
       const favChip = document.createElement('button');
       favChip.type = 'button';
       favChip.className = `topic-chip is-fav-chip${state.onlyFavorites ? ' is-active' : ''}`;
@@ -861,7 +934,7 @@
       });
       els.topicChips.appendChild(favChip);
 
-      TOPIC_FILTERS.forEach((topic) => {
+      getActiveTopicList().forEach((topic) => {
         const cnt = countByTopic(topic.id);
         if (topic.id !== '전체' && cnt === 0) return;
         const chip = document.createElement('button');
@@ -905,7 +978,7 @@
 
   function renderFeatured() {
     const isFiltering = hasActiveFilters();
-    const featuredItems = state.items.filter((item) => item.isFeatured);
+    const featuredItems = getAudienceItems().filter((item) => item.isFeatured);
     els.featuredCount.textContent = `${featuredItems.length}건`;
     els.featuredGrid.innerHTML = '';
     els.featuredGrid.classList.toggle('is-single-hero', featuredItems.length === 1);
@@ -928,7 +1001,8 @@
       !hasActiveFilters() &&
       !els.featuredSection.hidden;
 
-    const filtered = state.items.filter((item) => {
+    const audienceItems = getAudienceItems();
+    const filtered = audienceItems.filter((item) => {
       if (excludeFeaturedInAll && item.isFeatured) return false;
       if (state.onlyFavorites && !isFavorite(item.id)) return false;
 
@@ -974,11 +1048,12 @@
       } else if (state.onlyFavorites) {
         els.catalogTitleText.textContent = '★ 내 즐겨찾기';
       } else {
-        const solLabel = state.selectedSolution === '전체' ? '전체 콘텐츠' : formatSolutionLabel(state.selectedSolution);
+        const defaultLabel = state.selectedAudience === 'B2C' ? '환자 · 대기실용 콘텐츠 (B2C)' : '전체 콘텐츠';
+        const solLabel = state.selectedSolution === '전체' ? defaultLabel : formatSolutionLabel(state.selectedSolution);
         const parts = [solLabel];
         if (state.selectedFormat !== '전체') parts.push(state.selectedFormat);
         if (state.selectedTopic !== '전체') {
-          const topicObj = TOPIC_FILTERS.find((t) => t.id === state.selectedTopic);
+          const topicObj = getActiveTopicList().find((t) => t.id === state.selectedTopic);
           parts.push(topicObj ? topicObj.label : state.selectedTopic);
         }
         els.catalogTitleText.textContent = parts.join(' · ');
@@ -989,6 +1064,18 @@
 
     if (filtered.length === 0) {
       els.emptyState.hidden = false;
+      if (els.emptyStateText && els.btnEmptyReset) {
+        if (state.selectedAudience === 'B2C' && audienceItems.length === 0) {
+          els.emptyStateText.textContent =
+            '아직 등록된 환자·대기실용(B2C) 콘텐츠가 없습니다. 구글 시트(ShowroomData)의 audience 열에 B2C를 입력하거나 관리자 페이지에서 지정하면 바로 표시됩니다.';
+          els.btnEmptyReset.textContent = '원장님용(B2B) 콘텐츠 보기';
+          els.btnEmptyReset.dataset.mode = 'to-b2b';
+        } else {
+          els.emptyStateText.textContent = '선택한 조건에 맞는 미디어·자료가 없습니다.';
+          els.btnEmptyReset.textContent = '필터·검색 초기화';
+          els.btnEmptyReset.dataset.mode = 'reset';
+        }
+      }
       if (els.loadMoreWrap) els.loadMoreWrap.hidden = true;
       return;
     }
@@ -1020,7 +1107,18 @@
     let intro = `원장님, 안녕하세요! 메가젠임플란트입니다.\n${solutionLabel} 관련하여 진료에 참고하실 만한 자료를 공유드립니다.`;
     let closing = '보시고 궁금하신 점이나 데모·추가 자료가 필요하시면 언제든 편하게 말씀해 주세요!';
 
-    if (tone === 'formal') {
+    if (item.audience === 'B2C') {
+      if (tone === 'b2c_patient') {
+        intro = `안녕하세요, OO치과입니다.\n상담받으신 치료 과정에 대해 이해하기 쉽게 정리된 안내 자료를 보내드립니다.`;
+        closing = '보시고 궁금하신 점이 있으시면 언제든 편하게 치과로 문의해 주세요!';
+      } else if (tone === 'b2c_waiting') {
+        intro = `원장님·실장님, 안녕하세요! 메가젠임플란트입니다.\n치과 대기실 TV·DID나 원내 게시용으로 바로 활용하실 수 있는 환자용(B2C) 자료 공유드립니다.`;
+        closing = '원본 파일 다운로드나 추가 환자 안내 자료가 필요하시면 언제든 말씀해 주세요!';
+      } else {
+        intro = `원장님·실장님, 안녕하세요! 메가젠임플란트입니다.\n환자 상담 시 이해를 돕고 동의율을 높이는 데 활용하실 수 있는 환자용(B2C) 안내 자료입니다.`;
+        closing = '체어사이드 상담이나 환자 카톡 안내용으로 편하게 활용해 보세요!';
+      }
+    } else if (tone === 'formal') {
       intro = `안녕하십니까, 원장님. 메가젠임플란트 담당자입니다.\n진료에 실질적인 도움이 될 만한 ${solutionLabel} 공식 자료를 정리해 전달드립니다.`;
       closing = '관련하여 추가 임상 자료나 원내 방문 데모가 필요하시면 언제든 편하게 연락 부탁드립니다. 감사합니다.';
     } else if (tone === 'followup') {
@@ -1041,11 +1139,40 @@
     if (item.description) parts.push(item.description);
     if (item.youtubeUrl) {
       parts.push(`▶ 영상 바로 보기: ${item.youtubeUrl}`);
-    } else if (item.downloadUrl) {
-      parts.push(item.mediaType === 'Clinical Paper' ? `▶ 논문 원문 보기: ${item.downloadUrl}` : `▶ 자료 다운로드: ${item.downloadUrl}`);
+    }
+    if (item.downloadUrl) {
+      parts.push(item.mediaType === 'Clinical Paper' ? `▶ 논문 원문 보기: ${item.downloadUrl}` : `▶ 원본 자료 다운로드: ${item.downloadUrl}`);
     }
     parts.push(closing);
     return parts.join('\n\n');
+  }
+
+  function renderPitchToneTabs(item) {
+    if (!els.pitchToneTabs) return;
+    const isB2C = item && item.audience === 'B2C';
+    const tones = isB2C
+      ? [
+          { id: 'b2c_clinic', label: '치과 전달용 (원장님·실장님)' },
+          { id: 'b2c_patient', label: '환자 카톡 발송용' },
+          { id: 'b2c_waiting', label: '대기실 TV·게시용' }
+        ]
+      : [
+          { id: 'casual', label: '간결한 카톡용' },
+          { id: 'formal', label: '정중한 첫 안내용' },
+          { id: 'followup', label: '후속 팔로업용' }
+        ];
+    if (!tones.some((t) => t.id === state.pitchTone)) {
+      state.pitchTone = tones[0].id;
+    }
+    els.pitchToneTabs.innerHTML = '';
+    tones.forEach((t) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = `pitch-tone-btn${state.pitchTone === t.id ? ' is-active' : ''}`;
+      btn.dataset.tone = t.id;
+      btn.textContent = t.label;
+      els.pitchToneTabs.appendChild(btn);
+    });
   }
 
   function syncPitchToneTabs() {
@@ -1061,7 +1188,7 @@
       return;
     }
     state.activePitchItem = item;
-    syncPitchToneTabs();
+    renderPitchToneTabs(item);
     els.pitchPreviewText.value = buildSalesPitchText(item, state.pitchTone);
     els.pitchModal.classList.add('is-open');
     setTimeout(() => els.pitchPreviewText.focus(), 50);
@@ -1333,12 +1460,32 @@
       });
     }
 
+    [els.audienceTabB2B, els.audienceTabB2C].forEach((tab) => {
+      if (!tab) return;
+      tab.addEventListener('click', () => {
+        const nextAudience = tab.dataset.audience === 'B2C' ? 'B2C' : 'B2B';
+        if (state.selectedAudience === nextAudience) return;
+        state.selectedAudience = nextAudience;
+        state.selectedSolution = '전체';
+        state.selectedFormat = '전체';
+        state.selectedTopic = '전체';
+        state.onlyFavorites = false;
+        state.visibleCount = PAGE_SIZE;
+        renderAll();
+      });
+    });
+
     if (els.btnResetFilters) {
       els.btnResetFilters.addEventListener('click', resetAllFilters);
     }
 
     if (els.btnEmptyReset) {
-      els.btnEmptyReset.addEventListener('click', resetAllFilters);
+      els.btnEmptyReset.addEventListener('click', () => {
+        if (els.btnEmptyReset.dataset.mode === 'to-b2b') {
+          state.selectedAudience = 'B2B';
+        }
+        resetAllFilters();
+      });
     }
 
     if (els.videoModalShareLink) {

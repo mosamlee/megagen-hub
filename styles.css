@@ -284,6 +284,97 @@ input {
   font-weight: 500;
 }
 
+/* B2B / B2C Audience Switcher */
+.audience-switcher {
+  display: inline-grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  padding: 5px;
+  margin-bottom: 22px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.78);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid rgba(255, 255, 255, 0.95);
+  box-shadow: 0 6px 20px rgba(0, 40, 85, 0.06);
+}
+
+.audience-tab {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 42px;
+  padding: 8px 18px;
+  border: none;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--mg-text-muted);
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.18s ease;
+}
+
+.audience-tab:hover {
+  color: var(--mg-navy);
+  background: rgba(0, 40, 85, 0.04);
+}
+
+.audience-tab.is-active {
+  background: var(--mg-navy);
+  color: #ffffff;
+  box-shadow: 0 4px 12px rgba(0, 40, 85, 0.22);
+}
+
+.audience-tab.is-b2c.is-active {
+  background: #0f766e;
+  color: #ffffff;
+  box-shadow: 0 4px 12px rgba(15, 118, 110, 0.24);
+}
+
+.audience-tab-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 24px;
+  height: 22px;
+  padding: 0 7px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+  background: rgba(0, 40, 85, 0.08);
+  color: var(--mg-navy);
+}
+
+.audience-tab.is-active .audience-tab-count {
+  background: rgba(255, 255, 255, 0.22);
+  color: #ffffff;
+}
+
+.b2c-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 9px;
+  border-radius: 999px;
+  background: rgba(15, 118, 110, 0.92);
+  color: #ffffff;
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+}
+
+body.is-b2c-mode .filter-panel {
+  border-top: 2px solid rgba(15, 118, 110, 0.45);
+}
+
+body.is-b2c-mode .topic-chip.is-active:not(.is-fav-chip) {
+  background: rgba(15, 118, 110, 0.12);
+  border-color: #0f766e;
+  color: #115e59;
+}
+
 /* Filter & Search Panel (Frosted Glass) */
 .filter-panel {
   background: rgba(255, 255, 255, 0.84);
@@ -1271,8 +1362,20 @@ input {
   }
 
   .main-content {
-    padding-top: 20px;
-    padding-bottom: 48px;
+    padding-top: 16px;
+    padding-bottom: 72px;
+  }
+
+  .audience-switcher {
+    display: grid;
+    width: 100%;
+    margin-bottom: 16px;
+  }
+
+  .audience-tab {
+    padding: 8px 10px;
+    font-size: 13px;
+    gap: 5px;
   }
 
   .solution-tab,

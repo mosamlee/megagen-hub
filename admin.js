@@ -12,6 +12,7 @@
 
   const state = {
     allItems: [],
+    filterAudience: 'all',
     filterSolution: '전체',
     filterFormat: '전체',
     filterFeatured: 'all',
@@ -33,6 +34,7 @@
     adminTotalCount: document.getElementById('admin-total-count'),
     btnSync: document.getElementById('btn-sync'),
     btnDriveFolder: document.getElementById('btn-drive-folder'),
+    filterAudience: document.getElementById('admin-filter-audience'),
     filterSolution: document.getElementById('admin-filter-solution'),
     filterFormat: document.getElementById('admin-filter-format'),
     filterFeatured: document.getElementById('admin-filter-featured'),
@@ -177,6 +179,7 @@
       state.allItems = items.map((raw) => ({
         ...raw,
         id: String(raw.id || '').trim(),
+        audience: String(raw.audience || '').trim().toUpperCase() === 'B2C' ? 'B2C' : 'B2B',
         title: String(raw.title || '').trim(),
         description: String(raw.description || '').trim(),
         mediaType: String(raw.mediaType || 'Print Collateral').trim(),
@@ -196,6 +199,7 @@
   function getFilteredItems() {
     const query = state.searchQuery.trim().toLowerCase();
     const list = state.allItems.filter((item) => {
+      const matchAud = state.filterAudience === 'all' || item.audience === state.filterAudience;
       const matchSol = state.filterSolution === '전체' || item.solutionList.includes(state.filterSolution);
       const matchFmt = state.filterFormat === '전체' || item.mediaType === state.filterFormat;
       const matchFeat =
@@ -207,7 +211,7 @@
         item.title.toLowerCase().includes(query) ||
         item.description.toLowerCase().includes(query) ||
         item.id.toLowerCase().includes(query);
-      return matchSol && matchFmt && matchFeat && matchQuery;
+      return matchAud && matchSol && matchFmt && matchFeat && matchQuery;
     });
 
     list.sort((a, b) => {
@@ -443,6 +447,18 @@
     });
     solGroup.append(solLabel, checkWrap);
 
+    const audGroup = document.createElement('div');
+    const audLabel = document.createElement('label');
+    audLabel.className = 'form-label';
+    audLabel.textContent = '콘텐츠 대상 (B2B / B2C)';
+    const audSelect = document.createElement('select');
+    audSelect.className = 'admin-filter-select';
+    audSelect.innerHTML =
+      '<option value="B2B">원장님 · 임상용 (B2B)</option>' +
+      '<option value="B2C">환자 · 대기실용 (B2C)</option>';
+    audSelect.value = item.audience === 'B2C' ? 'B2C' : 'B2B';
+    audGroup.append(audLabel, audSelect);
+
     const footer = document.createElement('div');
     footer.className = 'admin-item-footer';
 
@@ -464,6 +480,7 @@
       const nextTitle = titleInput.value.trim();
       const nextDesc = descInput.value.trim();
       const nextSolutions = checkboxes.filter((cb) => cb.checked).map((cb) => cb.value);
+      const nextAudience = audSelect.value === 'B2C' ? 'B2C' : 'B2B';
 
       saveBtn.disabled = true;
       saveBtn.textContent = '저장 중...';
@@ -474,11 +491,13 @@
           title: nextTitle,
           description: nextDesc,
           solutions: nextSolutions,
+          audience: nextAudience,
           isFeatured: item.isFeatured
         });
         item.title = nextTitle;
         item.description = nextDesc;
         item.solutionList = nextSolutions;
+        item.audience = nextAudience;
         state.editingId = null;
         renderList();
         showToast('변경사항이 시트에 저장되었습니다.');
@@ -495,11 +514,17 @@
     });
 
     footer.append(cancelBtn, saveBtn);
-    editor.append(titleGroup, descGroup, solGroup, footer);
+    editor.append(titleGroup, descGroup, audGroup, solGroup, footer);
     return editor;
   }
 
   function bindEvents() {
+    if (els.filterAudience) {
+      els.filterAudience.addEventListener('change', (e) => {
+        state.filterAudience = e.target.value;
+        renderList();
+      });
+    }
     if (els.filterSolution) {
       els.filterSolution.addEventListener('change', (e) => {
         state.filterSolution = e.target.value;
