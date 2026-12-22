@@ -8,7 +8,7 @@
   <title>MEGAGEN 국내영업본부 미디어·자료 쇼룸</title>
   <link id="site-favicon" rel="icon" href="assets/favicon.ico" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard-dynamic-subset.min.css" />
-  <link rel="stylesheet" href="styles.css?v=17" />
+  <link rel="stylesheet" href="styles.css?v=18" />
 </head>
 <body>
   <!-- 상단 브랜드 헤더 -->
@@ -96,9 +96,8 @@
         </div>
       </div>
       <div class="filter-topic-row">
-        <div id="topic-chips" class="topic-chips" role="group" aria-label="제품·주제별 빠른 필터">
-          <span class="filter-label">제품·주제</span>
-        </div>
+        <span class="filter-label">제품·주제</span>
+        <div id="topic-chips" class="topic-chips" role="group" aria-label="제품·주제별 빠른 필터"></div>
       </div>
     </section>
 
@@ -109,12 +108,15 @@
           <span id="catalog-title-text">전체 콘텐츠</span>
           <span id="catalog-count" class="section-count">0건</span>
         </h2>
-        <select id="sort-select" class="sort-select" aria-label="정렬 기준">
-          <option value="default">기본순 (시트순)</option>
-          <option value="newest">최신 등록순</option>
-          <option value="title">제목 가나다순</option>
-          <option value="short_first">숏폼 우선</option>
-        </select>
+        <div class="section-header-actions">
+          <button id="btn-reset-filters" class="btn-reset-filters" type="button" hidden>필터 초기화</button>
+          <select id="sort-select" class="sort-select" aria-label="정렬 기준">
+            <option value="default">기본순 (시트순)</option>
+            <option value="newest">최신 등록순</option>
+            <option value="title">제목 가나다순</option>
+            <option value="short_first">숏폼 우선</option>
+          </select>
+        </div>
       </div>
       <div id="catalog-grid" class="card-grid"></div>
       <div id="load-more-wrap" class="load-more-wrap" hidden>
@@ -122,6 +124,7 @@
       </div>
       <div id="empty-state" class="empty-state" hidden>
         <p>선택한 조건에 맞는 미디어·자료가 없습니다.</p>
+        <button id="btn-empty-reset" class="btn btn-secondary btn-empty-reset" type="button">필터·검색 초기화</button>
       </div>
     </section>
   </main>
@@ -157,6 +160,9 @@
         <a id="video-modal-open-yt" class="btn btn-secondary" href="#" target="_blank" rel="noopener noreferrer">
           유튜브에서 열기
         </a>
+        <button id="video-modal-share-link" class="btn btn-secondary" type="button">
+          허브 링크 복사
+        </button>
         <a id="video-modal-download" class="btn btn-download" href="#" target="_blank" rel="noopener noreferrer" style="flex: 0 0 auto;">
           원본 다운로드
         </a>
@@ -176,8 +182,13 @@
       </div>
       <div class="modal-body">
         <p class="form-help" style="margin-top: 0; margin-bottom: 10px; font-size: 13.5px; color: var(--mg-text-muted);">
-          아래 내용을 확인하거나 필요에 맞게 수정한 뒤 복사하세요.
+          상황에 맞는 톤을 고른 뒤 필요에 맞게 수정해 복사하세요.
         </p>
+        <div id="pitch-tone-tabs" class="pitch-tone-tabs" role="group" aria-label="영업 멘트 톤 선택">
+          <button type="button" class="pitch-tone-btn is-active" data-tone="casual">간결한 카톡용</button>
+          <button type="button" class="pitch-tone-btn" data-tone="formal">정중한 첫 안내용</button>
+          <button type="button" class="pitch-tone-btn" data-tone="followup">후속 팔로업용</button>
+        </div>
         <textarea id="pitch-preview-text" class="admin-textarea" rows="8" aria-label="영업 멘트 미리보기"></textarea>
       </div>
       <div class="modal-footer">
@@ -311,6 +322,6 @@
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
   <script src="config.js?v=7"></script>
-  <script src="app.js?v=15"></script>
+  <script src="app.js?v=16"></script>
 </body>
 </html>
