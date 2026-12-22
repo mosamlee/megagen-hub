@@ -17,7 +17,6 @@
       --teal-soft: #ecfdf5;
       --amber: #b45309;
       --amber-soft: #fffbeb;
-      --bg-stage: #0b1628;
       --slide-bg: #f6f9fd;
       --border: #dce4ef;
       --text: #142033;
@@ -152,10 +151,9 @@
       transform: translateX(28px);
       transition: opacity 0.28s ease, transform 0.28s ease, visibility 0.28s;
       overflow-y: auto;
+      overflow-x: hidden;
     }
-    .slide.is-prev {
-      transform: translateX(-28px);
-    }
+    .slide.is-prev { transform: translateX(-28px); }
     .slide.is-active {
       opacity: 1;
       visibility: visible;
@@ -168,6 +166,7 @@
       background: linear-gradient(135deg, #001c3d 0%, #003b7a 56%, #0b6f86 100%);
       color: #ffffff;
       justify-content: space-between;
+      overflow: hidden;
     }
     .slide.is-cover::after {
       content: '';
@@ -247,7 +246,7 @@
     }
     .cover-main p {
       margin: 0;
-      max-width: 72%;
+      max-width: 76%;
       font-size: clamp(13.5px, 1.35vw, 17px);
       line-height: 1.6;
       color: rgba(255, 255, 255, 0.88);
@@ -288,11 +287,6 @@
       grid-template-columns: repeat(3, minmax(0, 1fr));
       gap: clamp(12px, 1.4vw, 18px);
     }
-    .grid-4 {
-      display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: clamp(10px, 1.3vw, 16px);
-    }
 
     .panel {
       background: #ffffff;
@@ -311,6 +305,7 @@
     }
     .panel.is-top-navy { border-top: 3px solid var(--navy); }
     .panel.is-top-teal { border-top: 3px solid var(--teal); }
+    .panel.is-top-amber { border-top: 3px solid var(--amber); }
 
     .badge {
       display: inline-flex;
@@ -324,7 +319,6 @@
     }
     .badge.is-gray { background: #e2e8f0; color: #475569; }
     .badge.is-navy { background: var(--navy); color: #ffffff; }
-    .badge.is-teal { background: var(--teal); color: #ffffff; }
     .badge.is-green { background: #dcfce7; color: #166534; }
     .badge.is-blue { background: #dbeafe; color: #1d4ed8; }
     .badge.is-amber { background: var(--amber-soft); color: var(--amber); }
@@ -352,10 +346,8 @@
       font-weight: 800;
       margin-bottom: 8px;
     }
-    .panel.is-top-teal .bento-icon {
-      background: var(--teal-soft);
-      color: var(--teal);
-    }
+    .panel.is-top-teal .bento-icon { background: var(--teal-soft); color: var(--teal); }
+    .panel.is-top-amber .bento-icon { background: var(--amber-soft); color: var(--amber); }
     .panel h3 {
       margin: 0 0 6px;
       font-size: clamp(14px, 1.35vw, 17px);
@@ -368,30 +360,6 @@
       color: var(--muted);
       line-height: 1.5;
     }
-
-    .pipe-step-num {
-      font-size: clamp(10.5px, 0.95vw, 12px);
-      font-weight: 800;
-      color: var(--accent);
-      margin-bottom: 6px;
-    }
-
-    .pill-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      margin-top: auto;
-      padding-top: 12px;
-    }
-    .mini-pill {
-      padding: 4px 10px;
-      border-radius: 999px;
-      background: #eef4fb;
-      color: var(--navy);
-      font-size: clamp(11px, 0.95vw, 12px);
-      font-weight: 700;
-    }
-    .mini-pill.is-teal { background: var(--teal-soft); color: var(--teal); }
 
     /* Step Cards (Part 2) */
     .step-card {
@@ -540,13 +508,8 @@
       font-weight: 700;
       transition: all 0.15s ease;
     }
-    .nav-arrow:hover:not(:disabled) {
-      background: rgba(255, 255, 255, 0.22);
-    }
-    .nav-arrow:disabled {
-      opacity: 0.35;
-      cursor: not-allowed;
-    }
+    .nav-arrow:hover:not(:disabled) { background: rgba(255, 255, 255, 0.22); }
+    .nav-arrow:disabled { opacity: 0.35; cursor: not-allowed; }
     .deck-progress-wrap {
       display: flex;
       align-items: center;
@@ -561,7 +524,7 @@
       gap: 6px;
     }
     .slide-dot {
-      width: 24px;
+      width: 26px;
       height: 6px;
       border-radius: 999px;
       border: none;
@@ -569,13 +532,8 @@
       background: rgba(255, 255, 255, 0.22);
       transition: all 0.2s ease;
     }
-    .slide-dot.is-active {
-      width: 38px;
-      background: var(--accent);
-    }
-    .slide-dot.is-b2c.is-active {
-      background: #14b8a6;
-    }
+    .slide-dot.is-active { width: 40px; background: var(--accent); }
+    .slide-dot.is-b2c.is-active { background: #14b8a6; }
     .slide-counter {
       font-size: 13px;
       font-weight: 700;
@@ -584,7 +542,6 @@
       text-align: center;
     }
 
-    /* Mobile Fallback (keep 16:9 cleanly scaled or usable) */
     @media (max-width: 768px) {
       .deck-brand-title { display: none; }
       .top-btn.hide-mobile { display: none; }
@@ -595,9 +552,7 @@
         aspect-ratio: auto;
         border-radius: 14px;
       }
-      .grid-2, .grid-3, .grid-4, .cover-metrics, .demo-layout {
-        grid-template-columns: 1fr;
-      }
+      .grid-2, .grid-3, .cover-metrics, .demo-layout { grid-template-columns: 1fr; }
       .slide-head { flex-direction: column; align-items: flex-start; gap: 4px; }
       .slide-sub { text-align: left; }
       .cover-main p { max-width: 100%; }
@@ -651,7 +606,7 @@
         <span class="deck-brand-title">국내영업본부 미디어·자료 허브 소개서 (16:9)</span>
       </div>
       <div class="deck-top-actions">
-        <button id="jump-part1" class="top-btn is-active" type="button">PART 1 · 보고서</button>
+        <button id="jump-part1" class="top-btn is-active" type="button">PART 1 · 소개서</button>
         <button id="jump-part2" class="top-btn" type="button">PART 2 · 10초 가이드</button>
         <button id="btn-fullscreen" class="top-btn hide-mobile" type="button">전체화면</button>
         <button class="top-btn hide-mobile" type="button" onclick="window.print()">PDF 저장</button>
@@ -665,12 +620,12 @@
 
         <!-- SLIDE 1: Cover -->
         <section class="slide is-cover is-active" data-part="1">
-          <span class="cover-kicker">MEGAGEN 국내영업본부 · 디지털 세일즈 인프라</span>
+          <span class="cover-kicker">MEGAGEN 국내영업본부 · 세일즈 미디어 허브</span>
           <div class="cover-main">
             <h1>메가젠 국내영업본부<br />미디어·자료 허브 소개 및 활용 가이드</h1>
             <p>
-              영업 현장에 흩어져 있던 임상 영상·솔루션 자료·환자 상담용(B2C) 콘텐츠를 한곳에 모아,
-              <strong>10초 만에 찾고 원클릭으로 원장님·치과에 전달</strong>하는 원스톱 세일즈 허브입니다.
+              영업 자료를 한 곳에서 쉽게 검색·확인·다운로드·전달할 수 있는 <strong>강력한 영업 무기</strong>이자,
+              현장에서 원하는 콘텐츠를 직접 요청하고 생산하는 <strong>소통 창구</strong>입니다.
             </p>
           </div>
           <div class="cover-metrics">
@@ -684,42 +639,42 @@
             </div>
             <div class="metric-card">
               <div class="metric-val">3종 톤</div>
-              <div class="metric-lbl">상황별 카톡 멘트 자동 생성</div>
+              <div class="metric-lbl">상황별 카톡 멘트 원클릭 복사</div>
             </div>
             <div class="metric-card">
-              <div class="metric-val">100% 추적</div>
-              <div class="metric-lbl">사내 아이디 인증 · 활용률 집계</div>
+              <div class="metric-val">피드백 창구</div>
+              <div class="metric-lbl">영업이 원하는 콘텐츠 직접 요청</div>
             </div>
           </div>
         </section>
 
-        <!-- SLIDE 2: Background AS-IS / TO-BE -->
+        <!-- SLIDE 2: Why We Built It -->
         <section class="slide" data-part="1">
           <div class="slide-head">
             <div>
-              <span class="slide-kicker">PART 1 · 01 BACKGROUND &amp; IMPACT</span>
+              <span class="slide-kicker">PART 1 · 01 WHY WE BUILT IT</span>
               <h2 class="slide-title">왜 미디어·자료 허브를 구축했는가?</h2>
             </div>
-            <p class="slide-sub">자료 탐색·전달 시간 단축 및 본부 차원 활용 데이터 확보</p>
+            <p class="slide-sub">번거로운 자료 탐색 과정 단축 · 강력한 영업 무기화 · 콘텐츠 생산 창구</p>
           </div>
           <div class="slide-body">
             <div class="grid-2">
               <div class="panel is-before">
-                <span class="badge is-gray">기존 방식 (AS-IS)</span>
+                <span class="badge is-gray">기존의 번거로운 과정 (AS-IS)</span>
                 <ul class="list">
-                  <li>유튜브·구글 드라이브·단톡방에 자료가 흩어져 현장 탐색 시간 소요</li>
-                  <li>원장님께 보낼 때마다 영업사원이 직접 소개 멘트와 링크를 수동 작성</li>
-                  <li>원장님용 임상 영상과 환자 상담·대기실용(B2C) 자료가 혼재</li>
-                  <li>어떤 사원이 어떤 자료를 얼마나 활용하는지 정량 파악 불가</li>
+                  <li>유튜브에서 영상을 따로 찾아보고, 원본 파일 링크를 매번 개별 요청</li>
+                  <li>이미지·브로슈어 등 영업 자료를 별도 경로로 다시 확인하는 수고 반복</li>
+                  <li>원장님께 전달할 때마다 소개 멘트와 링크를 직접 정리해야 하는 번거로움</li>
+                  <li>현장에서 꼭 필요한 신규 영상·자료를 요청할 단일 창구 부족</li>
                 </ul>
               </div>
               <div class="panel is-after">
-                <span class="badge is-navy">허브 도입 후 (TO-BE)</span>
+                <span class="badge is-navy">허브 도입 후 변화 (TO-BE)</span>
                 <ul class="list">
-                  <li><strong>링크 하나</strong>로 PC·모바일 어디서든 101+건 자료를 1초 만에 필터·검색</li>
-                  <li>영상별 <strong>맞춤 3줄 요약 + 3종 톤 카톡 멘트</strong> 원클릭 미리보기·복사</li>
-                  <li>최상단 <strong>B2B / B2C 2단 전환</strong>으로 원장님용·환자용 자료 완벽 분리</li>
-                  <li>사내 아이디 명단 대조 기반 <strong>열람·재생·복사·다운로드 자동 집계</strong></li>
+                  <li><strong>한 곳에서 검색</strong>으로 영상·이미지를 쉽게 찾고 확인·다운로드·전달까지 원스톱 처리</li>
+                  <li>현장에서 즉시 꺼내 쓰는 <strong>강력한 영업 무기</strong>로 상담 효율 및 설득력 극대화</li>
+                  <li>B2B(원장님용) · B2C(환자·대기실용) 분리 및 상황별 카톡 멘트 원클릭 복사</li>
+                  <li><strong>영업에서 원하는 콘텐츠 생산의 창구</strong>(피드백)로 현장 니즈를 제작에 즉시 반영</li>
                 </ul>
               </div>
             </div>
@@ -733,163 +688,87 @@
               <span class="slide-kicker">PART 1 · 02 KEY CAPABILITIES</span>
               <h2 class="slide-title">영업 현장에 최적화된 6가지 핵심 기능</h2>
             </div>
-            <p class="slide-sub">PC · 모바일(375px) 모두에서 직관적으로 동작</p>
+            <p class="slide-sub">PC · 모바일 어디서든 빠르게 찾고, 전달하고, 요청까지 한 번에</p>
           </div>
           <div class="slide-body">
             <div class="grid-3">
               <div class="panel is-top-navy">
                 <span class="bento-icon">B2B</span>
                 <h3>원장님 · 임상용 허브</h3>
-                <p>5대 솔루션 × 9개 제품·주제 칩(ARi, BLUEDIAMOND, R2GATE, AXA, Sinus/GBR 등)으로 즉시 탐색</p>
+                <p>솔루션별 분류와 주요 제품·주제 칩(ARi, BLUEDIAMOND, R2GATE, AXA, Sinus/GBR 등)으로 원하는 자료를 즉시 탐색</p>
               </div>
               <div class="panel is-top-teal">
                 <span class="bento-icon">B2C</span>
                 <h3>환자 · 대기실용 분리 모드</h3>
-                <p>대기실 TV/DID·체어사이드 상담·환자 카톡용 자료를 민트 배지로 분리하고 원본 다운로드 지원</p>
+                <p>대기실 TV/DID·체어사이드 상담·환자 카톡용 자료를 민트 배지로 분리하고 원본 다운로드까지 바로 지원</p>
               </div>
               <div class="panel is-top-navy">
                 <span class="bento-icon">💬</span>
                 <h3>상황별 3종 톤 멘트 복사</h3>
-                <p>B2B(카톡/첫 안내/팔로업) · B2C(치과 전달/환자 카톡/대기실) 맞춤 멘트를 1초 만에 복사</p>
+                <p>B2B(카톡/첫 안내/팔로업) · B2C(치과 전달/환자 카톡/대기실) 맞춤 멘트를 미리보고 1초 만에 복사</p>
               </div>
               <div class="panel is-top-navy">
                 <span class="bento-icon">★</span>
                 <h3>내 즐겨찾기 &amp; URL 딥링크</h3>
-                <p>자주 쓰는 영상을 <code>★</code>로 모아두고, <code>허브 링크 복사</code>로 동료에게 특정 영상 화면을 바로 공유</p>
+                <p>자주 쓰는 자료를 <code>★</code>로 모아두고, <code>허브 링크 복사</code>로 동료에게 특정 영상 화면을 바로 공유</p>
               </div>
               <div class="panel is-top-navy">
                 <span class="bento-icon">📱</span>
                 <h3>모바일 퍼스트 경량 UI</h3>
-                <p>가로 스와이프 추천 카드·1줄 제품 칩 레일·24건 페이지네이션으로 외근 중에도 쾌적한 사용성</p>
+                <p>가로 스와이프 추천 카드·1줄 제품 칩 레일·페이지네이션으로 외근 중 스마트폰에서도 쾌적한 사용성</p>
               </div>
-              <div class="panel is-top-navy">
-                <span class="bento-icon">⚙️</span>
-                <h3>비개발자용 관리자 대시보드</h3>
-                <p><code>admin.html</code>에서 제목·요약·추천·B2B/B2C 구분을 즉시 수정하고 드라이브 동기화 실행</p>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        <!-- SLIDE 4: Automation Pipeline -->
-        <section class="slide" data-part="1">
-          <div class="slide-head">
-            <div>
-              <span class="slide-kicker">PART 1 · 03 AUTOMATION ARCHITECTURE</span>
-              <h2 class="slide-title">서버 비용 0원 · 무인 자동화 운영 구조</h2>
-            </div>
-            <p class="slide-sub">Google Workspace + GitHub Pages 기반 경량 아키텍처</p>
-          </div>
-          <div class="slide-body">
-            <div class="grid-4">
-              <div class="panel is-top-navy">
-                <span class="pipe-step-num">STEP 01 · INPUT</span>
-                <h3>드라이브 · 유튜브 등록</h3>
-                <p>구글 드라이브 폴더에 영상·PDF를 넣거나 공식 유튜브 채널(일타강사)에 콘텐츠 업로드</p>
-              </div>
-              <div class="panel is-top-navy">
-                <span class="pipe-step-num">STEP 02 · AI &amp; SCRIPT</span>
-                <h3>Apps Script 자동 요약</h3>
-                <p><code>automation.gs</code>가 신규 자료를 감지해 Gemini AI로 원장님 전달용 3줄 요약 자동 생성</p>
-              </div>
-              <div class="panel is-top-navy">
-                <span class="pipe-step-num">STEP 03 · DATABASE</span>
-                <h3>Google Sheets 중앙 DB</h3>
-                <p><code>ShowroomData</code>(B2B/B2C), <code>AllowedUsers</code>, <code>AccessLog</code>, <code>Feedback</code> 탭 통합 관리</p>
-              </div>
-              <div class="panel is-top-teal">
-                <span class="pipe-step-num" style="color:var(--teal);">STEP 04 · LIVE HUB</span>
-                <h3>허브 실시간 반영</h3>
-                <p>코드 재배포 없이 시트 수정 즉시 라이브 허브에 반영 + 101건 오프라인 백업 캐시 보장</p>
+              <div class="panel is-top-amber">
+                <span class="bento-icon">💡</span>
+                <h3>영업 콘텐츠 요청 창구 (피드백)</h3>
+                <p>상단 <strong>피드백</strong> 버튼으로 현장에서 필요한 영상·이미지·자료 제작을 바로 요청하면 콘텐츠 생산에 적극 반영</p>
               </div>
             </div>
           </div>
         </section>
 
-        <!-- SLIDE 5: Governance & Analytics -->
+        <!-- SLIDE 4: Roadmap -->
         <section class="slide" data-part="1">
           <div class="slide-head">
             <div>
-              <span class="slide-kicker">PART 1 · 04 GOVERNANCE &amp; ANALYTICS</span>
-              <h2 class="slide-title">사내 전용 보안 및 활용률 성과 추적</h2>
+              <span class="slide-kicker">PART 1 · 03 ROADMAP</span>
+              <h2 class="slide-title">추진 현황 및 향후 발전 계획</h2>
             </div>
-            <p class="slide-sub">전원 참여 현황 및 인기 자료 데이터 기반 의사결정</p>
-          </div>
-          <div class="slide-body">
-            <div class="grid-2">
-              <div class="panel is-top-navy">
-                <h3>사내 전용 접근 제어 &amp; 보안</h3>
-                <ul class="list" style="margin-top:8px;">
-                  <li>검색엔진 노출 차단(<code>noindex, nofollow</code>) 및 미인증 시 콘텐츠 숨김</li>
-                  <li><code>AllowedUsers</code>(국내영업 전 직원 사내 아이디 명단) 실시간 대조 검증</li>
-                  <li>관리자 비밀번호는 서버(Apps Script 속성)에서만 안전하게 검증</li>
-                </ul>
-                <div class="pill-row">
-                  <span class="mini-pill">AllowedUsers 명단 대조</span>
-                  <span class="mini-pill">noindex 외부 차단</span>
-                  <span class="mini-pill">서버 측 관리자 인증</span>
-                </div>
-              </div>
-              <div class="panel is-top-teal">
-                <h3>실시간 활용 통계 &amp; 현장 VOC</h3>
-                <ul class="list" style="margin-top:8px;">
-                  <li><strong>행동 단위 기록</strong>: 접속(view) · 재생(play) · 복사(copy) · 다운로드 · 도움돼요</li>
-                  <li><strong>자동 집계</strong>: <code>ShowroomStats</code> 피벗 테이블 + <code>전원참여현황</code> + GA4</li>
-                  <li><strong>현장 피드백</strong>: 상단 <code>피드백</code> 모달로 신규 자료·개선 의견 시트 자동 수집</li>
-                </ul>
-                <div class="pill-row">
-                  <span class="mini-pill is-teal">사원별 활용 횟수</span>
-                  <span class="mini-pill is-teal">인기 자료 TOP 순위</span>
-                  <span class="mini-pill is-teal">피드백 실시간 수집</span>
-                </div>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        <!-- SLIDE 6: Roadmap -->
-        <section class="slide" data-part="1">
-          <div class="slide-head">
-            <div>
-              <span class="slide-kicker">PART 1 · 05 ROADMAP</span>
-              <h2 class="slide-title">추진 현황 및 향후 고도화 로드맵</h2>
-            </div>
-            <p class="slide-sub">구축 완료 → B2C 콘텐츠 탑재 → 데이터 기반 추천</p>
+            <p class="slide-sub">구축 완료 → B2C·자동화 도구 배포 → 현장 맞춤형 콘텐츠 확장</p>
           </div>
           <div class="slide-body">
             <div class="grid-3">
               <div class="panel">
                 <span class="badge is-green">구축 완료</span>
-                <h3>핵심 허브 · B2B/B2C · 자동화</h3>
+                <h3>핵심 허브 · B2B/B2C · 피드백</h3>
                 <ul class="list" style="margin-top:8px;font-size:13.5px;color:var(--muted);">
                   <li>B2B 임상 영상 101건 맞춤 3줄 요약 정비 완료</li>
-                  <li>최상단 B2B/B2C 전환 및 이중 멘트 복사 구현</li>
-                  <li>모바일 UX 최적화 · 즐겨찾기 · 딥링크 완료</li>
+                  <li>최상단 B2B/B2C 전환 및 상황별 이중 멘트 복사</li>
+                  <li>모바일 UX 최적화 · 즐겨찾기 · 딥링크 · 피드백 창구</li>
                 </ul>
               </div>
               <div class="panel">
                 <span class="badge is-blue">진행 예정 (단기)</span>
-                <h3>B2C 콘텐츠 탑재 &amp; 전사 전파</h3>
+                <h3>B2C 콘텐츠 &amp; 영업 자동화 배포</h3>
                 <ul class="list" style="margin-top:8px;font-size:13.5px;color:var(--muted);">
-                  <li>대기실 TV · 환자 상담용 B2C 영상/이미지 등록</li>
-                  <li>단톡방·메신저 공지용 1장 요약 포스터 배포</li>
-                  <li>전 사원 1차 접속 및 활용률 모니터링 가동</li>
+                  <li>대기실 TV · 환자 상담용 B2C 영상/이미지 탑재</li>
+                  <li><strong>영업 활용 자동화 프로그램 배포</strong></li>
+                  <li>단톡방·메신저 공지용 1장 요약 포스터 전파</li>
                 </ul>
               </div>
               <div class="panel">
                 <span class="badge is-amber">고도화 (중기)</span>
-                <h3>데이터 기반 현장 인기순 추천</h3>
+                <h3>현장 중심 콘텐츠 선순환</h3>
                 <ul class="list" style="margin-top:8px;font-size:13.5px;color:var(--muted);">
-                  <li><code>AccessLog</code> 누적 복사·도움돼요 기반 ‘현장 인기순’ 정렬</li>
-                  <li>상위 활용 자료 ‘현장 인기’ 배지 자동 노출</li>
-                  <li>월간 국내영업본부 활용 리포트 자동화</li>
+                  <li>영업팀 피드백 기반 맞춤형 신규 콘텐츠 지속 생산</li>
+                  <li>현장 추천(<code>도움돼요</code>) 기반 인기 자료 정렬 및 배지</li>
+                  <li>신제품·프로모션 연계 세일즈 킷 지속 확장</li>
                 </ul>
               </div>
             </div>
           </div>
         </section>
 
-        <!-- SLIDE 7: Part 2 - 4-Step Sales Guide -->
+        <!-- SLIDE 5: Part 2 - 4-Step Sales Guide -->
         <section class="slide" data-part="2">
           <div class="slide-head">
             <div>
@@ -927,16 +806,16 @@
               <div class="step-card is-teal">
                 <span class="step-num">4</span>
                 <div>
-                  <h3>동료 공유 · 원본 다운로드 · 피드백</h3>
-                  <p>영상 모달의 <strong>허브 링크 복사</strong>로 동료에게 공유하거나, 대기실 TV용 파일은 <strong>원본 다운로드</strong>로 받으세요. 요청은 상단 <strong>피드백</strong>으로!</p>
-                  <div class="step-tip">💡 현장에서 유용했던 자료에 <code>도움돼요</code>를 눌러주시면 추천에 반영됩니다.</div>
+                  <h3>원본 다운로드 · 공유 · 콘텐츠 요청</h3>
+                  <p>대기실 TV용 파일은 <strong>원본 다운로드</strong>, 동료 공유는 <strong>허브 링크 복사</strong>로! 필요한 영상·이미지 자료는 상단 <strong>피드백</strong>으로 요청하세요.</p>
+                  <div class="step-tip">💡 영업 현장에서 꼭 필요한 콘텐츠를 요청해 주시면 제작에 적극 반영합니다.</div>
                 </div>
               </div>
             </div>
           </div>
         </section>
 
-        <!-- SLIDE 8: Interactive Pitch Demo -->
+        <!-- SLIDE 6: Interactive Pitch Demo -->
         <section class="slide" data-part="2">
           <div class="slide-head">
             <div>
@@ -972,14 +851,14 @@
           </div>
         </section>
 
-        <!-- SLIDE 9: Closing CTA -->
+        <!-- SLIDE 7: Closing CTA -->
         <section class="slide is-cover" data-part="2">
           <span class="cover-kicker">READY TO USE · PC &amp; MOBILE</span>
           <div class="cover-main">
             <h1>지금 바로 메가젠 미디어·자료 허브를<br />영업 현장에서 활용해 보세요</h1>
             <p>
               라이브 주소: <strong>https://mosamlee.github.io/megagen-hub/</strong><br />
-              사내 아이디 1회 인증만으로 B2B 임상 101+건과 B2C 환자·대기실용 자료를 즉시 활용할 수 있습니다.
+              한 곳에서 쉽게 찾고, 확인하고, 다운로드·전달하며 필요한 콘텐츠는 언제든 피드백으로 요청해 주세요.
             </p>
             <div class="cta-actions">
               <a class="cta-btn is-white" href="index.html" target="_blank" rel="noopener noreferrer">미디어 허브 바로 열기 ↗</a>
@@ -988,7 +867,7 @@
             </div>
           </div>
           <div style="font-size:12.5px;color:rgba(255,255,255,0.72);">
-            MEGAGEN 국내영업본부 미디어·자료 허브 소개서 · 키보드 ← / → 키로 슬라이드 이동 · 2026-12-22
+            MEGAGEN 국내영업본부 미디어·자료 허브 소개서 (1차 완성본) · 키보드 ← / → 키로 이동 · 2026-12-22
           </div>
         </section>
 
@@ -1000,7 +879,7 @@
       <button id="btn-prev" class="nav-arrow" type="button" aria-label="이전 슬라이드">← 이전</button>
       <div class="deck-progress-wrap">
         <div id="slide-dots" class="slide-dots" role="tablist" aria-label="슬라이드 선택"></div>
-        <span id="slide-counter" class="slide-counter">1 / 9</span>
+        <span id="slide-counter" class="slide-counter">1 / 7</span>
       </div>
       <button id="btn-next" class="nav-arrow" type="button" aria-label="다음 슬라이드">다음 →</button>
     </footer>
@@ -1020,7 +899,6 @@
 
       let current = 0;
 
-      // Build dots
       const dots = slides.map((s, idx) => {
         const dot = document.createElement('button');
         dot.type = 'button';
@@ -1052,7 +930,7 @@
       btnPrev.addEventListener('click', () => goTo(current - 1));
       btnNext.addEventListener('click', () => goTo(current + 1));
       jumpPart1.addEventListener('click', () => goTo(1));
-      jumpPart2.addEventListener('click', () => goTo(6));
+      jumpPart2.addEventListener('click', () => goTo(4));
 
       if (btnFullscreen) {
         btnFullscreen.addEventListener('click', () => {
@@ -1081,7 +959,6 @@
         }
       });
 
-      // Touch swipe navigation
       let touchStartX = 0;
       viewport.addEventListener('touchstart', (e) => {
         touchStartX = e.changedTouches[0].clientX;
@@ -1093,7 +970,6 @@
         }
       }, { passive: true });
 
-      // Interactive Pitch Simulator (Slide 8)
       const SAMPLES = {
         b2b_casual:
           '원장님, 안녕하세요! 메가젠임플란트입니다.\nAccelerated Loading Solution 관련하여 진료에 참고하실 만한 자료를 공유드립니다.\n\n[ARi, 왜 2mm 하방 식립을 추천할까?]\n\n1. ARi 임플란트의 2mm 하방(Subcrestal) 식립이 왜 유리한지 생물학적·해부학적 근거를 설명합니다.\n2. 얇은 치조골에서도 변연골 흡수(MBL)를 최소화하고 안정적인 연조직 볼륨을 확보하는 핵심 원리입니다.\n3. ARi 식립 깊이 기준에 대해 질문하는 원장님께 핵심 근거 영상으로 전달해 보세요.\n\n▶ 영상 바로 보기: https://www.youtube.com/watch?v=5_ZzvTD32Xo\n\n보시고 궁금하신 점이나 데모·추가 자료가 필요하시면 언제든 편하게 말씀해 주세요!',
