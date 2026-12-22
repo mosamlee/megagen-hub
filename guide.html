@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="robots" content="noindex, nofollow" />
-  <title>MEGAGEN 국내영업본부 미디어·자료 허브 — 소개 및 활용 가이드</title>
+  <title>MEGAGEN 국내영업본부 미디어·자료 허브 — 16:9 소개 및 활용 가이드</title>
   <link rel="icon" href="assets/favicon.ico" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard-dynamic-subset.min.css" />
   <style>
@@ -17,33 +17,23 @@
       --teal-soft: #ecfdf5;
       --amber: #b45309;
       --amber-soft: #fffbeb;
-      --bg: #f3f6fb;
-      --surface: rgba(255, 255, 255, 0.86);
-      --surface-solid: #ffffff;
+      --bg-stage: #0b1628;
+      --slide-bg: #f6f9fd;
       --border: #dce4ef;
       --text: #142033;
-      --muted: #5a6a80;
-      --radius-lg: 20px;
-      --radius-md: 14px;
-      --radius-sm: 10px;
-      --shadow-sm: 0 4px 14px rgba(0, 40, 85, 0.05);
-      --shadow-md: 0 14px 36px rgba(0, 40, 85, 0.08);
+      --muted: #55657b;
     }
 
     * { box-sizing: border-box; }
-    html { scroll-behavior: smooth; }
-    body {
+    html, body {
       margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
       font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-      background-color: var(--bg);
-      background-image:
-        radial-gradient(circle at 8% 6%, rgba(0, 149, 217, 0.11) 0%, transparent 38%),
-        radial-gradient(circle at 92% 14%, rgba(0, 82, 155, 0.09) 0%, transparent 36%),
-        radial-gradient(circle at 80% 78%, rgba(15, 118, 110, 0.08) 0%, transparent 40%);
-      background-attachment: fixed;
+      background: radial-gradient(circle at 18% 15%, #12284a 0%, #091324 65%, #060d18 100%);
       color: var(--text);
-      font-size: 15px;
-      line-height: 1.6;
       word-break: keep-all;
       -webkit-font-smoothing: antialiased;
     }
@@ -51,918 +41,1059 @@
     a { color: inherit; text-decoration: none; }
     button { font-family: inherit; cursor: pointer; }
 
-    /* Sticky Top Nav */
-    .topbar {
-      position: sticky;
-      top: 0;
-      z-index: 50;
-      background: rgba(0, 34, 74, 0.9);
-      backdrop-filter: blur(20px) saturate(160%);
-      -webkit-backdrop-filter: blur(20px) saturate(160%);
-      border-bottom: 1px solid rgba(255, 255, 255, 0.16);
-      color: #ffffff;
+    /* Deck Shell */
+    .deck-shell {
+      width: 100vw;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
     }
-    .topbar-inner {
-      max-width: 1180px;
-      margin: 0 auto;
-      padding: 12px 24px;
+
+    /* Top Bar */
+    .deck-topbar {
+      height: 52px;
+      padding: 0 20px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 14px;
-      flex-wrap: wrap;
+      gap: 12px;
+      background: rgba(7, 17, 34, 0.78);
+      backdrop-filter: blur(16px);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      color: #ffffff;
+      flex-shrink: 0;
     }
-    .brand {
+    .deck-brand {
       display: flex;
       align-items: center;
-      gap: 12px;
+      gap: 10px;
+      min-width: 0;
     }
-    .brand-logo-box {
+    .deck-logo-box {
       background: #ffffff;
-      border-radius: 9px;
-      padding: 5px 10px;
-      height: 36px;
+      border-radius: 7px;
+      padding: 4px 8px;
+      height: 28px;
       display: inline-flex;
       align-items: center;
+      flex-shrink: 0;
     }
-    .brand-logo-box img {
-      height: 22px;
-      width: auto;
-      display: block;
-    }
-    .brand-name {
-      font-size: 15px;
+    .deck-logo-box img { height: 18px; width: auto; display: block; }
+    .deck-brand-title {
+      font-size: 13.5px;
       font-weight: 700;
-      letter-spacing: -0.01em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
-    .nav-actions {
+    .deck-top-actions {
       display: flex;
       align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
+      gap: 7px;
+      flex-shrink: 0;
     }
-    .nav-pill {
-      padding: 7px 13px;
+    .top-btn {
+      padding: 6px 11px;
       border-radius: 999px;
-      border: 1px solid rgba(255, 255, 255, 0.24);
-      background: rgba(255, 255, 255, 0.1);
-      color: #ffffff;
-      font-size: 13px;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      background: rgba(255, 255, 255, 0.08);
+      color: #e2ecf8;
+      font-size: 12.5px;
       font-weight: 600;
-      transition: all 0.16s ease;
+      white-space: nowrap;
+      transition: all 0.15s ease;
     }
-    .nav-pill:hover {
-      background: rgba(255, 255, 255, 0.2);
-    }
-    .nav-pill.is-primary {
-      background: #ffffff;
-      color: var(--navy);
-      border-color: #ffffff;
-    }
-    .nav-pill.is-primary:hover {
-      background: #e8f1fa;
-    }
-
-    /* Layout Container */
-    .wrap {
-      max-width: 1180px;
-      margin: 0 auto;
-      padding: 36px 24px 80px;
-    }
-
-    /* Hero Cover */
-    .hero {
-      position: relative;
-      overflow: hidden;
-      border-radius: 24px;
-      padding: 48px 44px;
-      background: linear-gradient(135deg, #001f44 0%, #003b7a 58%, #0a6d85 100%);
+    .top-btn:hover { background: rgba(255, 255, 255, 0.18); color: #ffffff; }
+    .top-btn.is-active {
+      background: var(--accent);
+      border-color: var(--accent);
       color: #ffffff;
-      box-shadow: 0 22px 48px rgba(0, 26, 56, 0.2);
-      margin-bottom: 40px;
     }
-    .hero::after {
+    .top-btn.is-primary {
+      background: #ffffff;
+      border-color: #ffffff;
+      color: var(--navy);
+    }
+
+    /* 16:9 Stage Viewport */
+    .stage-wrap {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px 24px;
+      position: relative;
+    }
+    .slide-viewport {
+      width: min(94vw, calc((100vh - 136px) * 16 / 9));
+      aspect-ratio: 16 / 9;
+      position: relative;
+      border-radius: 20px;
+      overflow: hidden;
+      box-shadow: 0 28px 70px rgba(0, 0, 0, 0.45), 0 0 0 1px rgba(255, 255, 255, 0.12);
+      background: var(--slide-bg);
+    }
+
+    /* Individual Slides */
+    .slide {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      padding: clamp(22px, 3.2vw, 44px) clamp(26px, 3.8vw, 52px);
+      background-color: var(--slide-bg);
+      background-image:
+        radial-gradient(circle at 92% 8%, rgba(0, 149, 217, 0.1) 0%, transparent 38%),
+        radial-gradient(circle at 6% 92%, rgba(0, 82, 155, 0.07) 0%, transparent 40%);
+      opacity: 0;
+      visibility: hidden;
+      transform: translateX(28px);
+      transition: opacity 0.28s ease, transform 0.28s ease, visibility 0.28s;
+      overflow-y: auto;
+    }
+    .slide.is-prev {
+      transform: translateX(-28px);
+    }
+    .slide.is-active {
+      opacity: 1;
+      visibility: visible;
+      transform: translateX(0);
+      z-index: 2;
+    }
+
+    /* Slide Cover / Dark Hero */
+    .slide.is-cover {
+      background: linear-gradient(135deg, #001c3d 0%, #003b7a 56%, #0b6f86 100%);
+      color: #ffffff;
+      justify-content: space-between;
+    }
+    .slide.is-cover::after {
       content: '';
       position: absolute;
-      right: -80px;
-      top: -80px;
-      width: 340px;
-      height: 340px;
+      right: -90px;
+      top: -90px;
+      width: 380px;
+      height: 380px;
       border-radius: 50%;
       background: radial-gradient(circle, rgba(255, 255, 255, 0.16) 0%, transparent 70%);
       pointer-events: none;
     }
-    .hero-kicker {
+
+    /* Slide Header */
+    .slide-head {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: clamp(14px, 2vw, 24px);
+      padding-bottom: clamp(10px, 1.2vw, 14px);
+      border-bottom: 1.5px solid #dbe5f2;
+      flex-shrink: 0;
+    }
+    .slide-kicker {
+      display: inline-block;
+      font-size: clamp(10.5px, 1vw, 12px);
+      font-weight: 800;
+      letter-spacing: 0.05em;
+      color: var(--blue);
+      text-transform: uppercase;
+      margin-bottom: 4px;
+    }
+    .slide-kicker.is-teal { color: var(--teal); }
+    .slide-title {
+      margin: 0;
+      font-size: clamp(20px, 2.3vw, 28px);
+      font-weight: 800;
+      color: var(--navy);
+      line-height: 1.2;
+      letter-spacing: -0.02em;
+    }
+    .slide-title.is-teal { color: #115e59; }
+    .slide-sub {
+      margin: 0;
+      font-size: clamp(12px, 1.15vw, 14px);
+      color: var(--muted);
+      font-weight: 500;
+      text-align: right;
+    }
+    .slide-body {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    /* Cover Content */
+    .cover-kicker {
       display: inline-flex;
       align-items: center;
-      gap: 8px;
-      padding: 5px 12px;
+      padding: 6px 14px;
       border-radius: 999px;
       background: rgba(255, 255, 255, 0.14);
-      border: 1px solid rgba(255, 255, 255, 0.22);
-      font-size: 12.5px;
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      font-size: clamp(11px, 1.05vw, 13px);
       font-weight: 700;
-      margin-bottom: 18px;
+      align-self: flex-start;
     }
-    .hero h1 {
-      margin: 0 0 14px;
-      font-size: clamp(26px, 4vw, 38px);
-      line-height: 1.25;
-      letter-spacing: -0.02em;
+    .cover-main h1 {
+      margin: 14px 0 12px;
+      font-size: clamp(28px, 3.6vw, 46px);
+      line-height: 1.2;
       font-weight: 800;
+      letter-spacing: -0.025em;
     }
-    .hero-sub {
-      margin: 0 0 28px;
-      max-width: 720px;
-      font-size: 16px;
+    .cover-main p {
+      margin: 0;
+      max-width: 72%;
+      font-size: clamp(13.5px, 1.35vw, 17px);
+      line-height: 1.6;
       color: rgba(255, 255, 255, 0.88);
     }
-    .hero-metrics {
+    .cover-metrics {
       display: grid;
       grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: 14px;
+      gap: clamp(10px, 1.3vw, 16px);
     }
-    .metric-box {
-      background: rgba(255, 255, 255, 0.11);
-      border: 1px solid rgba(255, 255, 255, 0.18);
-      backdrop-filter: blur(12px);
-      border-radius: var(--radius-md);
-      padding: 16px 18px;
+    .metric-card {
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      backdrop-filter: blur(10px);
+      border-radius: 14px;
+      padding: clamp(12px, 1.4vw, 18px);
     }
     .metric-val {
-      font-size: 24px;
+      font-size: clamp(19px, 2.2vw, 28px);
       font-weight: 800;
       line-height: 1.2;
       margin-bottom: 4px;
     }
-    .metric-label {
-      font-size: 12.5px;
-      color: rgba(255, 255, 255, 0.8);
-      font-weight: 500;
+    .metric-lbl {
+      font-size: clamp(11px, 1vw, 12.5px);
+      color: rgba(255, 255, 255, 0.82);
     }
 
-    /* Part Divider */
-    .part-banner {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      flex-wrap: wrap;
-      margin: 52px 0 24px;
-      padding-bottom: 14px;
-      border-bottom: 2px solid var(--navy);
-    }
-    .part-banner.is-teal {
-      border-bottom-color: var(--teal);
-    }
-    .part-badge {
-      display: inline-flex;
-      align-items: center;
-      padding: 4px 11px;
-      border-radius: 999px;
-      background: var(--navy);
-      color: #ffffff;
-      font-size: 12px;
-      font-weight: 800;
-      letter-spacing: 0.03em;
-      margin-bottom: 6px;
-    }
-    .part-banner.is-teal .part-badge {
-      background: var(--teal);
-    }
-    .part-title {
-      margin: 0;
-      font-size: clamp(21px, 3vw, 27px);
-      font-weight: 800;
-      color: var(--navy);
-      letter-spacing: -0.02em;
-    }
-    .part-banner.is-teal .part-title {
-      color: #115e59;
-    }
-    .part-desc {
-      margin: 0;
-      color: var(--muted);
-      font-size: 14px;
-      font-weight: 500;
-    }
-
-    /* Glass Cards */
-    .section-card {
-      background: var(--surface);
-      backdrop-filter: blur(18px);
-      -webkit-backdrop-filter: blur(18px);
-      border: 1px solid rgba(255, 255, 255, 0.96);
-      border-radius: var(--radius-lg);
-      padding: 28px 30px;
-      box-shadow: var(--shadow-md);
-      margin-bottom: 24px;
-    }
-    .card-kicker {
-      font-size: 12px;
-      font-weight: 800;
-      color: var(--blue);
-      letter-spacing: 0.04em;
-      text-transform: uppercase;
-      margin-bottom: 6px;
-    }
-    .card-kicker.is-teal { color: var(--teal); }
-    .card-h2 {
-      margin: 0 0 10px;
-      font-size: 20px;
-      font-weight: 800;
-      color: var(--text);
-      letter-spacing: -0.015em;
-    }
-    .card-lead {
-      margin: 0 0 22px;
-      color: var(--muted);
-      font-size: 14.5px;
-    }
-
-    /* Before / After Comparison */
-    .compare-grid {
+    /* Grids inside 16:9 slides */
+    .grid-2 {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 18px;
+      gap: clamp(14px, 1.8vw, 22px);
+      height: 100%;
+      align-items: stretch;
     }
-    .compare-box {
-      border-radius: var(--radius-md);
-      padding: 20px 22px;
-      border: 1px solid var(--border);
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: clamp(12px, 1.4vw, 18px);
+    }
+    .grid-4 {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: clamp(10px, 1.3vw, 16px);
+    }
+
+    .panel {
       background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: clamp(14px, 1.8vw, 24px);
+      box-shadow: 0 6px 18px rgba(0, 40, 85, 0.05);
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-start;
     }
-    .compare-box.is-before {
-      background: #f8fafc;
-      border-color: #e2e8f0;
+    .panel.is-before { background: #f8fafc; }
+    .panel.is-after {
+      background: linear-gradient(180deg, #eff7ff 0%, #ffffff 100%);
+      border-color: #b7d3f2;
     }
-    .compare-box.is-after {
-      background: linear-gradient(180deg, #f0f7ff 0%, #ffffff 100%);
-      border-color: #bfd7f2;
-    }
-    .compare-tag {
-      display: inline-block;
-      font-size: 12px;
-      font-weight: 800;
-      padding: 3px 9px;
+    .panel.is-top-navy { border-top: 3px solid var(--navy); }
+    .panel.is-top-teal { border-top: 3px solid var(--teal); }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      align-self: flex-start;
+      padding: 4px 10px;
       border-radius: 999px;
-      margin-bottom: 12px;
+      font-size: clamp(10.5px, 0.95vw, 12px);
+      font-weight: 800;
+      margin-bottom: 10px;
     }
-    .is-before .compare-tag { background: #e2e8f0; color: #475569; }
-    .is-after .compare-tag { background: var(--navy); color: #ffffff; }
-    .clean-list {
+    .badge.is-gray { background: #e2e8f0; color: #475569; }
+    .badge.is-navy { background: var(--navy); color: #ffffff; }
+    .badge.is-teal { background: var(--teal); color: #ffffff; }
+    .badge.is-green { background: #dcfce7; color: #166534; }
+    .badge.is-blue { background: #dbeafe; color: #1d4ed8; }
+    .badge.is-amber { background: var(--amber-soft); color: var(--amber); }
+
+    .list {
       margin: 0;
       padding-left: 18px;
       display: flex;
       flex-direction: column;
-      gap: 8px;
-      font-size: 14px;
+      gap: clamp(8px, 1vw, 12px);
+      font-size: clamp(12.5px, 1.2vw, 15px);
+      line-height: 1.5;
     }
 
-    /* Feature Bento Grid */
-    .bento-grid {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 16px;
-    }
-    .bento-item {
-      background: #ffffff;
-      border: 1px solid var(--border);
-      border-radius: var(--radius-md);
-      padding: 20px;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      box-shadow: var(--shadow-sm);
-    }
-    .bento-item.is-b2c {
-      border-top: 3px solid var(--teal);
-    }
-    .bento-item.is-b2b {
-      border-top: 3px solid var(--navy);
-    }
     .bento-icon {
-      width: 38px;
-      height: 38px;
+      width: clamp(32px, 3vw, 38px);
+      height: clamp(32px, 3vw, 38px);
       border-radius: 10px;
+      background: #eaf3fc;
+      color: var(--navy);
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      background: #eaf3fc;
-      color: var(--navy);
-      font-size: 18px;
+      font-size: clamp(13px, 1.2vw, 16px);
       font-weight: 800;
+      margin-bottom: 8px;
     }
-    .bento-item.is-b2c .bento-icon {
+    .panel.is-top-teal .bento-icon {
       background: var(--teal-soft);
       color: var(--teal);
     }
-    .bento-title {
-      margin: 4px 0 0;
-      font-size: 16px;
+    .panel h3 {
+      margin: 0 0 6px;
+      font-size: clamp(14px, 1.35vw, 17px);
       font-weight: 800;
+      color: var(--text);
     }
-    .bento-desc {
+    .panel p {
       margin: 0;
-      font-size: 13.5px;
+      font-size: clamp(12px, 1.1vw, 13.8px);
       color: var(--muted);
+      line-height: 1.5;
     }
 
-    /* Architecture Pipeline */
-    .pipeline {
-      display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: 14px;
-      align-items: stretch;
-    }
-    .pipe-step {
-      position: relative;
-      background: #ffffff;
-      border: 1px solid var(--border);
-      border-radius: var(--radius-md);
-      padding: 18px;
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
-    .pipe-num {
-      font-size: 11.5px;
+    .pipe-step-num {
+      font-size: clamp(10.5px, 0.95vw, 12px);
       font-weight: 800;
       color: var(--accent);
-      letter-spacing: 0.04em;
-    }
-    .pipe-title {
-      font-size: 15px;
-      font-weight: 800;
-      color: var(--navy);
-    }
-    .pipe-desc {
-      font-size: 13px;
-      color: var(--muted);
+      margin-bottom: 6px;
     }
 
-    /* Analytics & Governance 2-col */
-    .two-col {
-      display: grid;
-      grid-template-columns: 1.15fr 1fr;
-      gap: 18px;
-    }
-    .info-panel {
-      background: #ffffff;
-      border: 1px solid var(--border);
-      border-radius: var(--radius-md);
-      padding: 20px 22px;
-    }
-    .info-panel h3 {
-      margin: 0 0 12px;
-      font-size: 16px;
-      font-weight: 800;
-      color: var(--navy);
-    }
     .pill-row {
       display: flex;
       flex-wrap: wrap;
-      gap: 7px;
-      margin-top: 12px;
+      gap: 6px;
+      margin-top: auto;
+      padding-top: 12px;
     }
     .mini-pill {
       padding: 4px 10px;
       border-radius: 999px;
       background: #eef4fb;
       color: var(--navy);
-      font-size: 12px;
+      font-size: clamp(11px, 0.95vw, 12px);
       font-weight: 700;
     }
-    .mini-pill.is-teal {
-      background: var(--teal-soft);
-      color: var(--teal);
-    }
+    .mini-pill.is-teal { background: var(--teal-soft); color: var(--teal); }
 
-    /* Roadmap Timeline */
-    .roadmap-grid {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 16px;
-    }
-    .road-card {
-      background: #ffffff;
-      border: 1px solid var(--border);
-      border-radius: var(--radius-md);
-      padding: 18px 20px;
-    }
-    .road-status {
-      display: inline-block;
-      font-size: 11.5px;
-      font-weight: 800;
-      padding: 3px 9px;
-      border-radius: 999px;
-      margin-bottom: 10px;
-    }
-    .road-status.is-done { background: #dcfce7; color: #166534; }
-    .road-status.is-now { background: #dbeafe; color: #1d4ed8; }
-    .road-status.is-next { background: var(--amber-soft); color: var(--amber); }
-
-    /* Part 2: Sales Rep 4-Step Guide */
-    .steps-grid {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 18px;
-      margin-bottom: 24px;
-    }
+    /* Step Cards (Part 2) */
     .step-card {
       background: #ffffff;
       border: 1px solid var(--border);
-      border-radius: var(--radius-lg);
-      padding: 24px;
-      box-shadow: var(--shadow-sm);
+      border-radius: 16px;
+      padding: clamp(14px, 1.6vw, 22px);
       display: flex;
-      gap: 16px;
+      gap: 14px;
       align-items: flex-start;
+      box-shadow: 0 6px 16px rgba(0, 40, 85, 0.05);
     }
-    .step-circle {
-      width: 42px;
-      height: 42px;
+    .step-num {
+      width: clamp(34px, 3vw, 42px);
+      height: clamp(34px, 3vw, 42px);
       border-radius: 12px;
       background: var(--navy);
       color: #ffffff;
-      font-size: 18px;
+      font-size: clamp(15px, 1.4vw, 18px);
       font-weight: 800;
       display: inline-flex;
       align-items: center;
       justify-content: center;
       flex-shrink: 0;
     }
-    .step-card.is-teal .step-circle {
-      background: var(--teal);
-    }
-    .step-body h3 {
-      margin: 0 0 6px;
-      font-size: 17px;
-      font-weight: 800;
-    }
-    .step-body p {
-      margin: 0;
-      font-size: 14px;
-      color: var(--muted);
-    }
+    .step-card.is-teal .step-num { background: var(--teal); }
     .step-tip {
-      margin-top: 10px;
-      padding: 9px 12px;
-      border-radius: 9px;
-      background: #f4f7fb;
-      font-size: 12.5px;
+      margin-top: 8px;
+      padding: 7px 10px;
+      border-radius: 8px;
+      background: #f3f7fc;
       color: var(--navy);
+      font-size: clamp(11px, 1vw, 12.5px);
       font-weight: 600;
     }
 
-    /* Interactive Pitch Simulator */
-    .demo-box {
-      background: #ffffff;
-      border: 1px solid var(--border);
-      border-radius: var(--radius-lg);
-      padding: 26px 28px;
-      box-shadow: var(--shadow-md);
-      margin-bottom: 24px;
+    /* Interactive Demo Slide */
+    .demo-layout {
+      display: grid;
+      grid-template-columns: 270px 1fr;
+      gap: 18px;
+      height: 100%;
+      align-items: stretch;
     }
-    .demo-controls {
+    .demo-tabs {
       display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      flex-wrap: wrap;
-      margin-bottom: 14px;
+      flex-direction: column;
+      gap: 8px;
     }
-    .seg-group {
-      display: inline-flex;
-      gap: 6px;
-      flex-wrap: wrap;
-    }
-    .seg-btn {
-      padding: 7px 13px;
-      border-radius: 999px;
+    .demo-btn {
+      text-align: left;
+      padding: 12px 14px;
+      border-radius: 12px;
       border: 1px solid var(--border);
-      background: #f8fafd;
-      color: var(--muted);
-      font-size: 13px;
+      background: #ffffff;
+      color: var(--text);
+      font-size: clamp(12px, 1.1vw, 13.5px);
       font-weight: 700;
       transition: all 0.15s ease;
     }
-    .seg-btn.is-active {
+    .demo-btn small {
+      display: block;
+      margin-top: 2px;
+      font-size: 11.5px;
+      font-weight: 500;
+      color: var(--muted);
+    }
+    .demo-btn.is-active {
       background: var(--navy);
       border-color: var(--navy);
       color: #ffffff;
     }
-    .seg-btn.is-b2c.is-active {
+    .demo-btn.is-active small { color: rgba(255, 255, 255, 0.8); }
+    .demo-btn.is-b2c.is-active {
       background: var(--teal);
       border-color: var(--teal);
     }
-    .kakao-preview {
+    .kakao-stage {
       background: #bacee0;
       border-radius: 16px;
-      padding: 20px;
+      padding: clamp(14px, 1.6vw, 22px);
+      display: flex;
+      align-items: center;
+      overflow-y: auto;
     }
     .kakao-bubble {
       background: #fef01b;
       color: #191919;
       border-radius: 14px;
-      padding: 16px 18px;
-      max-width: 620px;
-      font-size: 13.5px;
-      line-height: 1.65;
+      padding: clamp(14px, 1.5vw, 18px);
+      font-size: clamp(11.5px, 1.05vw, 13.5px);
+      line-height: 1.55;
       white-space: pre-line;
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.1);
+      width: 100%;
     }
 
-    /* Quick Access Footer CTA */
-    .cta-card {
-      border-radius: 22px;
-      padding: 32px 34px;
-      background: linear-gradient(135deg, #002855 0%, #004e89 100%);
-      color: #ffffff;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 24px;
-      flex-wrap: wrap;
-    }
-    .cta-card h2 {
-      margin: 0 0 6px;
-      font-size: 22px;
-      font-weight: 800;
-    }
-    .cta-card p {
-      margin: 0;
-      color: rgba(255, 255, 255, 0.85);
-      font-size: 14.5px;
-    }
+    /* Final CTA Slide */
     .cta-actions {
       display: flex;
-      gap: 10px;
+      gap: 12px;
       flex-wrap: wrap;
+      margin-top: 22px;
     }
     .cta-btn {
-      padding: 12px 20px;
+      padding: 13px 22px;
       border-radius: 12px;
-      font-size: 14px;
+      font-size: clamp(13px, 1.2vw, 15px);
       font-weight: 800;
       border: none;
       display: inline-flex;
       align-items: center;
-      gap: 6px;
+      gap: 8px;
     }
-    .cta-btn.is-white {
-      background: #ffffff;
-      color: var(--navy);
-    }
+    .cta-btn.is-white { background: #ffffff; color: var(--navy); }
+    .cta-btn.is-teal { background: #14b8a6; color: #042f2e; }
     .cta-btn.is-ghost {
       background: rgba(255, 255, 255, 0.14);
       color: #ffffff;
-      border: 1px solid rgba(255, 255, 255, 0.28);
+      border: 1px solid rgba(255, 255, 255, 0.3);
     }
 
-    .footer-note {
+    /* Bottom Deck Controls */
+    .deck-bottombar {
+      height: 56px;
+      padding: 0 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      background: rgba(7, 17, 34, 0.82);
+      backdrop-filter: blur(16px);
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+      color: #ffffff;
+      flex-shrink: 0;
+    }
+    .nav-arrow {
+      min-width: 96px;
+      height: 36px;
+      padding: 0 14px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      background: rgba(255, 255, 255, 0.1);
+      color: #ffffff;
+      font-size: 13px;
+      font-weight: 700;
+      transition: all 0.15s ease;
+    }
+    .nav-arrow:hover:not(:disabled) {
+      background: rgba(255, 255, 255, 0.22);
+    }
+    .nav-arrow:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+    }
+    .deck-progress-wrap {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex: 1;
+      max-width: 480px;
+      justify-content: center;
+    }
+    .slide-dots {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .slide-dot {
+      width: 24px;
+      height: 6px;
+      border-radius: 999px;
+      border: none;
+      padding: 0;
+      background: rgba(255, 255, 255, 0.22);
+      transition: all 0.2s ease;
+    }
+    .slide-dot.is-active {
+      width: 38px;
+      background: var(--accent);
+    }
+    .slide-dot.is-b2c.is-active {
+      background: #14b8a6;
+    }
+    .slide-counter {
+      font-size: 13px;
+      font-weight: 700;
+      color: #cbd5e1;
+      min-width: 48px;
       text-align: center;
-      margin-top: 28px;
-      font-size: 12.5px;
-      color: var(--muted);
     }
 
-    /* Mobile Responsive */
-    @media (max-width: 860px) {
-      .hero { padding: 30px 22px; }
-      .hero-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-      .compare-grid,
-      .bento-grid,
-      .pipeline,
-      .two-col,
-      .roadmap-grid,
-      .steps-grid {
+    /* Mobile Fallback (keep 16:9 cleanly scaled or usable) */
+    @media (max-width: 768px) {
+      .deck-brand-title { display: none; }
+      .top-btn.hide-mobile { display: none; }
+      .stage-wrap { padding: 10px 10px; }
+      .slide-viewport {
+        width: 100%;
+        height: 100%;
+        aspect-ratio: auto;
+        border-radius: 14px;
+      }
+      .grid-2, .grid-3, .grid-4, .cover-metrics, .demo-layout {
         grid-template-columns: 1fr;
       }
-      .section-card { padding: 20px 18px; }
-      .topbar-inner { padding: 10px 16px; }
-      .wrap { padding: 22px 16px 56px; }
+      .slide-head { flex-direction: column; align-items: flex-start; gap: 4px; }
+      .slide-sub { text-align: left; }
+      .cover-main p { max-width: 100%; }
+      .deck-bottombar { padding: 0 12px; }
+      .nav-arrow { min-width: 72px; padding: 0 10px; font-size: 12px; }
+      .slide-dots { display: none; }
     }
 
-    /* Print / PDF Styling */
+    /* Print / 16:9 Landscape PDF Export */
     @media print {
-      body { background: #ffffff !important; }
-      .topbar, .no-print { display: none !important; }
-      .wrap { padding: 0; max-width: 100%; }
-      .section-card, .hero, .demo-box, .cta-card {
-        box-shadow: none !important;
-        break-inside: avoid;
+      @page { size: landscape; margin: 0; }
+      html, body {
+        width: auto;
+        height: auto;
+        overflow: visible;
+        background: #ffffff !important;
+      }
+      .deck-topbar, .deck-bottombar { display: none !important; }
+      .deck-shell, .stage-wrap, .slide-viewport {
+        display: block;
+        width: 100%;
+        height: auto;
+        padding: 0;
+        border-radius: 0;
+        box-shadow: none;
+        overflow: visible;
+      }
+      .slide {
+        position: relative !important;
+        opacity: 1 !important;
+        visibility: visible !important;
+        transform: none !important;
+        width: 100vw;
+        height: 100vh;
+        page-break-after: always;
+        break-after: page;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
       }
     }
   </style>
 </head>
 <body>
-  <header class="topbar">
-    <div class="topbar-inner">
-      <div class="brand">
-        <span class="brand-logo-box">
+  <div class="deck-shell">
+    <!-- Top Bar -->
+    <header class="deck-topbar">
+      <div class="deck-brand">
+        <span class="deck-logo-box">
           <img src="assets/logo.png" alt="MEGAGEN 로고" />
         </span>
-        <span class="brand-name">미디어·자료 허브 소개 및 활용 가이드</span>
+        <span class="deck-brand-title">국내영업본부 미디어·자료 허브 소개서 (16:9)</span>
       </div>
-      <nav class="nav-actions" aria-label="문서 빠른 이동">
-        <a class="nav-pill" href="#part-report">임원·본부 보고서</a>
-        <a class="nav-pill" href="#part-guide">영업사원 10초 가이드</a>
-        <button class="nav-pill" type="button" onclick="window.print()">PDF 인쇄·저장</button>
-        <a class="nav-pill is-primary" href="index.html" target="_blank" rel="noopener noreferrer">허브 바로 열기 ↗</a>
-      </nav>
-    </div>
-  </header>
-
-  <main class="wrap">
-    <!-- Hero Cover -->
-    <section class="hero">
-      <div class="hero-kicker">MEGAGEN 국내영업본부 · 디지털 세일즈 인프라</div>
-      <h1>메가젠 국내영업본부<br />미디어·자료 허브 소개서</h1>
-      <p class="hero-sub">
-        영업 현장에 흩어져 있던 임상 영상·솔루션 자료·환자 상담용(B2C) 콘텐츠를 한곳에 모아,
-        <strong>10초 만에 찾고 원클릭으로 원장님·치과에 전달</strong>하는 원스톱 모바일·PC 세일즈 허브입니다.
-      </p>
-      <div class="hero-metrics">
-        <div class="metric-box">
-          <div class="metric-val">101+건</div>
-          <div class="metric-label">실시간 연동 임상·제품 영상</div>
-        </div>
-        <div class="metric-box">
-          <div class="metric-val">B2B · B2C</div>
-          <div class="metric-label">원장님용 / 환자·대기실용 분리</div>
-        </div>
-        <div class="metric-box">
-          <div class="metric-val">3종 톤</div>
-          <div class="metric-label">상황별 카톡 영업 멘트 자동 생성</div>
-        </div>
-        <div class="metric-box">
-          <div class="metric-val">100% 추적</div>
-          <div class="metric-label">사내 아이디 인증 · 활용률 집계</div>
-        </div>
+      <div class="deck-top-actions">
+        <button id="jump-part1" class="top-btn is-active" type="button">PART 1 · 보고서</button>
+        <button id="jump-part2" class="top-btn" type="button">PART 2 · 10초 가이드</button>
+        <button id="btn-fullscreen" class="top-btn hide-mobile" type="button">전체화면</button>
+        <button class="top-btn hide-mobile" type="button" onclick="window.print()">PDF 저장</button>
+        <a class="top-btn is-primary" href="index.html" target="_blank" rel="noopener noreferrer">허브 열기 ↗</a>
       </div>
-    </section>
+    </header>
 
-    <!-- =====================================================
-         PART 1: 임원 · 본부 보고용
-         ===================================================== -->
-    <div id="part-report" class="part-banner">
-      <div>
-        <span class="part-badge">PART 1 · EXECUTIVE BRIEFING</span>
-        <h2 class="part-title">임원 · 본부 보고용 요약</h2>
-      </div>
-      <p class="part-desc">구축 배경 · 핵심 기능 · 자동화 아키텍처 · 성과 측정 · 로드맵</p>
-    </div>
+    <!-- 16:9 Stage -->
+    <main class="stage-wrap">
+      <div id="slide-viewport" class="slide-viewport" role="region" aria-label="16:9 프레젠테이션 슬라이드">
 
-    <!-- 1. 배경 및 해결 과제 -->
-    <section class="section-card">
-      <div class="card-kicker">01 · Background & Impact</div>
-      <h2 class="card-h2">왜 미디어·자료 허브를 구축했는가?</h2>
-      <p class="card-lead">영업사원이 치과 방문 전후로 자료를 찾고 설명 문구를 작성하는 반복 시간을 없애고, 본부 차원의 자료 활용 데이터를 확보하기 위해 설계했습니다.</p>
-      <div class="compare-grid">
-        <div class="compare-box is-before">
-          <span class="compare-tag">기존 방식 (AS-IS)</span>
-          <ul class="clean-list">
-            <li>유튜브·구글 드라이브·단톡방에 자료가 분산되어 현장 탐색 시간 소요</li>
-            <li>원장님께 보낼 때마다 영업사원이 직접 소개 멘트와 링크를 수동 작성</li>
-            <li>원장님용 임상 영상과 환자 상담·대기실용(B2C) 자료가 혼재</li>
-            <li>어떤 사원이 어떤 자료를 얼마나 활용하는지 정량 파악 불가</li>
-          </ul>
-        </div>
-        <div class="compare-box is-after">
-          <span class="compare-tag">허브 도입 후 (TO-BE)</span>
-          <ul class="clean-list">
-            <li><strong>링크 하나</strong>로 PC·모바일 어디서든 101+건 자료를 1초 만에 필터·검색</li>
-            <li>영상별 <strong>맞춤 3줄 요약 + 3종 톤 카톡 멘트</strong>를 원클릭으로 미리보고 복사</li>
-            <li>최상단 <strong>B2B / B2C 2단 전환</strong>으로 원장님용·환자용 자료 완벽 분리</li>
-            <li>사내 아이디 인증 기반 <strong>열람·재생·복사·다운로드 자동 집계</strong></li>
-          </ul>
-        </div>
-      </div>
-    </section>
-
-    <!-- 2. 핵심 기능 구성 -->
-    <section class="section-card">
-      <div class="card-kicker">02 · Key Capabilities</div>
-      <h2 class="card-h2">영업 현장에 최적화된 6가지 핵심 기능</h2>
-      <p class="card-lead">데스크톱과 모바일(375px) 모두에서 직관적으로 동작하도록 설계했습니다.</p>
-      <div class="bento-grid">
-        <div class="bento-item is-b2b">
-          <span class="bento-icon">B2B</span>
-          <h3 class="bento-title">원장님 · 임상용 허브</h3>
-          <p class="bento-desc">5대 솔루션 × 9개 제품·주제 칩(ARi, BLUEDIAMOND, R2GATE, AXA, Sinus/GBR 등)으로 원하는 임상 영상을 즉시 탐색합니다.</p>
-        </div>
-        <div class="bento-item is-b2c">
-          <span class="bento-icon">B2C</span>
-          <h3 class="bento-title">환자 · 대기실용 분리 모드</h3>
-          <p class="bento-desc">대기실 TV/DID·체어사이드 상담·환자 카톡 발송용 자료를 민트 톤 배지로 분리해 오발송을 방지하고 원본 다운로드까지 지원합니다.</p>
-        </div>
-        <div class="bento-item is-b2b">
-          <span class="bento-icon">💬</span>
-          <h3 class="bento-title">상황별 3종 톤 멘트 복사</h3>
-          <p class="bento-desc">B2B(카톡용/첫 안내용/팔로업용) 및 B2C(치과 전달용/환자 카톡용/대기실용) 맞춤 멘트를 미리보고 1초 만에 복사합니다.</p>
-        </div>
-        <div class="bento-item is-b2b">
-          <span class="bento-icon">★</span>
-          <h3 class="bento-title">내 즐겨찾기 & URL 딥링크</h3>
-          <p class="bento-desc">자주 쓰는 핵심 자료를 <code>★</code>로 모아두고, <code>허브 링크 복사</code>로 동료·신입 사원에게 특정 영상 화면을 바로 공유합니다.</p>
-        </div>
-        <div class="bento-item is-b2b">
-          <span class="bento-icon">📱</span>
-          <h3 class="bento-title">모바일 퍼스트 경량 UI</h3>
-          <p class="bento-desc">가로 스와이프 추천 카드·1줄 제품 칩 레일·24건 페이지네이션으로 외근 중 스마트폰에서도 빠르고 가볍게 열립니다.</p>
-        </div>
-        <div class="bento-item is-b2b">
-          <span class="bento-icon">⚙️</span>
-          <h3 class="bento-title">비개발자용 관리자 대시보드</h3>
-          <p class="bento-desc"><code>admin.html</code>에서 제목·요약·추천 여부·B2B/B2C 구분을 즉시 수정하고, 버튼 하나로 드라이브 동기화를 실행합니다.</p>
-        </div>
-      </div>
-    </section>
-
-    <!-- 3. 무인 자동화 운영 구조 -->
-    <section class="section-card">
-      <div class="card-kicker">03 · Automation Architecture</div>
-      <h2 class="card-h2">유지보수 공수를 최소화한 무인 자동화 파이프라인</h2>
-      <p class="card-lead">별도 서버 비용(0원) 없이 Google Workspace와 GitHub Pages만으로 안정적으로 운영됩니다.</p>
-      <div class="pipeline">
-        <div class="pipe-step">
-          <span class="pipe-num">STEP 01 · INPUT</span>
-          <div class="pipe-title">드라이브 · 유튜브 등록</div>
-          <div class="pipe-desc">구글 드라이브 폴더에 영상/PDF를 넣거나 공식 유튜브 채널(일타강사)에 영상 업로드</div>
-        </div>
-        <div class="pipe-step">
-          <span class="pipe-num">STEP 02 · AI & SCRIPT</span>
-          <div class="pipe-title">Apps Script 자동 요약</div>
-          <div class="pipe-desc"><code>automation.gs</code>가 신규 자료를 감지해 Gemini AI로 원장님 전달용 3줄 요약 자동 생성</div>
-        </div>
-        <div class="pipe-step">
-          <span class="pipe-num">STEP 03 · DATABASE</span>
-          <div class="pipe-title">Google Sheets 중앙 DB</div>
-          <div class="pipe-desc"><code>ShowroomData</code>(B2B/B2C), <code>AllowedUsers</code>, <code>AccessLog</code>, <code>Feedback</code> 탭 통합 관리</div>
-        </div>
-        <div class="pipe-step">
-          <span class="pipe-num">STEP 04 · LIVE HUB</span>
-          <div class="pipe-title">허브 실시간 반영</div>
-          <div class="pipe-desc">웹 배포 없이 시트 수정 즉시 라이브 허브에 반영 + 101건 오프라인 백업 캐시 지원</div>
-        </div>
-      </div>
-    </section>
-
-    <!-- 4. 보안 · 성과 측정 -->
-    <section class="section-card">
-      <div class="card-kicker">04 · Governance & Analytics</div>
-      <h2 class="card-h2">사내 전용 보안 및 활용률 성과 추적 체계</h2>
-      <p class="card-lead">외부 검색 노출을 차단하고, 사내 전 직원 명단 대조를 통해 신뢰할 수 있는 활용 지표를 수집합니다.</p>
-      <div class="two-col">
-        <div class="info-panel">
-          <h3>사내 전용 접근 제어 & 보안</h3>
-          <ul class="clean-list">
-            <li>검색엔진 차단(<code>noindex, nofollow</code>) 및 미인증 시 콘텐츠 숨김 처리</li>
-            <li><code>AllowedUsers</code>(국내영업 직원 사내 아이디 명단) 실시간 대조 검증</li>
-            <li>관리자 인증 비밀번호는 서버(Apps Script 속성)에서만 검증</li>
-          </ul>
-          <div class="pill-row">
-            <span class="mini-pill">AllowedUsers 명단 대조</span>
-            <span class="mini-pill">noindex 외부 차단</span>
-            <span class="mini-pill">서버 측 관리자 인증</span>
+        <!-- SLIDE 1: Cover -->
+        <section class="slide is-cover is-active" data-part="1">
+          <span class="cover-kicker">MEGAGEN 국내영업본부 · 디지털 세일즈 인프라</span>
+          <div class="cover-main">
+            <h1>메가젠 국내영업본부<br />미디어·자료 허브 소개 및 활용 가이드</h1>
+            <p>
+              영업 현장에 흩어져 있던 임상 영상·솔루션 자료·환자 상담용(B2C) 콘텐츠를 한곳에 모아,
+              <strong>10초 만에 찾고 원클릭으로 원장님·치과에 전달</strong>하는 원스톱 세일즈 허브입니다.
+            </p>
           </div>
-        </div>
-        <div class="info-panel">
-          <h3>실시간 활용 통계 & 현장 피드백</h3>
-          <ul class="clean-list">
-            <li><strong>행동 단위 로그</strong>: 접속(view) · 재생(play) · 멘트 복사(copy) · 다운로드(download) · 도움돼요(helpful)</li>
-            <li><strong>자동 집계</strong>: <code>ShowroomStats</code> 피벗 테이블 + <code>전원참여현황</code> + GA4 연동</li>
-            <li><strong>현장 VOC</strong>: 상단 <code>피드백</code> 버튼으로 필요한 자료·개선 요청 시트 자동 수집</li>
-          </ul>
-          <div class="pill-row">
-            <span class="mini-pill is-teal">사원별 활용 횟수</span>
-            <span class="mini-pill is-teal">인기 자료 TOP 순위</span>
-            <span class="mini-pill is-teal">현장 피드백 실시간 수집</span>
+          <div class="cover-metrics">
+            <div class="metric-card">
+              <div class="metric-val">101+건</div>
+              <div class="metric-lbl">실시간 연동 임상·제품 영상</div>
+            </div>
+            <div class="metric-card">
+              <div class="metric-val">B2B · B2C</div>
+              <div class="metric-lbl">원장님용 / 환자·대기실용 분리</div>
+            </div>
+            <div class="metric-card">
+              <div class="metric-val">3종 톤</div>
+              <div class="metric-lbl">상황별 카톡 멘트 자동 생성</div>
+            </div>
+            <div class="metric-card">
+              <div class="metric-val">100% 추적</div>
+              <div class="metric-lbl">사내 아이디 인증 · 활용률 집계</div>
+            </div>
           </div>
-        </div>
-      </div>
-    </section>
+        </section>
 
-    <!-- 5. 로드맵 -->
-    <section class="section-card">
-      <div class="card-kicker">05 · Roadmap</div>
-      <h2 class="card-h2">추진 현황 및 향후 고도화 계획</h2>
-      <div class="roadmap-grid">
-        <div class="road-card">
-          <span class="road-status is-done">구축 완료</span>
-          <h3 style="margin:0 0 8px;font-size:15.5px;">핵심 허브 · B2B/B2C · 자동화</h3>
-          <ul class="clean-list" style="font-size:13px;color:var(--muted);">
-            <li>B2B 임상 영상 101건 3줄 요약 정비 완료</li>
-            <li>B2B/B2C 전환 스위치 및 이중 멘트 구현</li>
-            <li>모바일 UX 최적화 · 즐겨찾기 · 딥링크 완료</li>
-          </ul>
-        </div>
-        <div class="road-card">
-          <span class="road-status is-now">진행 예정 (단기)</span>
-          <h3 style="margin:0 0 8px;font-size:15.5px;">B2C 콘텐츠 탑재 & 전사 전파</h3>
-          <ul class="clean-list" style="font-size:13px;color:var(--muted);">
-            <li>대기실 TV · 환자 상담용 B2C 영상/이미지 등록</li>
-            <li>영업사원 단톡방용 1장 요약 포스터 배포</li>
-            <li>전 사원 1차 접속 및 활용률 모니터링 시작</li>
-          </ul>
-        </div>
-        <div class="road-card">
-          <span class="road-status is-next">고도화 (중기)</span>
-          <h3 style="margin:0 0 8px;font-size:15.5px;">데이터 기반 인기순 추천</h3>
-          <ul class="clean-list" style="font-size:13px;color:var(--muted);">
-            <li><code>AccessLog</code> 누적 복사·도움돼요 기반 ‘현장 인기순’ 정렬</li>
-            <li>상위 활용 자료 ‘현장 인기’ 배지 자동 노출</li>
-            <li>월간 본부 활용 리포트 자동화</li>
-          </ul>
-        </div>
-      </div>
-    </section>
+        <!-- SLIDE 2: Background AS-IS / TO-BE -->
+        <section class="slide" data-part="1">
+          <div class="slide-head">
+            <div>
+              <span class="slide-kicker">PART 1 · 01 BACKGROUND &amp; IMPACT</span>
+              <h2 class="slide-title">왜 미디어·자료 허브를 구축했는가?</h2>
+            </div>
+            <p class="slide-sub">자료 탐색·전달 시간 단축 및 본부 차원 활용 데이터 확보</p>
+          </div>
+          <div class="slide-body">
+            <div class="grid-2">
+              <div class="panel is-before">
+                <span class="badge is-gray">기존 방식 (AS-IS)</span>
+                <ul class="list">
+                  <li>유튜브·구글 드라이브·단톡방에 자료가 흩어져 현장 탐색 시간 소요</li>
+                  <li>원장님께 보낼 때마다 영업사원이 직접 소개 멘트와 링크를 수동 작성</li>
+                  <li>원장님용 임상 영상과 환자 상담·대기실용(B2C) 자료가 혼재</li>
+                  <li>어떤 사원이 어떤 자료를 얼마나 활용하는지 정량 파악 불가</li>
+                </ul>
+              </div>
+              <div class="panel is-after">
+                <span class="badge is-navy">허브 도입 후 (TO-BE)</span>
+                <ul class="list">
+                  <li><strong>링크 하나</strong>로 PC·모바일 어디서든 101+건 자료를 1초 만에 필터·검색</li>
+                  <li>영상별 <strong>맞춤 3줄 요약 + 3종 톤 카톡 멘트</strong> 원클릭 미리보기·복사</li>
+                  <li>최상단 <strong>B2B / B2C 2단 전환</strong>으로 원장님용·환자용 자료 완벽 분리</li>
+                  <li>사내 아이디 명단 대조 기반 <strong>열람·재생·복사·다운로드 자동 집계</strong></li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </section>
 
-    <!-- =====================================================
-         PART 2: 국내영업사원 10초 사용 가이드
-         ===================================================== -->
-    <div id="part-guide" class="part-banner is-teal">
-      <div>
-        <span class="part-badge">PART 2 · FIELD SALES GUIDE</span>
-        <h2 class="part-title">영업사원 10초 활용 가이드</h2>
-      </div>
-      <p class="part-desc">설치 없이 링크 클릭만으로 원장님·치과에 바로 보내는 4단계</p>
-    </div>
+        <!-- SLIDE 3: 6 Key Capabilities -->
+        <section class="slide" data-part="1">
+          <div class="slide-head">
+            <div>
+              <span class="slide-kicker">PART 1 · 02 KEY CAPABILITIES</span>
+              <h2 class="slide-title">영업 현장에 최적화된 6가지 핵심 기능</h2>
+            </div>
+            <p class="slide-sub">PC · 모바일(375px) 모두에서 직관적으로 동작</p>
+          </div>
+          <div class="slide-body">
+            <div class="grid-3">
+              <div class="panel is-top-navy">
+                <span class="bento-icon">B2B</span>
+                <h3>원장님 · 임상용 허브</h3>
+                <p>5대 솔루션 × 9개 제품·주제 칩(ARi, BLUEDIAMOND, R2GATE, AXA, Sinus/GBR 등)으로 즉시 탐색</p>
+              </div>
+              <div class="panel is-top-teal">
+                <span class="bento-icon">B2C</span>
+                <h3>환자 · 대기실용 분리 모드</h3>
+                <p>대기실 TV/DID·체어사이드 상담·환자 카톡용 자료를 민트 배지로 분리하고 원본 다운로드 지원</p>
+              </div>
+              <div class="panel is-top-navy">
+                <span class="bento-icon">💬</span>
+                <h3>상황별 3종 톤 멘트 복사</h3>
+                <p>B2B(카톡/첫 안내/팔로업) · B2C(치과 전달/환자 카톡/대기실) 맞춤 멘트를 1초 만에 복사</p>
+              </div>
+              <div class="panel is-top-navy">
+                <span class="bento-icon">★</span>
+                <h3>내 즐겨찾기 &amp; URL 딥링크</h3>
+                <p>자주 쓰는 영상을 <code>★</code>로 모아두고, <code>허브 링크 복사</code>로 동료에게 특정 영상 화면을 바로 공유</p>
+              </div>
+              <div class="panel is-top-navy">
+                <span class="bento-icon">📱</span>
+                <h3>모바일 퍼스트 경량 UI</h3>
+                <p>가로 스와이프 추천 카드·1줄 제품 칩 레일·24건 페이지네이션으로 외근 중에도 쾌적한 사용성</p>
+              </div>
+              <div class="panel is-top-navy">
+                <span class="bento-icon">⚙️</span>
+                <h3>비개발자용 관리자 대시보드</h3>
+                <p><code>admin.html</code>에서 제목·요약·추천·B2B/B2C 구분을 즉시 수정하고 드라이브 동기화 실행</p>
+              </div>
+            </div>
+          </div>
+        </section>
 
-    <section class="steps-grid">
-      <div class="step-card">
-        <div class="step-circle">1</div>
-        <div class="step-body">
-          <h3>접속 후 사내 아이디 1회 입력</h3>
-          <p>모바일·PC에서 허브 링크로 접속해 <strong>사내 메신저 아이디</strong>를 입력하면 인증이 완료됩니다. 한 번 입력하면 다음부터는 자동 로그인됩니다.</p>
-          <div class="step-tip">💡 꿀팁: 스마트폰 브라우저에서 ‘홈 화면에 추가’해 두면 앱처럼 1초 만에 열립니다.</div>
-        </div>
-      </div>
+        <!-- SLIDE 4: Automation Pipeline -->
+        <section class="slide" data-part="1">
+          <div class="slide-head">
+            <div>
+              <span class="slide-kicker">PART 1 · 03 AUTOMATION ARCHITECTURE</span>
+              <h2 class="slide-title">서버 비용 0원 · 무인 자동화 운영 구조</h2>
+            </div>
+            <p class="slide-sub">Google Workspace + GitHub Pages 기반 경량 아키텍처</p>
+          </div>
+          <div class="slide-body">
+            <div class="grid-4">
+              <div class="panel is-top-navy">
+                <span class="pipe-step-num">STEP 01 · INPUT</span>
+                <h3>드라이브 · 유튜브 등록</h3>
+                <p>구글 드라이브 폴더에 영상·PDF를 넣거나 공식 유튜브 채널(일타강사)에 콘텐츠 업로드</p>
+              </div>
+              <div class="panel is-top-navy">
+                <span class="pipe-step-num">STEP 02 · AI &amp; SCRIPT</span>
+                <h3>Apps Script 자동 요약</h3>
+                <p><code>automation.gs</code>가 신규 자료를 감지해 Gemini AI로 원장님 전달용 3줄 요약 자동 생성</p>
+              </div>
+              <div class="panel is-top-navy">
+                <span class="pipe-step-num">STEP 03 · DATABASE</span>
+                <h3>Google Sheets 중앙 DB</h3>
+                <p><code>ShowroomData</code>(B2B/B2C), <code>AllowedUsers</code>, <code>AccessLog</code>, <code>Feedback</code> 탭 통합 관리</p>
+              </div>
+              <div class="panel is-top-teal">
+                <span class="pipe-step-num" style="color:var(--teal);">STEP 04 · LIVE HUB</span>
+                <h3>허브 실시간 반영</h3>
+                <p>코드 재배포 없이 시트 수정 즉시 라이브 허브에 반영 + 101건 오프라인 백업 캐시 보장</p>
+              </div>
+            </div>
+          </div>
+        </section>
 
-      <div class="step-card is-teal">
-        <div class="step-circle">2</div>
-        <div class="step-body">
-          <h3>B2B / B2C 선택 후 1초 탐색</h3>
-          <p>상단 스위치에서 <strong>원장님·임상용(B2B)</strong> 또는 <strong>환자·대기실용(B2C)</strong>을 고르고, 제품 칩(<code>ARi</code>, <code>R2GATE</code>, <code>AXA</code> 등)이나 검색창으로 바로 찾으세요.</p>
-          <div class="step-tip">💡 꿀팁: 자주 쓰는 영상은 카드의 <code>☆</code>를 눌러 <strong>★ 내 즐겨찾기</strong>에 모아두세요.</div>
-        </div>
-      </div>
+        <!-- SLIDE 5: Governance & Analytics -->
+        <section class="slide" data-part="1">
+          <div class="slide-head">
+            <div>
+              <span class="slide-kicker">PART 1 · 04 GOVERNANCE &amp; ANALYTICS</span>
+              <h2 class="slide-title">사내 전용 보안 및 활용률 성과 추적</h2>
+            </div>
+            <p class="slide-sub">전원 참여 현황 및 인기 자료 데이터 기반 의사결정</p>
+          </div>
+          <div class="slide-body">
+            <div class="grid-2">
+              <div class="panel is-top-navy">
+                <h3>사내 전용 접근 제어 &amp; 보안</h3>
+                <ul class="list" style="margin-top:8px;">
+                  <li>검색엔진 노출 차단(<code>noindex, nofollow</code>) 및 미인증 시 콘텐츠 숨김</li>
+                  <li><code>AllowedUsers</code>(국내영업 전 직원 사내 아이디 명단) 실시간 대조 검증</li>
+                  <li>관리자 비밀번호는 서버(Apps Script 속성)에서만 안전하게 검증</li>
+                </ul>
+                <div class="pill-row">
+                  <span class="mini-pill">AllowedUsers 명단 대조</span>
+                  <span class="mini-pill">noindex 외부 차단</span>
+                  <span class="mini-pill">서버 측 관리자 인증</span>
+                </div>
+              </div>
+              <div class="panel is-top-teal">
+                <h3>실시간 활용 통계 &amp; 현장 VOC</h3>
+                <ul class="list" style="margin-top:8px;">
+                  <li><strong>행동 단위 기록</strong>: 접속(view) · 재생(play) · 복사(copy) · 다운로드 · 도움돼요</li>
+                  <li><strong>자동 집계</strong>: <code>ShowroomStats</code> 피벗 테이블 + <code>전원참여현황</code> + GA4</li>
+                  <li><strong>현장 피드백</strong>: 상단 <code>피드백</code> 모달로 신규 자료·개선 의견 시트 자동 수집</li>
+                </ul>
+                <div class="pill-row">
+                  <span class="mini-pill is-teal">사원별 활용 횟수</span>
+                  <span class="mini-pill is-teal">인기 자료 TOP 순위</span>
+                  <span class="mini-pill is-teal">피드백 실시간 수집</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
 
-      <div class="step-card">
-        <div class="step-circle">3</div>
-        <div class="step-body">
-          <h3>톤 선택 후 카톡 멘트 원클릭 복사</h3>
-          <p><code>멘트 복사</code>를 누르면 원장님께 보낼 인사말 + 3줄 요약 + 링크가 자동 완성됩니다. 상황에 맞는 <strong>톤 버튼</strong>을 눌러 복사한 뒤 카톡에 붙여넣기만 하면 끝!</p>
-          <div class="step-tip">💡 B2C 자료는 상담실장님이 환자에게 바로 보낼 수 있는 <strong>환자 카톡용 멘트</strong>도 제공합니다.</div>
-        </div>
-      </div>
+        <!-- SLIDE 6: Roadmap -->
+        <section class="slide" data-part="1">
+          <div class="slide-head">
+            <div>
+              <span class="slide-kicker">PART 1 · 05 ROADMAP</span>
+              <h2 class="slide-title">추진 현황 및 향후 고도화 로드맵</h2>
+            </div>
+            <p class="slide-sub">구축 완료 → B2C 콘텐츠 탑재 → 데이터 기반 추천</p>
+          </div>
+          <div class="slide-body">
+            <div class="grid-3">
+              <div class="panel">
+                <span class="badge is-green">구축 완료</span>
+                <h3>핵심 허브 · B2B/B2C · 자동화</h3>
+                <ul class="list" style="margin-top:8px;font-size:13.5px;color:var(--muted);">
+                  <li>B2B 임상 영상 101건 맞춤 3줄 요약 정비 완료</li>
+                  <li>최상단 B2B/B2C 전환 및 이중 멘트 복사 구현</li>
+                  <li>모바일 UX 최적화 · 즐겨찾기 · 딥링크 완료</li>
+                </ul>
+              </div>
+              <div class="panel">
+                <span class="badge is-blue">진행 예정 (단기)</span>
+                <h3>B2C 콘텐츠 탑재 &amp; 전사 전파</h3>
+                <ul class="list" style="margin-top:8px;font-size:13.5px;color:var(--muted);">
+                  <li>대기실 TV · 환자 상담용 B2C 영상/이미지 등록</li>
+                  <li>단톡방·메신저 공지용 1장 요약 포스터 배포</li>
+                  <li>전 사원 1차 접속 및 활용률 모니터링 가동</li>
+                </ul>
+              </div>
+              <div class="panel">
+                <span class="badge is-amber">고도화 (중기)</span>
+                <h3>데이터 기반 현장 인기순 추천</h3>
+                <ul class="list" style="margin-top:8px;font-size:13.5px;color:var(--muted);">
+                  <li><code>AccessLog</code> 누적 복사·도움돼요 기반 ‘현장 인기순’ 정렬</li>
+                  <li>상위 활용 자료 ‘현장 인기’ 배지 자동 노출</li>
+                  <li>월간 국내영업본부 활용 리포트 자동화</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </section>
 
-      <div class="step-card is-teal">
-        <div class="step-circle">4</div>
-        <div class="step-body">
-          <h3>동료 공유 · 원본 다운로드 · 피드백</h3>
-          <p>영상 모달에서 <strong>허브 링크 복사</strong>로 동료에게 바로 공유하거나, 대기실 TV용 파일은 <strong>원본 다운로드</strong>로 받으세요. 필요한 자료가 없으면 상단 <strong>피드백</strong>으로 요청할 수 있습니다.</p>
-          <div class="step-tip">💡 현장에서 도움이 된 자료에 <code>도움돼요</code>를 눌러주시면 추천 자료 선정에 반영됩니다.</div>
-        </div>
-      </div>
-    </section>
+        <!-- SLIDE 7: Part 2 - 4-Step Sales Guide -->
+        <section class="slide" data-part="2">
+          <div class="slide-head">
+            <div>
+              <span class="slide-kicker is-teal">PART 2 · FIELD SALES 10-SECOND GUIDE</span>
+              <h2 class="slide-title is-teal">영업사원 10초 활용 가이드 (4단계)</h2>
+            </div>
+            <p class="slide-sub">설치 없이 링크 클릭만으로 원장님·치과에 바로 전달</p>
+          </div>
+          <div class="slide-body">
+            <div class="grid-2">
+              <div class="step-card">
+                <span class="step-num">1</span>
+                <div>
+                  <h3>접속 후 사내 아이디 1회 입력</h3>
+                  <p>모바일·PC에서 허브 링크로 접속해 <strong>사내 메신저 아이디</strong>를 입력하면 인증 완료! 다음부터는 자동 로그인됩니다.</p>
+                  <div class="step-tip">💡 스마트폰 ‘홈 화면에 추가’해 두면 앱처럼 1초 만에 열립니다.</div>
+                </div>
+              </div>
+              <div class="step-card is-teal">
+                <span class="step-num">2</span>
+                <div>
+                  <h3>B2B / B2C 선택 후 1초 탐색</h3>
+                  <p>상단 스위치에서 <strong>원장님용(B2B)</strong> 또는 <strong>환자·대기실용(B2C)</strong>을 고르고, 제품 칩(<code>ARi</code>, <code>R2GATE</code>)이나 검색으로 찾으세요.</p>
+                  <div class="step-tip">💡 자주 쓰는 자료는 <code>☆</code>를 눌러 <strong>★ 내 즐겨찾기</strong>에 저장하세요.</div>
+                </div>
+              </div>
+              <div class="step-card">
+                <span class="step-num">3</span>
+                <div>
+                  <h3>톤 선택 후 카톡 멘트 원클릭 복사</h3>
+                  <p><code>멘트 복사</code> 클릭 → 인사말·3줄 요약·링크 자동 완성! 상황에 맞는 <strong>톤 버튼</strong>을 눌러 복사 후 카톡에 붙여넣으면 끝.</p>
+                  <div class="step-tip">💡 B2C 자료는 상담실장이 환자에게 바로 보낼 <strong>환자 카톡용 멘트</strong>도 지원합니다.</div>
+                </div>
+              </div>
+              <div class="step-card is-teal">
+                <span class="step-num">4</span>
+                <div>
+                  <h3>동료 공유 · 원본 다운로드 · 피드백</h3>
+                  <p>영상 모달의 <strong>허브 링크 복사</strong>로 동료에게 공유하거나, 대기실 TV용 파일은 <strong>원본 다운로드</strong>로 받으세요. 요청은 상단 <strong>피드백</strong>으로!</p>
+                  <div class="step-tip">💡 현장에서 유용했던 자료에 <code>도움돼요</code>를 눌러주시면 추천에 반영됩니다.</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
 
-    <!-- Interactive Pitch Demo -->
-    <section class="demo-box no-print">
-      <div class="card-kicker is-teal">INTERACTIVE PREVIEW</div>
-      <h2 class="card-h2">실제 복사되는 카톡 영업 멘트 미리 체험해 보기</h2>
-      <p class="card-lead" style="margin-bottom:16px;">버튼을 눌러 B2B(원장님용)와 B2C(환자·대기실용) 멘트 톤이 어떻게 바뀌는지 확인해 보세요.</p>
-      <div class="demo-controls">
-        <div class="seg-group" id="demo-tone-group">
-          <button type="button" class="seg-btn is-active" data-demo="b2b_casual">B2B · 간결한 카톡용</button>
-          <button type="button" class="seg-btn" data-demo="b2b_formal">B2B · 정중한 첫 안내용</button>
-          <button type="button" class="seg-btn is-b2c" data-demo="b2c_clinic">B2C · 치과 전달용</button>
-          <button type="button" class="seg-btn is-b2c" data-demo="b2c_patient">B2C · 환자 카톡 발송용</button>
-        </div>
-      </div>
-      <div class="kakao-preview">
-        <div id="demo-bubble" class="kakao-bubble"></div>
-      </div>
-    </section>
+        <!-- SLIDE 8: Interactive Pitch Demo -->
+        <section class="slide" data-part="2">
+          <div class="slide-head">
+            <div>
+              <span class="slide-kicker is-teal">PART 2 · INTERACTIVE PREVIEW</span>
+              <h2 class="slide-title is-teal">실제 복사되는 카톡 영업 멘트 미리 체험하기</h2>
+            </div>
+            <p class="slide-sub">좌측 톤 버튼을 눌러 B2B · B2C 멘트 변화를 직접 확인해 보세요</p>
+          </div>
+          <div class="slide-body">
+            <div class="demo-layout">
+              <div class="demo-tabs" id="demo-tone-group">
+                <button type="button" class="demo-btn is-active" data-demo="b2b_casual">
+                  B2B · 간결한 카톡용
+                  <small>기존 거래처 원장님께 가볍게 공유</small>
+                </button>
+                <button type="button" class="demo-btn" data-demo="b2b_formal">
+                  B2B · 정중한 첫 안내용
+                  <small>신규 개원의 · 첫 방문 후 공식 안내</small>
+                </button>
+                <button type="button" class="demo-btn is-b2c" data-demo="b2c_clinic">
+                  B2C · 치과 전달용
+                  <small>원장님·상담실장께 대기실/상담용 제안</small>
+                </button>
+                <button type="button" class="demo-btn is-b2c" data-demo="b2c_patient">
+                  B2C · 환자 카톡 발송용
+                  <small>치과가 환자에게 그대로 복붙 발송</small>
+                </button>
+              </div>
+              <div class="kakao-stage">
+                <div id="demo-bubble" class="kakao-bubble"></div>
+              </div>
+            </div>
+          </div>
+        </section>
 
-    <!-- Bottom CTA -->
-    <section class="cta-card">
-      <div>
-        <h2>지금 바로 메가젠 미디어·자료 허브를 열어보세요</h2>
-        <p>라이브 주소: https://mosamlee.github.io/megagen-hub/ · PC/모바일 즉시 사용 가능</p>
-      </div>
-      <div class="cta-actions no-print">
-        <a class="cta-btn is-white" href="index.html" target="_blank" rel="noopener noreferrer">미디어 허브 열기 ↗</a>
-        <a class="cta-btn is-ghost" href="index.html?audience=B2C" target="_blank" rel="noopener noreferrer">B2C 모드 바로 열기</a>
-      </div>
-    </section>
+        <!-- SLIDE 9: Closing CTA -->
+        <section class="slide is-cover" data-part="2">
+          <span class="cover-kicker">READY TO USE · PC &amp; MOBILE</span>
+          <div class="cover-main">
+            <h1>지금 바로 메가젠 미디어·자료 허브를<br />영업 현장에서 활용해 보세요</h1>
+            <p>
+              라이브 주소: <strong>https://mosamlee.github.io/megagen-hub/</strong><br />
+              사내 아이디 1회 인증만으로 B2B 임상 101+건과 B2C 환자·대기실용 자료를 즉시 활용할 수 있습니다.
+            </p>
+            <div class="cta-actions">
+              <a class="cta-btn is-white" href="index.html" target="_blank" rel="noopener noreferrer">미디어 허브 바로 열기 ↗</a>
+              <a class="cta-btn is-teal" href="index.html?audience=B2C" target="_blank" rel="noopener noreferrer">B2C 모드 바로 열기 ↗</a>
+              <button class="cta-btn is-ghost" type="button" onclick="window.print()">16:9 PDF로 인쇄·저장</button>
+            </div>
+          </div>
+          <div style="font-size:12.5px;color:rgba(255,255,255,0.72);">
+            MEGAGEN 국내영업본부 미디어·자료 허브 소개서 · 키보드 ← / → 키로 슬라이드 이동 · 2026-12-22
+          </div>
+        </section>
 
-    <p class="footer-note">MEGAGEN 국내영업본부 미디어·자료 허브 안내서 · 최종 업데이트 2026-12-22</p>
-  </main>
+      </div>
+    </main>
+
+    <!-- Bottom Navigation Bar -->
+    <footer class="deck-bottombar">
+      <button id="btn-prev" class="nav-arrow" type="button" aria-label="이전 슬라이드">← 이전</button>
+      <div class="deck-progress-wrap">
+        <div id="slide-dots" class="slide-dots" role="tablist" aria-label="슬라이드 선택"></div>
+        <span id="slide-counter" class="slide-counter">1 / 9</span>
+      </div>
+      <button id="btn-next" class="nav-arrow" type="button" aria-label="다음 슬라이드">다음 →</button>
+    </footer>
+  </div>
 
   <script>
     (function () {
+      const slides = Array.from(document.querySelectorAll('.slide'));
+      const btnPrev = document.getElementById('btn-prev');
+      const btnNext = document.getElementById('btn-next');
+      const counter = document.getElementById('slide-counter');
+      const dotsWrap = document.getElementById('slide-dots');
+      const jumpPart1 = document.getElementById('jump-part1');
+      const jumpPart2 = document.getElementById('jump-part2');
+      const btnFullscreen = document.getElementById('btn-fullscreen');
+      const viewport = document.getElementById('slide-viewport');
+
+      let current = 0;
+
+      // Build dots
+      const dots = slides.map((s, idx) => {
+        const dot = document.createElement('button');
+        dot.type = 'button';
+        dot.className = 'slide-dot' + (s.dataset.part === '2' ? ' is-b2c' : '');
+        dot.setAttribute('aria-label', `${idx + 1}번 슬라이드로 이동`);
+        dot.addEventListener('click', () => goTo(idx));
+        dotsWrap.appendChild(dot);
+        return dot;
+      });
+
+      function goTo(index) {
+        const next = Math.max(0, Math.min(slides.length - 1, index));
+        current = next;
+        slides.forEach((s, i) => {
+          s.classList.toggle('is-active', i === current);
+          s.classList.toggle('is-prev', i < current);
+          if (i === current) s.scrollTop = 0;
+        });
+        dots.forEach((d, i) => d.classList.toggle('is-active', i === current));
+        counter.textContent = `${current + 1} / ${slides.length}`;
+        btnPrev.disabled = current === 0;
+        btnNext.disabled = current === slides.length - 1;
+
+        const isPart2 = slides[current].dataset.part === '2';
+        jumpPart1.classList.toggle('is-active', !isPart2);
+        jumpPart2.classList.toggle('is-active', isPart2);
+      }
+
+      btnPrev.addEventListener('click', () => goTo(current - 1));
+      btnNext.addEventListener('click', () => goTo(current + 1));
+      jumpPart1.addEventListener('click', () => goTo(1));
+      jumpPart2.addEventListener('click', () => goTo(6));
+
+      if (btnFullscreen) {
+        btnFullscreen.addEventListener('click', () => {
+          if (!document.fullscreenElement) {
+            document.documentElement.requestFullscreen?.().catch(() => {});
+          } else {
+            document.exitFullscreen?.().catch(() => {});
+          }
+        });
+      }
+
+      document.addEventListener('keydown', (e) => {
+        if (e.target && ['INPUT', 'TEXTAREA', 'SELECT'].includes(e.target.tagName)) return;
+        if (e.key === 'ArrowRight' || e.key === 'PageDown' || e.key === ' ') {
+          e.preventDefault();
+          goTo(current + 1);
+        } else if (e.key === 'ArrowLeft' || e.key === 'PageUp') {
+          e.preventDefault();
+          goTo(current - 1);
+        } else if (e.key === 'Home') {
+          goTo(0);
+        } else if (e.key === 'End') {
+          goTo(slides.length - 1);
+        } else if (e.key.toLowerCase() === 'f') {
+          btnFullscreen?.click();
+        }
+      });
+
+      // Touch swipe navigation
+      let touchStartX = 0;
+      viewport.addEventListener('touchstart', (e) => {
+        touchStartX = e.changedTouches[0].clientX;
+      }, { passive: true });
+      viewport.addEventListener('touchend', (e) => {
+        const dx = e.changedTouches[0].clientX - touchStartX;
+        if (Math.abs(dx) > 48) {
+          goTo(dx < 0 ? current + 1 : current - 1);
+        }
+      }, { passive: true });
+
+      // Interactive Pitch Simulator (Slide 8)
       const SAMPLES = {
         b2b_casual:
           '원장님, 안녕하세요! 메가젠임플란트입니다.\nAccelerated Loading Solution 관련하여 진료에 참고하실 만한 자료를 공유드립니다.\n\n[ARi, 왜 2mm 하방 식립을 추천할까?]\n\n1. ARi 임플란트의 2mm 하방(Subcrestal) 식립이 왜 유리한지 생물학적·해부학적 근거를 설명합니다.\n2. 얇은 치조골에서도 변연골 흡수(MBL)를 최소화하고 안정적인 연조직 볼륨을 확보하는 핵심 원리입니다.\n3. ARi 식립 깊이 기준에 대해 질문하는 원장님께 핵심 근거 영상으로 전달해 보세요.\n\n▶ 영상 바로 보기: https://www.youtube.com/watch?v=5_ZzvTD32Xo\n\n보시고 궁금하신 점이나 데모·추가 자료가 필요하시면 언제든 편하게 말씀해 주세요!',
@@ -976,22 +1107,22 @@
 
       const group = document.getElementById('demo-tone-group');
       const bubble = document.getElementById('demo-bubble');
-      if (!group || !bubble) return;
-
-      function setTone(key) {
-        bubble.textContent = SAMPLES[key] || SAMPLES.b2b_casual;
-        group.querySelectorAll('.seg-btn').forEach((btn) => {
-          btn.classList.toggle('is-active', btn.dataset.demo === key);
+      if (group && bubble) {
+        function setTone(key) {
+          bubble.textContent = SAMPLES[key] || SAMPLES.b2b_casual;
+          group.querySelectorAll('.demo-btn').forEach((btn) => {
+            btn.classList.toggle('is-active', btn.dataset.demo === key);
+          });
+        }
+        group.addEventListener('click', (e) => {
+          const btn = e.target.closest('.demo-btn');
+          if (!btn || !btn.dataset.demo) return;
+          setTone(btn.dataset.demo);
         });
+        setTone('b2b_casual');
       }
 
-      group.addEventListener('click', (e) => {
-        const btn = e.target.closest('.seg-btn');
-        if (!btn || !btn.dataset.demo) return;
-        setTone(btn.dataset.demo);
-      });
-
-      setTone('b2b_casual');
+      goTo(0);
     })();
   </script>
 </body>
