@@ -195,15 +195,14 @@ button, input, select, textarea {
   top: 48px;
   left: 0;
   right: 0;
-  background: rgba(255, 255, 255, 0.96);
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
+  background: #ffffff;
   border-bottom: 1px solid var(--border-strong);
   padding: 10px 16px 14px;
   display: flex;
   flex-direction: column;
   gap: 4px;
-  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.08);
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.14);
+  z-index: 120;
 }
 
 .mobile-menu button,

@@ -43,11 +43,30 @@
     { id: 'aftercare', label: '수술 후 주의사항', keywords: ['주의사항', '관리', '회복', '수술 후', '통증'] }
   ];
 
+  const CURATED_COLLECTIONS = {
+    digital: {
+      id: 'digital',
+      title: '디지털 · 전악 수복 핵심',
+      match: (it) => it.solutionList.includes('Full Mouth Solution') || /r2gate|axa|전악|디지털/i.test(it.title)
+    },
+    implant: {
+      id: 'implant',
+      title: '임플란트 · 즉시식립 라인업',
+      match: (it) => it.solutionList.includes('Molar Immediate Solution') || /ari|bluediamond|anyridge|cuff/i.test(it.title)
+    },
+    clinical: {
+      id: 'clinical',
+      title: 'Sinus · GBR · 레이저 실전',
+      match: (it) => it.solutionList.includes('Waterlase_Biolase') || /mica|mila|sinus|gbr|meg-col|플라즈마|waterlase/i.test(it.title)
+    }
+  };
+
   const state = {
     items: [],
     audience: 'B2B',
     view: 'home', // 'home' | 'explore'
     solution: 'all',
+    collection: '', // '' | 'digital' | 'implant' | 'clinical'
     format: 'all', // 'all' | 'Short form' | 'Long form'
     topic: '전체',
     favOnly: false,
@@ -756,7 +775,7 @@
         `<span class="chapter-count">${countLabel}</span>`;
       btn.addEventListener('click', () => {
         if (ch.id === 'home') goHome();
-        else openExplore({ solution: ch.id, topic: '전체', format: 'all', favOnly: false });
+        else openExplore({ collection: '', solution: ch.id, topic: '전체', format: 'all', favOnly: false });
       });
       els.chapterNav.appendChild(btn);
     });
@@ -874,13 +893,20 @@
       return selected;
     };
 
-    const s1 = pick((it) => it.solutionList.includes('Full Mouth Solution') || /r2gate|axa|전악|디지털/i.test(it.title));
-    const s2 = pick((it) => it.solutionList.includes('Molar Immediate Solution') || /ari|bluediamond|anyridge|cuff/i.test(it.title));
-    const s3 = pick((it) => it.solutionList.includes('Waterlase_Biolase') || /mica|mila|sinus|gbr|meg-col|플라즈마|waterlase/i.test(it.title));
+    const s1 = pick(CURATED_COLLECTIONS.digital.match);
+    const s2 = pick(CURATED_COLLECTIONS.implant.match);
+    const s3 = pick(CURATED_COLLECTIONS.clinical.match);
 
     renderShelf(els.shelfSection1, els.shelfGrid1, s1);
     renderShelf(els.shelfSection2, els.shelfGrid2, s2);
     renderShelf(els.shelfSection3, els.shelfGrid3, s3);
+
+    const c1Count = audienceItems.filter(CURATED_COLLECTIONS.digital.match).length;
+    const c2Count = audienceItems.filter(CURATED_COLLECTIONS.implant.match).length;
+    const c3Count = audienceItems.filter(CURATED_COLLECTIONS.clinical.match).length;
+    els.shelfLink1.textContent = `모두 보기 (${c1Count}건) ›`;
+    els.shelfLink2.textContent = `모두 보기 (${c2Count}건) ›`;
+    els.shelfLink3.textContent = `모두 보기 (${c3Count}건) ›`;
 
     els.browseAllDesc.textContent = `솔루션·제품군·키워드로 ${audienceItems.length}건 전체 라이브러리를 빠르게 필터링해 보세요.`;
     els.btnBrowseAll.textContent = `전체 ${audienceItems.length}건 살펴보기`;
@@ -918,6 +944,7 @@
     });
 
     let list = audienceItems.filter((it) => {
+      if (state.collection && CURATED_COLLECTIONS[state.collection] && !CURATED_COLLECTIONS[state.collection].match(it)) return false;
       if (state.solution !== 'all' && !it.solutionList.includes(state.solution)) return false;
       if (state.format !== 'all' && it.mediaType !== state.format) return false;
       if (state.topic !== '전체' && !matchesTopic(it, state.topic)) return false;
@@ -941,16 +968,18 @@
       ? '내 즐겨찾기'
       : q
         ? `‘${state.query.trim()}’ 검색 결과`
-        : state.format !== 'all'
-          ? state.format
-          : state.solution !== 'all'
-            ? formatSolutionLabel(state.solution)
-            : state.topic !== '전체'
-              ? (getTopics().find((t) => t.id === state.topic)?.label || state.topic)
-              : '전체 자료';
+        : state.collection && CURATED_COLLECTIONS[state.collection]
+          ? CURATED_COLLECTIONS[state.collection].title
+          : state.format !== 'all'
+            ? state.format
+            : state.solution !== 'all'
+              ? formatSolutionLabel(state.solution)
+              : state.topic !== '전체'
+                ? (getTopics().find((t) => t.id === state.topic)?.label || state.topic)
+                : '전체 자료';
 
     els.exploreTitle.innerHTML = `${titleBase}<span class="muted-count">${list.length}건</span>`;
-    els.btnResetFilters.hidden = !(state.solution !== 'all' || state.format !== 'all' || state.topic !== '전체' || state.favOnly || q);
+    els.btnResetFilters.hidden = !(state.collection || state.solution !== 'all' || state.format !== 'all' || state.topic !== '전체' || state.favOnly || q);
 
     els.catalogGrid.innerHTML = '';
     if (list.length === 0) {
@@ -1005,6 +1034,7 @@
     state.audience = aud;
     state.view = 'home';
     state.solution = 'all';
+    state.collection = '';
     state.format = 'all';
     state.topic = '전체';
     state.favOnly = false;
@@ -1017,6 +1047,7 @@
   function goHome() {
     state.view = 'home';
     state.solution = 'all';
+    state.collection = '';
     state.format = 'all';
     state.topic = '전체';
     state.favOnly = false;
@@ -1031,6 +1062,7 @@
 
   function openExplore(opts = {}) {
     state.view = 'explore';
+    if (opts.collection !== undefined) state.collection = opts.collection;
     if (opts.solution !== undefined) state.solution = opts.solution;
     if (opts.format !== undefined) state.format = opts.format;
     if (opts.topic !== undefined) state.topic = opts.topic;
@@ -1151,8 +1183,8 @@
       if (state.view !== 'home') goHome();
       setTimeout(() => $('shorts')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 60);
     });
-    els.navExplore.addEventListener('click', () => openExplore({ solution: 'all', format: 'all', topic: '전체', favOnly: false }));
-    els.navFav.addEventListener('click', () => openExplore({ solution: 'all', format: 'all', topic: '전체', favOnly: true }));
+    els.navExplore.addEventListener('click', () => openExplore({ collection: '', solution: 'all', format: 'all', topic: '전체', favOnly: false }));
+    els.navFav.addEventListener('click', () => openExplore({ collection: '', solution: 'all', format: 'all', topic: '전체', favOnly: true }));
 
     els.btnMobileMenu.addEventListener('click', () => {
       const open = els.mobileMenu.hidden;
@@ -1165,19 +1197,19 @@
       if (state.view !== 'home') goHome();
       setTimeout(() => $('shorts')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 60);
     });
-    els.mNavExplore.addEventListener('click', () => openExplore({ solution: 'all', format: 'all', topic: '전체', favOnly: false }));
-    els.mNavFav.addEventListener('click', () => openExplore({ solution: 'all', format: 'all', topic: '전체', favOnly: true }));
+    els.mNavExplore.addEventListener('click', () => openExplore({ collection: '', solution: 'all', format: 'all', topic: '전체', favOnly: false }));
+    els.mNavFav.addEventListener('click', () => openExplore({ collection: '', solution: 'all', format: 'all', topic: '전체', favOnly: true }));
     els.mNavUid.addEventListener('click', () => { closeMobileMenu(); openUserIdModal(true); });
 
-    els.linkFeaturedAll.addEventListener('click', () => openExplore({ solution: 'all', format: 'all', topic: '전체', favOnly: false }));
-    els.linkShortsAll.addEventListener('click', () => openExplore({ solution: 'all', format: 'Short form', topic: '전체', favOnly: false }));
-    els.shelfLink1.addEventListener('click', () => openExplore({ solution: 'Full Mouth Solution', format: 'all', topic: '전체', favOnly: false }));
-    els.shelfLink2.addEventListener('click', () => openExplore({ solution: 'Molar Immediate Solution', format: 'all', topic: '전체', favOnly: false }));
-    els.shelfLink3.addEventListener('click', () => openExplore({ solution: 'all', format: 'all', topic: 'Sinus', favOnly: false }));
-    els.btnBrowseAll.addEventListener('click', () => openExplore({ solution: 'all', format: 'all', topic: '전체', favOnly: false }));
+    els.linkFeaturedAll.addEventListener('click', () => openExplore({ collection: '', solution: 'all', format: 'all', topic: '전체', favOnly: false }));
+    els.linkShortsAll.addEventListener('click', () => openExplore({ collection: '', solution: 'all', format: 'Short form', topic: '전체', favOnly: false }));
+    els.shelfLink1.addEventListener('click', () => openExplore({ collection: 'digital', solution: 'all', format: 'all', topic: '전체', favOnly: false }));
+    els.shelfLink2.addEventListener('click', () => openExplore({ collection: 'implant', solution: 'all', format: 'all', topic: '전체', favOnly: false }));
+    els.shelfLink3.addEventListener('click', () => openExplore({ collection: 'clinical', solution: 'all', format: 'all', topic: '전체', favOnly: false }));
+    els.btnBrowseAll.addEventListener('click', () => openExplore({ collection: '', solution: 'all', format: 'all', topic: '전체', favOnly: false }));
     els.btnBackHome.addEventListener('click', goHome);
     els.footerHome.addEventListener('click', goHome);
-    els.footerExplore.addEventListener('click', () => openExplore({ solution: 'all', format: 'all', topic: '전체', favOnly: false }));
+    els.footerExplore.addEventListener('click', () => openExplore({ collection: '', solution: 'all', format: 'all', topic: '전체', favOnly: false }));
     els.btnResetFilters.addEventListener('click', goHome);
 
     els.btnB2cGoB2b.addEventListener('click', () => switchAudience('B2B'));
