@@ -11,14 +11,19 @@
   const PAGE_SIZE = 24;
 
   const CHAPTER_META = [
-    { id: 'home', label: '쇼룸 홈' },
-    { id: 'Accelerated Loading Solution', label: 'Accelerated' },
-    { id: 'Molar Immediate Solution', label: 'Molar Immediate' },
-    { id: 'Full Mouth Solution', label: 'Full Mouth' },
-    { id: 'Waterlase_Biolase', label: 'Waterlase' },
-    { id: 'ENDO Solution', label: 'ENDO' },
-    { id: 'all', label: '전체 보기' }
+    { id: 'home', label: '쇼룸 홈', color: '' },
+    { id: 'Accelerated Loading Solution', label: 'Accelerated', color: '#0066b3' },
+    { id: 'Molar Immediate Solution', label: 'Molar Immediate', color: '#0f766e' },
+    { id: 'Full Mouth Solution', label: 'Full Mouth', color: '#1e3a5f' },
+    { id: 'Waterlase_Biolase', label: 'Waterlase', color: '#0d9488' },
+    { id: 'ENDO Solution', label: 'ENDO', color: '#475569' },
+    { id: 'all', label: '전체 보기', color: '' }
   ];
+
+  function getSolutionColor(sol) {
+    const found = CHAPTER_META.find((c) => c.id === sol);
+    return (found && found.color) || '#0066b3';
+  }
 
   function starIconSvg(filled) {
     return filled
@@ -670,7 +675,13 @@
 
     const eyebrow = document.createElement('div');
     eyebrow.className = 'card-eyebrow';
-    eyebrow.textContent = item.solutionList.length ? formatSolutionLabel(item.solutionList[0]) : 'MEGAGEN';
+    const primarySol = item.solutionList[0] || '';
+    const solColor = getSolutionColor(primarySol);
+    eyebrow.style.color = solColor;
+    const dot = document.createElement('span');
+    dot.className = 'eyebrow-dot';
+    dot.style.background = solColor;
+    eyebrow.append(dot, document.createTextNode(primarySol ? formatSolutionLabel(primarySol) : 'MEGAGEN'));
 
     const title = document.createElement('h3');
     title.className = 'card-title';
@@ -769,6 +780,7 @@
       btn.setAttribute('role', 'tab');
       btn.setAttribute('aria-selected', activeId === ch.id ? 'true' : 'false');
       btn.innerHTML =
+        (ch.color ? `<span class="chapter-dot" style="background:${ch.color}"></span>` : '') +
         `<span class="chapter-label">${ch.label}</span>` +
         (countLabel && ch.id !== 'home' ? `<span class="chapter-count">${countLabel}</span>` : '');
       btn.addEventListener('click', () => {

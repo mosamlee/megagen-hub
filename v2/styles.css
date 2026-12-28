@@ -430,9 +430,21 @@ button, input, select, textarea {
 }
 
 .chapter-item.active {
-  background: var(--text-primary);
-  border-color: var(--text-primary);
+  background: var(--mg-blue);
+  border-color: var(--mg-blue);
   color: #ffffff;
+}
+
+.chapter-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.chapter-item.active .chapter-dot {
+  background: #ffffff !important;
+  opacity: 0.9;
 }
 
 .chapter-label {
@@ -448,7 +460,7 @@ button, input, select, textarea {
 }
 
 .chapter-item.active .chapter-count {
-  color: rgba(255, 255, 255, 0.72);
+  color: rgba(255, 255, 255, 0.8);
 }
 
 /* Section Headers */
@@ -1006,10 +1018,20 @@ button, input, select, textarea {
 }
 
 .card-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
   font-size: 11.5px;
   font-weight: 600;
   color: var(--mg-blue);
   margin-bottom: 6px;
+}
+
+.eyebrow-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  flex-shrink: 0;
 }
 
 .card-title {
