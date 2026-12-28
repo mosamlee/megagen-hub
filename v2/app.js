@@ -11,14 +11,20 @@
   const PAGE_SIZE = 24;
 
   const CHAPTER_META = [
-    { id: 'home', label: '쇼룸 홈', icon: '<path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20h14V9.5"/>' },
-    { id: 'Accelerated Loading Solution', label: 'Accelerated', icon: '<path d="M13 2 4 14h7l-1 8 9-12h-7l1-8z"/>' },
-    { id: 'Molar Immediate Solution', label: 'Molar Immediate', icon: '<path d="M7 4c-2 0-3 2-3 4.5 0 3 1.5 4.5 2 8.5.3 2 1.2 3 2 3s1.2-1.5 2-4.5c.4-1.5 1.6-1.5 2 0 .8 3 1.2 4.5 2 4.5s1.7-1 2-3c.5-4 2-5.5 2-8.5C20 6 19 4 17 4c-2 0-3 1.2-5 1.2S9 4 7 4z"/>' },
-    { id: 'Full Mouth Solution', label: 'Full Mouth', icon: '<path d="M4 12c0-4 3.6-7 8-7s8 3 8 7-3.6 7-8 7-8-3-8-7z"/><path d="M8 12h8"/>' },
-    { id: 'Waterlase_Biolase', label: 'Waterlase', icon: '<path d="M12 2.69 6.34 8.35a8 8 0 1 0 11.32 0L12 2.69z"/>' },
-    { id: 'ENDO Solution', label: 'ENDO', icon: '<circle cx="12" cy="12" r="8"/><path d="M12 8v8M9 12h6"/>' },
-    { id: 'all', label: '전체 보기', icon: '<rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/>' }
+    { id: 'home', label: '쇼룸 홈' },
+    { id: 'Accelerated Loading Solution', label: 'Accelerated' },
+    { id: 'Molar Immediate Solution', label: 'Molar Immediate' },
+    { id: 'Full Mouth Solution', label: 'Full Mouth' },
+    { id: 'Waterlase_Biolase', label: 'Waterlase' },
+    { id: 'ENDO Solution', label: 'ENDO' },
+    { id: 'all', label: '전체 보기' }
   ];
+
+  function starIconSvg(filled) {
+    return filled
+      ? '<svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.5l2.9 5.9 6.5.9-4.7 4.6 1.1 6.5L12 17.3l-5.8 3.1 1.1-6.5-4.7-4.6 6.5-.9L12 2.5z"/></svg>'
+      : '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.5l2.9 5.9 6.5.9-4.7 4.6 1.1 6.5L12 17.3l-5.8 3.1 1.1-6.5-4.7-4.6 6.5-.9L12 2.5z"/></svg>';
+  }
 
   const B2B_TOPICS = [
     { id: '전체', label: '전체', keywords: [] },
@@ -699,16 +705,9 @@
     const faved = isFav(item.id);
     favBtn.className = `icon-btn${faved ? ' fav-active' : ''}`;
     favBtn.setAttribute('aria-label', faved ? '즐겨찾기 해제' : '즐겨찾기 추가');
-    favBtn.textContent = faved ? '★' : '☆';
+    favBtn.innerHTML = starIconSvg(faved);
     favBtn.addEventListener('click', () => toggleFav(item));
-
-    const detailBtn = document.createElement('button');
-    detailBtn.type = 'button';
-    detailBtn.className = 'icon-btn';
-    detailBtn.setAttribute('aria-label', '상세 가이드 보기');
-    detailBtn.textContent = '+';
-    detailBtn.addEventListener('click', () => openModal(item));
-    right.append(favBtn, detailBtn);
+    right.appendChild(favBtn);
 
     actions.append(left, right);
     body.append(eyebrow, title, summary, actions);
@@ -770,9 +769,8 @@
       btn.setAttribute('role', 'tab');
       btn.setAttribute('aria-selected', activeId === ch.id ? 'true' : 'false');
       btn.innerHTML =
-        `<span class="chapter-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ch.icon}</svg></span>` +
         `<span class="chapter-label">${ch.label}</span>` +
-        `<span class="chapter-count">${countLabel}</span>`;
+        (countLabel && ch.id !== 'home' ? `<span class="chapter-count">${countLabel}</span>` : '');
       btn.addEventListener('click', () => {
         if (ch.id === 'home') goHome();
         else openExplore({ collection: '', solution: ch.id, topic: '전체', format: 'all', favOnly: false });
@@ -821,13 +819,7 @@
       copyBtn.addEventListener('click', () => copyText(buildPitch(item, item.audience === 'B2C' ? 'b2c_clinic' : 'casual'), '영업 멘트를 복사했습니다.', item));
       grp.append(playBtn, copyBtn);
 
-      const plus = document.createElement('button');
-      plus.type = 'button';
-      plus.className = 'circle-btn';
-      plus.setAttribute('aria-label', '상세 보기');
-      plus.textContent = '+';
-      plus.addEventListener('click', () => openModal(item));
-      actions.append(grp, plus);
+      actions.append(grp);
 
       content.append(top, actions);
 
@@ -872,13 +864,14 @@
       copyBtn.className = 'pill-btn secondary sm';
       copyBtn.textContent = '멘트 복사';
       copyBtn.addEventListener('click', () => copyText(buildPitch(item, item.audience === 'B2C' ? 'b2c_clinic' : 'casual'), '영업 멘트를 복사했습니다.', item));
-      const plus = document.createElement('button');
-      plus.type = 'button';
-      plus.className = 'icon-btn';
-      plus.textContent = '+';
-      plus.setAttribute('aria-label', '상세 보기');
-      plus.addEventListener('click', () => openModal(item));
-      footer.append(copyBtn, plus);
+      const favBtn = document.createElement('button');
+      favBtn.type = 'button';
+      const faved = isFav(item.id);
+      favBtn.className = `icon-btn${faved ? ' fav-active' : ''}`;
+      favBtn.innerHTML = starIconSvg(faved);
+      favBtn.setAttribute('aria-label', faved ? '즐겨찾기 해제' : '즐겨찾기 추가');
+      favBtn.addEventListener('click', () => toggleFav(item));
+      footer.append(copyBtn, favBtn);
       body.append(title, footer);
       card.append(thumb, body);
       els.shortsRail.appendChild(card);

@@ -412,53 +412,43 @@ button, input, select, textarea {
 .chapter-item {
   flex: 0 0 auto;
   display: inline-flex;
-  flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 6px;
-  min-width: 108px;
-  padding: 12px 14px;
-  border-radius: var(--radius-tile);
-  border: 1px solid transparent;
-  background: transparent;
+  gap: 7px;
+  min-height: 38px;
+  padding: 8px 16px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--border-hairline);
+  background: var(--bg-white);
   color: var(--text-primary);
   cursor: pointer;
-  transition: background 0.2s var(--ease-apple), border-color 0.2s;
+  transition: background 0.2s var(--ease-apple), border-color 0.2s, color 0.2s;
 }
 
-.chapter-item:hover { background: var(--bg-alt); }
+.chapter-item:hover {
+  background: var(--bg-alt);
+}
 
 .chapter-item.active {
-  background: var(--bg-alt);
-  border-color: rgba(0, 102, 179, 0.28);
-}
-
-.chapter-icon {
-  width: 34px;
-  height: 34px;
-  border-radius: 10px;
-  display: grid;
-  place-items: center;
-  background: var(--bg-alt);
-  color: var(--text-primary);
-  transition: background 0.2s, color 0.2s;
-}
-
-.chapter-item.active .chapter-icon {
-  background: var(--mg-blue);
-  color: #fff;
+  background: var(--text-primary);
+  border-color: var(--text-primary);
+  color: #ffffff;
 }
 
 .chapter-label {
-  font-size: 12.5px;
+  font-size: 13px;
   font-weight: 600;
   white-space: nowrap;
 }
 
 .chapter-count {
-  font-size: 11px;
+  font-size: 12px;
+  font-weight: 500;
   color: var(--text-secondary);
-  margin-top: -3px;
+}
+
+.chapter-item.active .chapter-count {
+  color: rgba(255, 255, 255, 0.72);
 }
 
 /* Section Headers */
@@ -752,18 +742,22 @@ button, input, select, textarea {
   position: absolute;
   z-index: 2;
   inset: 50% auto auto 50%;
-  transform: translate(-50%, -50%);
-  width: 46px;
-  height: 46px;
+  transform: translate(-50%, -50%) scale(0.92);
+  width: 44px;
+  height: 44px;
   border-radius: 50%;
   background: rgba(255, 255, 255, 0.92);
   color: var(--text-primary);
   display: grid;
   place-items: center;
-  transition: transform 0.2s;
+  opacity: 0;
+  transition: opacity 0.2s var(--ease-apple), transform 0.2s var(--ease-apple);
 }
 
-.short-thumb:hover .short-play { transform: translate(-50%, -50%) scale(1.08); }
+.short-thumb:hover .short-play {
+  opacity: 1;
+  transform: translate(-50%, -50%) scale(1);
+}
 
 .short-body {
   padding: 14px 14px 14px;
@@ -980,10 +974,15 @@ button, input, select, textarea {
   display: grid;
   place-items: center;
   box-shadow: 0 6px 16px rgba(0, 0, 0, 0.18);
-  transition: transform 0.2s var(--ease-apple);
+  opacity: 0;
+  transform: scale(0.92);
+  transition: opacity 0.2s var(--ease-apple), transform 0.2s var(--ease-apple);
 }
 
-.card-thumb:hover .card-play-overlay { transform: scale(1.08); }
+.card-thumb:hover .card-play-overlay {
+  opacity: 1;
+  transform: scale(1);
+}
 
 .card-format-pill {
   position: absolute;
