@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
+  <title>MEGAGEN 미디어·자료 허브 (v3 라이브러리)</title>
+  <link id="site-favicon" rel="icon" href="../assets/favicon.ico" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard-dynamic-subset.min.css" />
+  <link rel="stylesheet" href="styles.css?v=1" />
+</head>
+<body>
+
+  <!-- Mobile Top Header (< 1024px) -->
+  <header class="mobile-header" id="mobile-header">
+    <div class="mobile-header-row">
+      <button class="icon-trigger" id="btn-drawer-open" type="button" aria-label="메뉴 열기" aria-expanded="false" aria-controls="sidebar">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true">
+          <line x1="4" y1="7" x2="20" y2="7" />
+          <line x1="4" y1="12" x2="20" y2="12" />
+          <line x1="4" y1="17" x2="20" y2="17" />
+        </svg>
+      </button>
+      <button class="mobile-brand" id="btn-mobile-brand" type="button" aria-label="전체 자료 보기">
+        <span class="brand-logo-wrap" id="mobile-logo-wrap">
+          <img src="../assets/logo.png" alt="MEGAGEN" onerror="this.parentElement.classList.add('is-fallback')" />
+          <span class="brand-mark-fallback">M</span>
+        </span>
+        <span class="brand-text">미디어 허브</span>
+      </button>
+      <button class="mobile-uid-btn" id="btn-mobile-feedback" type="button" aria-label="피드백">요청</button>
+    </div>
+    <div class="mobile-seg-wrap">
+      <div class="aud-seg" role="tablist" aria-label="콘텐츠 대상 구분">
+        <button type="button" id="m-aud-b2b" class="active" role="tab" aria-selected="true">원장님용 B2B</button>
+        <button type="button" id="m-aud-b2c" role="tab" aria-selected="false">환자·대기실 B2C</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Sidebar Backdrop (Mobile Drawer) -->
+  <div class="drawer-backdrop" id="drawer-backdrop" hidden></div>
+
+  <!-- App Shell (Unlocked after employee ID check) -->
+  <div class="app-shell" id="main-content" hidden>
+
+    <!-- Left Fixed Sidebar (Desktop) / Slide-in Drawer (Mobile) -->
+    <aside class="sidebar" id="sidebar" aria-label="라이브러리 탐색">
+      <div class="sidebar-top">
+        <button class="brand" id="btn-brand-home" type="button" aria-label="전체 자료로 이동">
+          <span class="brand-logo-wrap" id="brand-logo-wrap">
+            <img src="../assets/logo.png" alt="MEGAGEN" onerror="this.parentElement.classList.add('is-fallback')" />
+            <span class="brand-mark-fallback">M</span>
+          </span>
+          <span class="brand-text">미디어 허브</span>
+          <span class="version-pill">v3</span>
+        </button>
+        <button class="sidebar-close" id="btn-drawer-close" type="button" aria-label="사이드바 닫기">×</button>
+      </div>
+
+      <!-- Audience Switcher -->
+      <div class="sidebar-section">
+        <div class="aud-seg" role="tablist" aria-label="콘텐츠 대상 전환">
+          <button type="button" id="nav-b2b" class="active" role="tab" aria-selected="true">
+            <span>원장님용</span>
+            <span class="seg-count" id="count-b2b">0</span>
+          </button>
+          <button type="button" id="nav-b2c" role="tab" aria-selected="false">
+            <span>환자·대기실</span>
+            <span class="seg-count" id="count-b2c">0</span>
+          </button>
+        </div>
+      </div>
+
+      <nav class="sidebar-scroll" aria-label="카테고리 필터">
+        <!-- Quick Views -->
+        <div class="sidebar-group">
+          <div class="sidebar-label">빠른 보기</div>
+          <ul class="sidebar-list" id="quick-views"></ul>
+        </div>
+
+        <!-- Solutions (B2B) or Situations (B2C) -->
+        <div class="sidebar-group">
+          <div class="sidebar-label" id="category-group-label">솔루션</div>
+          <ul class="sidebar-list" id="category-list"></ul>
+        </div>
+
+        <!-- Media Format Filter -->
+        <div class="sidebar-group">
+          <div class="sidebar-label">자료 유형</div>
+          <ul class="sidebar-list" id="format-list"></ul>
+        </div>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="sync-row" id="status-ribbon">
+          <span class="sync-dot" id="status-dot"></span>
+          <span class="sync-text" id="status-text">시트 동기화 중...</span>
+        </div>
+        <div class="footer-btn-row">
+          <button class="side-util-btn" id="btn-user-id" type="button">아이디 등록</button>
+          <button class="side-util-btn" id="btn-feedback" type="button">자료 요청</button>
+        </div>
+        <div class="footer-link-row">
+          <a href="../v2/" class="side-ext-link">v2 쇼룸 비교</a>
+          <span class="ext-sep">·</span>
+          <a href="../admin.html" class="side-ext-link">관리자</a>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Fluid Main Workspace -->
+    <div class="workspace" id="top">
+      <!-- Sticky Top Command Bar -->
+      <header class="topbar">
+        <div class="search-box">
+          <svg class="search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="7" />
+            <path d="m20 20-3.5-3.5" />
+          </svg>
+          <input id="search-input" type="search" placeholder="제목, 제품명, 영업 키워드 검색 ( / )" aria-label="자료 검색" />
+          <kbd class="search-kbd" id="search-kbd" aria-hidden="true">/</kbd>
+          <button class="search-clear" id="search-clear" type="button" aria-label="검색어 지우기">×</button>
+        </div>
+
+        <div class="topbar-controls">
+          <select class="ctrl-select" id="tier-select" aria-label="용도 필터">
+            <option value="all">용도: 전체</option>
+            <option value="추천">추천 (제안용)</option>
+            <option value="참고">참고 (핸즈온·AS)</option>
+          </select>
+
+          <select class="ctrl-select" id="sort-select" aria-label="정렬 기준">
+            <option value="default">추천 우선</option>
+            <option value="latest">최신 등록순</option>
+            <option value="title">제목 가나다순</option>
+            <option value="short_first">숏폼 우선</option>
+          </select>
+
+          <div class="view-toggle" role="group" aria-label="보기 방식">
+            <button type="button" id="view-grid" class="active" aria-pressed="true" title="그리드 보기" aria-label="그리드 보기">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true">
+                <rect x="3" y="3" width="7" height="7" rx="1.5" />
+                <rect x="14" y="3" width="7" height="7" rx="1.5" />
+                <rect x="3" y="14" width="7" height="7" rx="1.5" />
+                <rect x="14" y="14" width="7" height="7" rx="1.5" />
+              </svg>
+              <span class="vt-label">그리드</span>
+            </button>
+            <button type="button" id="view-list" aria-pressed="false" title="리스트 보기" aria-label="리스트 보기">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+                <line x1="8" y1="6" x2="21" y2="6" />
+                <line x1="8" y1="12" x2="21" y2="12" />
+                <line x1="8" y1="18" x2="21" y2="18" />
+                <circle cx="4" cy="6" r="1" fill="currentColor" />
+                <circle cx="4" cy="12" r="1" fill="currentColor" />
+                <circle cx="4" cy="18" r="1" fill="currentColor" />
+              </svg>
+              <span class="vt-label">리스트</span>
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <!-- Main Library Content -->
+      <main class="content-area">
+        <div class="content-head">
+          <div class="content-title-wrap">
+            <h1 id="view-title">전체 자료</h1>
+            <span class="content-count" id="view-count">0건</span>
+          </div>
+          <button class="reset-btn" id="btn-reset-filters" type="button" hidden>필터 초기화</button>
+        </div>
+        <p class="content-sub" id="view-sub">원장님 상담에 바로 쓰는 핵심 영상과 영업 가이드를 한곳에 정리했습니다.</p>
+
+        <!-- Dynamic Topic Chips (auto-hide 0-count chips) -->
+        <div class="topic-bar" id="topic-chips" role="group" aria-label="주제별 세부 필터"></div>
+
+        <!-- B2C Empty State -->
+        <section class="empty-card" id="b2c-empty-view" hidden>
+          <span class="status-pill">현재 0건 · 콘텐츠 준비 중</span>
+          <h2>환자·대기실용 자료가 곧 업데이트됩니다.</h2>
+          <p>대기실 TV 재생과 환자 상담 설명에 바로 활용할 수 있는 자료를 이곳에 정리할 예정입니다.</p>
+          <div class="empty-actions">
+            <button class="btn primary" id="btn-b2c-go-b2b" type="button">원장님용(B2B) 보기</button>
+            <button class="btn secondary" id="btn-b2c-request" type="button">필요 자료 요청하기</button>
+          </div>
+        </section>
+
+        <!-- Media Container (switches between .media-grid and .media-list) -->
+        <section class="media-grid" id="catalog-container" aria-live="polite"></section>
+
+        <!-- Pagination -->
+        <div class="load-more-wrap" id="load-more-wrap" hidden>
+          <button class="btn secondary" id="btn-load-more" type="button">더 보기</button>
+        </div>
+
+        <footer class="workspace-footer">
+          <span>© 2026 MEGAGEN 국내영업본부 미디어·자료 허브 (v3 라이브러리)</span>
+          <div class="footer-links">
+            <a href="#top">맨 위로 ↑</a>
+            <a href="../v2/">v2 쇼룸</a>
+            <a href="../index.html">기존 허브</a>
+          </div>
+        </footer>
+      </main>
+    </div>
+  </div>
+
+  <!-- Detail & Video/PDF Modal (2-Column Desktop) -->
+  <div class="modal-backdrop" id="detail-modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <div>
+          <div class="modal-eyebrow" id="modal-eyebrow"></div>
+          <h2 class="modal-title" id="modal-title"></h2>
+        </div>
+        <button class="modal-close" id="modal-close" type="button" aria-label="닫기">×</button>
+      </div>
+
+      <div class="modal-body-grid">
+        <div class="modal-stage" id="modal-stage">
+          <iframe
+            id="modal-iframe"
+            src=""
+            title="미디어 미리보기"
+            referrerpolicy="strict-origin-when-cross-origin"
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+            allowfullscreen
+          ></iframe>
+        </div>
+
+        <div class="modal-side">
+          <ul class="modal-points" id="modal-points"></ul>
+
+          <div class="pitch-box">
+            <div class="pitch-tabs" id="pitch-tabs" role="tablist" aria-label="멘트 톤 선택"></div>
+            <textarea class="pitch-textarea" id="pitch-textarea" rows="5" aria-label="공유 멘트"></textarea>
+            <div class="modal-actions-primary">
+              <button class="btn primary" id="modal-copy-pitch" type="button">멘트 복사</button>
+              <a class="btn secondary" id="modal-open-yt" href="#" target="_blank" rel="noopener noreferrer">유튜브 열기</a>
+              <a class="btn secondary" id="modal-download" href="#" target="_blank" rel="noopener noreferrer" hidden>원본 다운로드</a>
+            </div>
+            <div class="modal-actions-secondary">
+              <button class="btn ghost sm" id="modal-share-link" type="button">링크 복사</button>
+              <button class="btn ghost sm" id="modal-helpful-btn" type="button">도움돼요</button>
+              <button class="btn ghost sm" id="modal-fav-btn" type="button">☆ 즐겨찾기</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Quick Pitch Modal -->
+  <div class="modal-backdrop" id="pitch-modal" role="dialog" aria-modal="true" aria-labelledby="pitch-modal-title">
+    <div class="modal-sheet is-compact">
+      <div class="modal-head">
+        <div>
+          <div class="modal-eyebrow">공유 멘트 미리보기</div>
+          <h2 class="modal-title" id="pitch-modal-title">멘트 복사</h2>
+        </div>
+        <button class="modal-close" id="pitch-modal-close" type="button" aria-label="닫기">×</button>
+      </div>
+      <p class="modal-lead">상황에 맞는 톤을 고른 뒤 바로 복사해 카톡·문자에 붙여 넣으세요.</p>
+      <div class="pitch-tabs" id="pitch-modal-tabs" role="tablist" aria-label="멘트 톤 선택"></div>
+      <textarea class="pitch-textarea" id="pitch-modal-textarea" rows="8" aria-label="멘트 미리보기"></textarea>
+      <div class="modal-compact-footer">
+        <button class="btn secondary" id="pitch-modal-cancel" type="button">닫기</button>
+        <button class="btn primary" id="pitch-modal-confirm" type="button">복사하기</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Mandatory Employee ID Modal -->
+  <div class="modal-backdrop" id="user-id-modal" role="dialog" aria-modal="true" aria-labelledby="uid-modal-title">
+    <div class="modal-sheet is-compact">
+      <div class="modal-head">
+        <div>
+          <div class="modal-eyebrow">MEGAGEN INTERNAL HUB</div>
+          <h2 class="modal-title" id="uid-modal-title">사내 아이디 확인</h2>
+        </div>
+        <button class="modal-close" id="user-id-modal-close" type="button" aria-label="닫기" hidden>×</button>
+      </div>
+      <p class="modal-lead">국내영업본부 임직원 전용 공간입니다. 사내 메신저 아이디를 입력해 주세요.</p>
+      <form id="user-id-form">
+        <label class="field-label" for="input-user-id">사내 아이디</label>
+        <input id="input-user-id" class="field-input" type="text" placeholder="예: hong.gildong" autocomplete="username" required />
+        <div id="user-id-error" class="field-error" hidden></div>
+        <button id="user-id-submit-btn" class="btn primary full-btn" type="submit">확인하고 시작</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Feedback Modal -->
+  <div class="modal-backdrop" id="feedback-modal" role="dialog" aria-modal="true" aria-labelledby="feedback-modal-title">
+    <div class="modal-sheet is-compact">
+      <div class="modal-head">
+        <div>
+          <div class="modal-eyebrow">FEEDBACK</div>
+          <h2 class="modal-title" id="feedback-modal-title">콘텐츠 요청 · 개선 제안</h2>
+        </div>
+        <button class="modal-close" id="feedback-modal-close" type="button" aria-label="닫기">×</button>
+      </div>
+      <p class="modal-lead">필요한 영상·자료나 불편한 점을 남겨주시면 순차 반영하겠습니다.</p>
+      <form id="feedback-form">
+        <label class="field-label" for="feedback-category">유형</label>
+        <select id="feedback-category" class="field-input">
+          <option value="필요 자료 요청">필요 자료 요청 (B2B/B2C)</option>
+          <option value="기능 개선 제안">기능 개선 제안</option>
+          <option value="오류 제보">오류 제보</option>
+          <option value="기타 의견">기타 의견</option>
+        </select>
+        <label class="field-label" for="feedback-message">내용</label>
+        <textarea id="feedback-message" class="pitch-textarea" rows="4" placeholder="예: ARi 대기실 환자용 1분 영상이 있으면 좋겠습니다." required></textarea>
+        <div class="modal-compact-footer">
+          <button class="btn secondary" id="feedback-modal-cancel" type="button">닫기</button>
+          <button class="btn primary" id="feedback-submit-btn" type="submit">보내기</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="../config.js?v=7"></script>
+  <script src="app.js?v=1"></script>
+</body>
+</html>
