@@ -1265,7 +1265,33 @@ button, input, select, textarea {
 }
 
 .modal-sheet.is-compact { max-width: 440px; }
-.modal-sheet.is-print { max-width: 960px; }
+.modal-sheet.is-print {
+  max-width: 980px;
+}
+
+/* PDF(Print Collateral) 전용 2단 레이아웃: 좌측에 1페이지 전체 한눈에, 우측에 요약·멘트 */
+.modal-pdf-layout {
+  display: block;
+}
+
+@media (min-width: 820px) {
+  .modal-sheet.is-print .modal-pdf-layout {
+    display: grid;
+    grid-template-columns: minmax(340px, 460px) minmax(0, 1fr);
+    gap: 24px;
+    align-items: start;
+    margin-top: 14px;
+  }
+  .modal-sheet.is-print .modal-stage.is-print {
+    margin-top: 0;
+    height: min(72vh, 640px);
+    min-height: 460px;
+    max-height: none;
+  }
+  .modal-sheet.is-print .modal-points {
+    margin-top: 0;
+  }
+}
 
 @keyframes modalIn {
   from { opacity: 0; transform: translateY(14px) scale(0.98); }
@@ -1317,8 +1343,8 @@ button, input, select, textarea {
 
 .modal-stage.is-print {
   aspect-ratio: auto;
-  height: 58vh;
-  min-height: 400px;
+  height: 54vh;
+  min-height: 360px;
   max-height: 640px;
   background: #f1f5f9;
   border: 1px solid rgba(0, 0, 0, 0.08);

@@ -8,7 +8,7 @@
   <title>MEGAGEN 국내영업본부 미디어·자료 허브 (v2)</title>
   <link id="site-favicon" rel="icon" href="../assets/favicon.ico" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard-dynamic-subset.min.css" />
-  <link rel="stylesheet" href="styles.css?v=7" />
+  <link rel="stylesheet" href="styles.css?v=8" />
 </head>
 <body>
 
@@ -258,32 +258,36 @@
       <div class="modal-eyebrow" id="modal-eyebrow"></div>
       <h3 class="modal-title" id="modal-title"></h3>
 
-      <div class="modal-stage" id="modal-stage">
-        <iframe
-          id="modal-iframe"
-          src=""
-          title="YouTube video player"
-          referrerpolicy="strict-origin-when-cross-origin"
-          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-          allowfullscreen
-        ></iframe>
-      </div>
+      <div class="modal-pdf-layout">
+        <div class="modal-stage" id="modal-stage">
+          <iframe
+            id="modal-iframe"
+            src=""
+            title="YouTube video player"
+            referrerpolicy="strict-origin-when-cross-origin"
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+            allowfullscreen
+          ></iframe>
+        </div>
 
-      <ul class="modal-points" id="modal-points"></ul>
+        <div class="modal-side">
+          <ul class="modal-points" id="modal-points"></ul>
 
-      <div class="pitch-section">
-        <div class="pitch-tabs" id="pitch-tabs" role="tablist" aria-label="영업 멘트 톤 선택"></div>
-        <textarea class="pitch-textarea" id="pitch-textarea" rows="4" aria-label="영업 멘트"></textarea>
-        <div class="modal-footer-actions">
-          <div class="btn-group">
-            <button class="pill-btn primary" id="modal-copy-pitch" type="button">멘트 복사</button>
-            <a class="pill-btn secondary" id="modal-open-yt" href="#" target="_blank" rel="noopener noreferrer">유튜브 열기</a>
-            <a class="pill-btn secondary" id="modal-download" href="#" target="_blank" rel="noopener noreferrer" hidden>원본 다운로드</a>
-          </div>
-          <div class="btn-group">
-            <button class="pill-btn secondary" id="modal-share-link" type="button">링크 복사</button>
-            <button class="pill-btn secondary" id="modal-helpful-btn" type="button">도움돼요</button>
-            <button class="pill-btn secondary" id="modal-fav-btn" type="button">☆ 즐겨찾기</button>
+          <div class="pitch-section">
+            <div class="pitch-tabs" id="pitch-tabs" role="tablist" aria-label="영업 멘트 톤 선택"></div>
+            <textarea class="pitch-textarea" id="pitch-textarea" rows="4" aria-label="영업 멘트"></textarea>
+            <div class="modal-footer-actions">
+              <div class="btn-group">
+                <button class="pill-btn primary" id="modal-copy-pitch" type="button">멘트 복사</button>
+                <a class="pill-btn secondary" id="modal-open-yt" href="#" target="_blank" rel="noopener noreferrer">유튜브 열기</a>
+                <a class="pill-btn secondary" id="modal-download" href="#" target="_blank" rel="noopener noreferrer" hidden>원본 다운로드</a>
+              </div>
+              <div class="btn-group">
+                <button class="pill-btn secondary" id="modal-share-link" type="button">링크 복사</button>
+                <button class="pill-btn secondary" id="modal-helpful-btn" type="button">도움돼요</button>
+                <button class="pill-btn secondary" id="modal-fav-btn" type="button">☆ 즐겨찾기</button>
+              </div>
+            </div>
           </div>
         </div>
       </div>
@@ -353,6 +357,6 @@
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <script src="../config.js?v=7"></script>
-  <script src="app.js?v=14"></script>
+  <script src="app.js?v=15"></script>
 </body>
 </html>

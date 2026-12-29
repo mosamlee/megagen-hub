@@ -89,8 +89,8 @@
     },
     b2c_waiting: {
       id: 'b2c_waiting',
-      title: '대기실 TV · 사이니지',
-      match: (it) => /signage|사이니지|대기실|did/i.test(it.title)
+      title: '대기실 사이니지 · PDF',
+      match: (it) => it.mediaType === 'Print Collateral' || /signage|사이니지|대기실|did/i.test(it.title)
     },
     b2c_care: {
       id: 'b2c_care',
