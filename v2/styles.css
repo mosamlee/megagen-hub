@@ -1277,14 +1277,14 @@ button, input, select, textarea {
 @media (min-width: 820px) {
   .modal-sheet.is-print .modal-pdf-layout {
     display: grid;
-    grid-template-columns: minmax(340px, 460px) minmax(0, 1fr);
+    grid-template-columns: 360px minmax(0, 1fr);
     gap: 24px;
     align-items: start;
     margin-top: 14px;
   }
   .modal-sheet.is-print .modal-stage.is-print {
     margin-top: 0;
-    height: min(72vh, 640px);
+    height: min(76vh, 640px);
     min-height: 460px;
     max-height: none;
   }

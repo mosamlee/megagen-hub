@@ -100,7 +100,7 @@
     b2c_consult: {
       id: 'b2c_consult',
       title: '임플란트 · 심미 · 상담',
-      match: (it) => /임플란트|블루다이아몬드|ari|틀니|보철|라미네이트|미백|잇몸 ?성형|시린이|신경치료|물방울레이저|워터레이스|물레이저|바인더|포토북/i.test(it.title)
+      match: (it) => it.mediaType !== 'Print Collateral' && /임플란트|블루다이아몬드|ari|틀니|보철|라미네이트|미백|잇몸 ?성형|시린이|신경치료|물방울레이저|워터레이스|물레이저|바인더|포토북/i.test(it.title)
     }
   };
 
@@ -1025,7 +1025,20 @@
     els.shelfTitle2.textContent = `${col2.title}.`;
     els.shelfTitle3.textContent = `${col3.title}.`;
 
-    const s1 = pick(col1.match);
+    let s1 = [];
+    if (isB2C) {
+      const pool1 = audienceItems.filter((it) => !usedIds.has(it.id) && it.mediaType !== 'Short form' && col1.match(it));
+      const oneEach = [
+        pool1.find((it) => /waterlase|물방울레이저|워터레이스/i.test(it.title)),
+        pool1.find((it) => /bluediamond|블루다이아몬드/i.test(it.title)),
+        pool1.find((it) => /ari|bd cuff/i.test(it.title))
+      ].filter(Boolean);
+      const rest = pool1.filter((it) => !oneEach.includes(it));
+      s1 = [...oneEach, ...rest].slice(0, 3);
+      s1.forEach((s) => usedIds.add(s.id));
+    } else {
+      s1 = pick(col1.match);
+    }
     const s2 = pick(col2.match);
     const s3 = pick(col3.match);
 
