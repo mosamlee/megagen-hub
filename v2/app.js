@@ -1297,16 +1297,24 @@
     els.modalEyebrow.textContent = `${item.solutionList.map(formatSolutionLabel).join(' · ') || 'MEGAGEN'} · ${item.mediaType}`;
     els.modalTitle.textContent = cleanDisplayTitle(item.title);
     const isPrint = item.mediaType === 'Print Collateral';
+    const detailSheet = els.detailModal.querySelector('.modal-sheet');
+    if (detailSheet) detailSheet.classList.toggle('is-print', isPrint);
     els.modalStage.classList.toggle('is-short', item.mediaType === 'Short form');
+    els.modalStage.classList.toggle('is-print', isPrint);
     if (item.youtubeId) {
       els.modalIframe.src = `https://www.youtube.com/embed/${item.youtubeId}?rel=0&modestbranding=1`;
+      els.modalOpenYt.hidden = !item.youtubeUrl;
+      els.modalOpenYt.textContent = '유튜브 열기';
+      if (item.youtubeUrl) els.modalOpenYt.href = item.youtubeUrl;
     } else if (isPrint && item.driveFileId && !item.driveFileId.startsWith('sample-')) {
       els.modalIframe.src = `https://drive.google.com/file/d/${encodeURIComponent(item.driveFileId)}/preview`;
+      els.modalOpenYt.hidden = false;
+      els.modalOpenYt.textContent = '새 창에서 크게 보기';
+      els.modalOpenYt.href = `https://drive.google.com/file/d/${encodeURIComponent(item.driveFileId)}/view`;
     } else {
       els.modalIframe.src = '';
+      els.modalOpenYt.hidden = true;
     }
-    els.modalOpenYt.hidden = !item.youtubeUrl;
-    if (item.youtubeUrl) els.modalOpenYt.href = item.youtubeUrl;
     els.modalDownload.hidden = !item.downloadUrl;
     if (item.downloadUrl) els.modalDownload.href = item.downloadUrl;
 
@@ -1328,6 +1336,9 @@
 
   function closeModal() {
     els.detailModal.classList.remove('open');
+    const detailSheet = els.detailModal.querySelector('.modal-sheet');
+    if (detailSheet) detailSheet.classList.remove('is-print');
+    els.modalStage.classList.remove('is-print');
     els.modalIframe.src = '';
     state.activeItem = null;
     document.body.style.overflow = '';

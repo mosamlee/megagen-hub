@@ -1265,6 +1265,7 @@ button, input, select, textarea {
 }
 
 .modal-sheet.is-compact { max-width: 440px; }
+.modal-sheet.is-print { max-width: 960px; }
 
 @keyframes modalIn {
   from { opacity: 0; transform: translateY(14px) scale(0.98); }
@@ -1312,6 +1313,15 @@ button, input, select, textarea {
   max-height: 44vh;
   margin-left: auto;
   margin-right: auto;
+}
+
+.modal-stage.is-print {
+  aspect-ratio: auto;
+  height: 58vh;
+  min-height: 400px;
+  max-height: 640px;
+  background: #f1f5f9;
+  border: 1px solid rgba(0, 0, 0, 0.08);
 }
 
 .modal-stage iframe {
@@ -1501,5 +1511,6 @@ button, input, select, textarea {
   .modal-title { font-size: 18px; }
   .modal-stage { max-height: 30vh; }
   .modal-stage.is-short { max-height: 32vh; max-width: 180px; }
+  .modal-stage.is-print { height: 42vh; min-height: 260px; }
   .pitch-textarea { min-height: 76px; }
 }
