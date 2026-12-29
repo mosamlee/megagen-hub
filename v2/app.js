@@ -784,9 +784,14 @@
 
       const btn = document.createElement('button');
       btn.type = 'button';
-      btn.className = `chapter-item${activeId === ch.id ? ' active' : ''}`;
+      const isActive = activeId === ch.id;
+      btn.className = `chapter-item${isActive ? ' active' : ''}`;
+      if (isActive && ch.color) {
+        btn.style.background = ch.color;
+        btn.style.borderColor = ch.color;
+      }
       btn.setAttribute('role', 'tab');
-      btn.setAttribute('aria-selected', activeId === ch.id ? 'true' : 'false');
+      btn.setAttribute('aria-selected', isActive ? 'true' : 'false');
       btn.innerHTML =
         (ch.color ? `<span class="chapter-dot" style="background:${ch.color}"></span>` : '') +
         `<span class="chapter-label">${ch.label}</span>` +
