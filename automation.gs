@@ -32,7 +32,8 @@ const VALID_SOLUTIONS = [
   'Molar Immediate Solution',
   'Full Mouth Solution',
   'Waterlase_Biolase',
-  'ENDO Solution'
+  'ENDO Solution',
+  '장비_기타'
 ];
 const VALID_MEDIA_TYPES = ['Print Collateral', 'Long form', 'Short form'];
 

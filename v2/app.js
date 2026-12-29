@@ -17,6 +17,7 @@
     { id: 'Full Mouth Solution', label: 'Full Mouth', color: '#1e3a5f' },
     { id: 'Waterlase_Biolase', label: 'Waterlase', color: '#0d9488' },
     { id: 'ENDO Solution', label: 'ENDO', color: '#475569' },
+    { id: '장비_기타', label: '장비 · 기타', color: '#64748b' },
     { id: 'all', label: '전체 보기', color: '' }
   ];
 
@@ -230,7 +231,9 @@
   }
 
   function formatSolutionLabel(sol) {
-    return sol === 'Waterlase_Biolase' ? 'Waterlase · Biolase' : sol;
+    if (sol === 'Waterlase_Biolase') return 'Waterlase · Biolase';
+    if (sol === '장비_기타') return '장비 · 기타';
+    return sol;
   }
 
   function cleanDisplayTitle(title) {
