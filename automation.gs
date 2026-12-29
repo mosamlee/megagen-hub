@@ -21,6 +21,7 @@
  */
 
 const FEATURED_FOLDER_NAME = '00_Featured';
+const B2C_FOLDER_KEY = 'b2c';
 const LOG_SHEET_NAME = 'AccessLog';
 const FEEDBACK_SHEET_NAME = 'Feedback';
 const ALLOWED_USERS_SHEET_NAME = 'AllowedUsers';
@@ -491,12 +492,15 @@ function syncMediaHub() {
 
     if (folderName === FEATURED_FOLDER_NAME) {
       Logger.log('Featured 폴더 스캔: ' + folderName);
-      scanFolderRecursive_(folder, null, true, null, sheet, sheetIndex, config);
+      scanFolderRecursive_(folder, null, true, null, 'B2B', sheet, sheetIndex, config);
+    } else if (normalizeKey_(folderName) === B2C_FOLDER_KEY) {
+      Logger.log('B2C 전용 폴더 스캔: ' + folderName);
+      scanFolderRecursive_(folder, null, false, null, 'B2C', sheet, sheetIndex, config);
     } else {
       const solutionName = resolveSolutionName_(folderName);
       if (solutionName) {
         Logger.log('솔루션 폴더 스캔: ' + folderName + ' -> ' + solutionName);
-        scanFolderRecursive_(folder, solutionName, false, null, sheet, sheetIndex, config);
+        scanFolderRecursive_(folder, solutionName, false, null, 'B2B', sheet, sheetIndex, config);
       } else {
         Logger.log('매칭되지 않은 폴더 스킵: "' + folderName + '"');
       }
@@ -756,7 +760,8 @@ function resolveMediaType_(folderName) {
 /**
  * 솔루션/Featured 폴더 및 하위 포맷 폴더 재귀 스캔
  */
-function scanFolderRecursive_(folder, solutionName, isFeaturedFolder, inheritedMediaType, sheet, sheetIndex, config) {
+function scanFolderRecursive_(folder, solutionName, isFeaturedFolder, inheritedMediaType, targetAudience, sheet, sheetIndex, config) {
+  const audienceVal = targetAudience === 'B2C' ? 'B2C' : 'B2B';
   // 하위 폴더가 포맷명(01_Print Collateral / Long form / Short form 등)인 경우 숫자 접두사 제거 후 매칭
   const childFolders = folder.getFolders();
   while (childFolders.hasNext()) {
@@ -764,7 +769,8 @@ function scanFolderRecursive_(folder, solutionName, isFeaturedFolder, inheritedM
     const childName = child.getName().trim();
     const matchedMediaType = resolveMediaType_(childName);
     const nextMediaType = matchedMediaType || inheritedMediaType;
-    scanFolderRecursive_(child, solutionName, isFeaturedFolder, nextMediaType, sheet, sheetIndex, config);
+    const nextAudience = normalizeKey_(childName) === B2C_FOLDER_KEY ? 'B2C' : audienceVal;
+    scanFolderRecursive_(child, solutionName, isFeaturedFolder, nextMediaType, nextAudience, sheet, sheetIndex, config);
   }
 
   const files = folder.getFiles();
@@ -783,7 +789,7 @@ function scanFolderRecursive_(folder, solutionName, isFeaturedFolder, inheritedM
     const existing = sheetIndex[targetFileId];
 
     if (existing) {
-      // 이미 시트에 등록된 원본 파일인 경우: 태그 병합 또는 Featured 업데이트
+      // 이미 시트에 등록된 원본 파일인 경우: 태그 병합 또는 Featured / B2C 업데이트
       let changed = false;
       if (solutionName) {
         const merged = mergeSolutionTag_(existing.solutions, solutionName);
@@ -796,6 +802,11 @@ function scanFolderRecursive_(folder, solutionName, isFeaturedFolder, inheritedM
       if (isFeaturedFolder && !existing.isFeatured) {
         existing.isFeatured = true;
         sheet.getRange(existing.rowNumber, SHEET_HEADERS.indexOf('isFeatured') + 1).setValue(true);
+        changed = true;
+      }
+      if (audienceVal === 'B2C' && existing.audience !== 'B2C') {
+        existing.audience = 'B2C';
+        sheet.getRange(existing.rowNumber, SHEET_HEADERS.indexOf('audience') + 1).setValue('B2C');
         changed = true;
       }
       if (changed) {
@@ -845,7 +856,8 @@ function scanFolderRecursive_(folder, solutionName, isFeaturedFolder, inheritedM
       youtubeUrl,
       downloadUrl,
       thumbnailUrl,
-      new Date().toISOString()
+      new Date().toISOString(),
+      audienceVal
     ];
 
     sheet.appendRow(newRow);
@@ -853,7 +865,8 @@ function scanFolderRecursive_(folder, solutionName, isFeaturedFolder, inheritedM
     sheetIndex[targetFileId] = {
       rowNumber: rowNumber,
       solutions: solutionName || '',
-      isFeatured: isFeaturedFolder ? true : false
+      isFeatured: isFeaturedFolder ? true : false,
+      audience: audienceVal
     };
 
     Logger.log('신규 콘텐츠 등록 완료: ' + aiMeta.title);
@@ -872,6 +885,7 @@ function loadSheetIndex_(sheet) {
   const idCol = SHEET_HEADERS.indexOf('driveFileId');
   const solCol = SHEET_HEADERS.indexOf('solutions');
   const featCol = SHEET_HEADERS.indexOf('isFeatured');
+  const audCol = SHEET_HEADERS.indexOf('audience');
 
   data.forEach((row, idx) => {
     const driveFileId = String(row[idCol] || '').trim();
@@ -879,7 +893,8 @@ function loadSheetIndex_(sheet) {
       index[driveFileId] = {
         rowNumber: idx + 2,
         solutions: String(row[solCol] || ''),
-        isFeatured: row[featCol] === true || String(row[featCol]).toUpperCase() === 'TRUE'
+        isFeatured: row[featCol] === true || String(row[featCol]).toUpperCase() === 'TRUE',
+        audience: String(row[audCol] || '').trim().toUpperCase() === 'B2C' ? 'B2C' : 'B2B'
       };
     }
   });
