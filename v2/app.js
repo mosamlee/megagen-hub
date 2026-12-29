@@ -85,6 +85,7 @@
     query: '',
     visibleCount: PAGE_SIZE,
     activeItem: null,
+    activePitchItem: null,
     tone: 'casual',
     userId: '',
     didApplyUrlParams: false
@@ -172,6 +173,13 @@
     modalShareLink: $('modal-share-link'),
     modalHelpfulBtn: $('modal-helpful-btn'),
     modalFavBtn: $('modal-fav-btn'),
+    pitchModal: $('pitch-modal'),
+    pitchModalClose: $('pitch-modal-close'),
+    pitchModalTitle: $('pitch-modal-title'),
+    pitchModalTabs: $('pitch-modal-tabs'),
+    pitchModalTextarea: $('pitch-modal-textarea'),
+    pitchModalCancel: $('pitch-modal-cancel'),
+    pitchModalConfirm: $('pitch-modal-confirm'),
     userIdModal: $('user-id-modal'),
     userIdModalClose: $('user-id-modal-close'),
     userIdForm: $('user-id-form'),
@@ -706,7 +714,7 @@
     copyBtn.type = 'button';
     copyBtn.className = 'pill-btn secondary sm';
     copyBtn.textContent = '멘트 복사';
-    copyBtn.addEventListener('click', () => copyText(buildPitch(item, item.audience === 'B2C' ? 'b2c_clinic' : 'casual'), '영업 멘트를 복사했습니다.', item));
+    copyBtn.addEventListener('click', () => openPitchModal(item));
     left.append(playBtn, copyBtn);
 
     const right = document.createElement('div');
@@ -828,7 +836,7 @@
       copyBtn.type = 'button';
       copyBtn.className = 'pill-btn secondary';
       copyBtn.textContent = '멘트 복사';
-      copyBtn.addEventListener('click', () => copyText(buildPitch(item, item.audience === 'B2C' ? 'b2c_clinic' : 'casual'), '영업 멘트를 복사했습니다.', item));
+      copyBtn.addEventListener('click', () => openPitchModal(item));
       grp.append(playBtn, copyBtn);
 
       actions.append(grp);
@@ -875,7 +883,7 @@
       copyBtn.type = 'button';
       copyBtn.className = 'pill-btn secondary sm';
       copyBtn.textContent = '멘트 복사';
-      copyBtn.addEventListener('click', () => copyText(buildPitch(item, item.audience === 'B2C' ? 'b2c_clinic' : 'casual'), '영업 멘트를 복사했습니다.', item));
+      copyBtn.addEventListener('click', () => openPitchModal(item));
       const favBtn = document.createElement('button');
       favBtn.type = 'button';
       const faved = isFav(item.id);
@@ -1095,7 +1103,8 @@
     els.modalHelpfulBtn.textContent = helped ? '도움됨 ✓' : '도움돼요';
   }
 
-  function renderPitchTabs(item) {
+  function renderPitchTabsInto(container, item, textarea) {
+    if (!container) return;
     const tones = item.audience === 'B2C'
       ? [
           { id: 'b2c_clinic', label: '치과 전달용' },
@@ -1108,7 +1117,7 @@
           { id: 'followup', label: '후속 팔로업용' }
         ];
     if (!tones.some((t) => t.id === state.tone)) state.tone = tones[0].id;
-    els.pitchTabs.innerHTML = '';
+    container.innerHTML = '';
     tones.forEach((t) => {
       const btn = document.createElement('button');
       btn.type = 'button';
@@ -1118,11 +1127,34 @@
       btn.textContent = t.label;
       btn.addEventListener('click', () => {
         state.tone = t.id;
-        renderPitchTabs(item);
-        els.pitchTextarea.value = buildPitch(item, state.tone);
+        renderPitchTabsInto(container, item, textarea);
+        if (textarea) textarea.value = buildPitch(item, state.tone);
       });
-      els.pitchTabs.appendChild(btn);
+      container.appendChild(btn);
     });
+  }
+
+  function renderPitchTabs(item) {
+    renderPitchTabsInto(els.pitchTabs, item, els.pitchTextarea);
+  }
+
+  function openPitchModal(item) {
+    if (!item) return;
+    state.activePitchItem = item;
+    els.pitchModalTitle.textContent = cleanDisplayTitle(item.title);
+    renderPitchTabsInto(els.pitchModalTabs, item, els.pitchModalTextarea);
+    els.pitchModalTextarea.value = buildPitch(item, state.tone);
+    els.pitchModal.classList.add('open');
+    document.body.style.overflow = 'hidden';
+    setTimeout(() => els.pitchModalTextarea.focus(), 50);
+  }
+
+  function closePitchModal() {
+    els.pitchModal.classList.remove('open');
+    state.activePitchItem = null;
+    if (!els.detailModal.classList.contains('open')) {
+      document.body.style.overflow = '';
+    }
   }
 
   function openModal(item) {
@@ -1266,6 +1298,13 @@
     // Modal events
     els.modalClose.addEventListener('click', closeModal);
     els.detailModal.addEventListener('click', (e) => { if (e.target === els.detailModal) closeModal(); });
+    els.pitchModalClose.addEventListener('click', closePitchModal);
+    els.pitchModalCancel.addEventListener('click', closePitchModal);
+    els.pitchModal.addEventListener('click', (e) => { if (e.target === els.pitchModal) closePitchModal(); });
+    els.pitchModalConfirm.addEventListener('click', async () => {
+      await copyText(els.pitchModalTextarea.value, '영업 멘트를 복사했습니다.', state.activePitchItem);
+      closePitchModal();
+    });
     els.modalCopyPitch.addEventListener('click', () => copyText(els.pitchTextarea.value, '영업 멘트를 복사했습니다.', state.activeItem));
     els.modalDownload.addEventListener('click', () => { if (state.activeItem) sendAccessLog('download', state.activeItem); });
     els.modalHelpfulBtn.addEventListener('click', () => markHelpful(state.activeItem));
@@ -1342,6 +1381,7 @@
     document.addEventListener('keydown', (e) => {
       if (e.key === 'Escape') {
         closeFeedbackModal();
+        closePitchModal();
         closeModal();
         closeUserIdModal();
         closeMobileMenu();

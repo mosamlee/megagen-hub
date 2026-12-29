@@ -8,7 +8,7 @@
   <title>MEGAGEN 국내영업본부 미디어·자료 허브 (v2)</title>
   <link id="site-favicon" rel="icon" href="../assets/favicon.ico" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard-dynamic-subset.min.css" />
-  <link rel="stylesheet" href="styles.css?v=4" />
+  <link rel="stylesheet" href="styles.css?v=5" />
 </head>
 <body>
 
@@ -284,6 +284,22 @@
     </div>
   </div>
 
+  <!-- Pitch Preview & Copy Modal -->
+  <div class="modal-backdrop" id="pitch-modal" role="dialog" aria-modal="true" aria-labelledby="pitch-modal-title">
+    <div class="modal-sheet is-compact">
+      <button class="modal-close" id="pitch-modal-close" type="button" aria-label="닫기">×</button>
+      <div class="modal-eyebrow">영업 멘트 미리보기</div>
+      <h3 class="modal-title" id="pitch-modal-title">멘트 복사</h3>
+      <p class="modal-lead" style="margin-bottom:12px;">상황에 맞는 톤을 고른 뒤 내용을 확인하거나 수정해서 복사하세요.</p>
+      <div class="pitch-tabs" id="pitch-modal-tabs" role="tablist" aria-label="영업 멘트 톤 선택"></div>
+      <textarea class="pitch-textarea" id="pitch-modal-textarea" rows="8" aria-label="영업 멘트 미리보기"></textarea>
+      <div class="modal-footer-actions" style="justify-content:flex-end;">
+        <button class="pill-btn secondary" id="pitch-modal-cancel" type="button">닫기</button>
+        <button class="pill-btn primary" id="pitch-modal-confirm" type="button">복사하기</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Employee ID Modal (Mandatory Gate) -->
   <div class="modal-backdrop" id="user-id-modal" role="dialog" aria-modal="true" aria-labelledby="uid-modal-title">
     <div class="modal-sheet is-compact">
@@ -331,6 +347,6 @@
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <script src="../config.js?v=7"></script>
-  <script src="app.js?v=4"></script>
+  <script src="app.js?v=5"></script>
 </body>
 </html>

@@ -1228,6 +1228,15 @@ button, input, select, textarea {
 
 .modal-backdrop.open { display: flex; }
 
+#pitch-modal {
+  z-index: 220;
+}
+
+#user-id-modal,
+#feedback-modal {
+  z-index: 240;
+}
+
 .modal-sheet {
   width: 100%;
   max-width: 720px;
