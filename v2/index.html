@@ -182,8 +182,13 @@
           <div class="topic-chips" id="topic-chips" role="group" aria-label="제품·주제별 필터"></div>
           <div class="toolbar-right">
             <button class="fav-toggle" id="fav-toggle" type="button">☆ 내 즐겨찾기 (0)</button>
+            <select class="sort-select" id="tier-select" aria-label="용도 필터">
+              <option value="all">용도: 전체</option>
+              <option value="추천">추천 (제안용)</option>
+              <option value="참고">참고 (핸즈온·AS)</option>
+            </select>
             <select class="sort-select" id="sort-select" aria-label="정렬 기준">
-              <option value="default">기본순 (시트순)</option>
+              <option value="default">기본순 (추천 우선)</option>
               <option value="latest">최신 등록순</option>
               <option value="title">제목 가나다순</option>
               <option value="short_first">숏폼 우선</option>
@@ -347,6 +352,6 @@
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <script src="../config.js?v=7"></script>
-  <script src="app.js?v=6"></script>
+  <script src="app.js?v=7"></script>
 </body>
 </html>

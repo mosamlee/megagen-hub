@@ -79,6 +79,7 @@
     solution: 'all',
     collection: '', // '' | 'digital' | 'implant' | 'clinical'
     format: 'all', // 'all' | 'Short form' | 'Long form'
+    tier: 'all', // 'all' | '추천' | '참고'
     topic: '전체',
     favOnly: false,
     sort: 'default',
@@ -152,6 +153,7 @@
     btnResetFilters: $('btn-reset-filters'),
     topicChips: $('topic-chips'),
     favToggle: $('fav-toggle'),
+    tierSelect: $('tier-select'),
     sortSelect: $('sort-select'),
     catalogGrid: $('catalog-grid'),
     loadMoreWrap: $('load-more-wrap'),
@@ -329,10 +331,14 @@
       downloadUrl = `https://drive.google.com/uc?export=download&id=${encodeURIComponent(driveFileId)}`;
     }
     const rawAudience = String(raw.audience || '').trim().toUpperCase();
+    const rawTier = String(raw.tier || '').trim();
+    const rawStatus = String(raw.status || '').trim();
     return {
       id: String(raw.id || `ITEM-${idx + 1}`),
       driveFileId,
       audience: rawAudience === 'B2C' ? 'B2C' : 'B2B',
+      tier: rawTier === '참고' ? '참고' : '추천',
+      status: rawStatus,
       title: String(raw.title || '제목 없음').trim(),
       description: String(raw.description || '').trim(),
       mediaType,
@@ -589,8 +595,12 @@
   }
 
   // Filtering helpers
+  function isItemVisible(item) {
+    return item.status !== '숨김' && item.status !== '보류';
+  }
+
   function getAudienceItems() {
-    return state.items.filter((it) => it.audience === state.audience);
+    return state.items.filter((it) => it.audience === state.audience && isItemVisible(it));
   }
 
   function getTopics() {
@@ -965,6 +975,7 @@
       if (state.collection && CURATED_COLLECTIONS[state.collection] && !CURATED_COLLECTIONS[state.collection].match(it)) return false;
       if (state.solution !== 'all' && !it.solutionList.includes(state.solution)) return false;
       if (state.format !== 'all' && it.mediaType !== state.format) return false;
+      if (state.tier !== 'all' && it.tier !== state.tier) return false;
       if (state.topic !== '전체' && !matchesTopic(it, state.topic)) return false;
       if (state.favOnly && !isFav(it.id)) return false;
       if (q) {
@@ -980,6 +991,8 @@
       list = [...list].sort((a, b) => cleanDisplayTitle(a.title).localeCompare(cleanDisplayTitle(b.title), 'ko'));
     } else if (state.sort === 'short_first') {
       list = [...list].sort((a, b) => (a.mediaType === 'Short form' ? 0 : 1) - (b.mediaType === 'Short form' ? 0 : 1));
+    } else {
+      list = [...list].sort((a, b) => (a.tier === '추천' ? 0 : 1) - (b.tier === '추천' ? 0 : 1));
     }
 
     const titleBase = state.favOnly
@@ -997,7 +1010,7 @@
                 : '전체 자료';
 
     els.exploreTitle.innerHTML = `${titleBase}<span class="muted-count">${list.length}건</span>`;
-    els.btnResetFilters.hidden = !(state.collection || state.solution !== 'all' || state.format !== 'all' || state.topic !== '전체' || state.favOnly || q);
+    els.btnResetFilters.hidden = !(state.collection || state.solution !== 'all' || state.format !== 'all' || state.tier !== 'all' || state.topic !== '전체' || state.favOnly || q);
 
     els.catalogGrid.innerHTML = '';
     if (list.length === 0) {
@@ -1054,6 +1067,8 @@
     state.solution = 'all';
     state.collection = '';
     state.format = 'all';
+    state.tier = 'all';
+    if (els.tierSelect) els.tierSelect.value = 'all';
     state.topic = '전체';
     state.favOnly = false;
     state.visibleCount = PAGE_SIZE;
@@ -1067,6 +1082,8 @@
     state.solution = 'all';
     state.collection = '';
     state.format = 'all';
+    state.tier = 'all';
+    if (els.tierSelect) els.tierSelect.value = 'all';
     state.topic = '전체';
     state.favOnly = false;
     state.query = '';
@@ -1083,6 +1100,10 @@
     if (opts.collection !== undefined) state.collection = opts.collection;
     if (opts.solution !== undefined) state.solution = opts.solution;
     if (opts.format !== undefined) state.format = opts.format;
+    if (opts.tier !== undefined) {
+      state.tier = opts.tier;
+      if (els.tierSelect) els.tierSelect.value = opts.tier;
+    }
     if (opts.topic !== undefined) state.topic = opts.topic;
     if (opts.favOnly !== undefined) state.favOnly = opts.favOnly;
     if (opts.sort !== undefined) {
@@ -1288,6 +1309,14 @@
       state.visibleCount = PAGE_SIZE;
       renderExplore(getAudienceItems());
     });
+
+    if (els.tierSelect) {
+      els.tierSelect.addEventListener('change', (e) => {
+        state.tier = e.target.value;
+        state.visibleCount = PAGE_SIZE;
+        renderExplore(getAudienceItems());
+      });
+    }
 
     els.sortSelect.addEventListener('change', (e) => {
       state.sort = e.target.value;
