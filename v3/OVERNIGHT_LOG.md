@@ -39,3 +39,23 @@
    - 솔루션 선택 시 사이드바 `자료 유형` 건수도 선택된 솔루션 기준으로 재계산
    - 리스트 뷰에도 `추천` 배지 표시 + 동일 커버 PDF 카드 식별성 보강(제목·주제 배지 등)
    - 다른 자료 모달을 열 때마다 멘트 톤 탭이 기본값으로 리셋되도록 수정
+
+---
+
+## Round 2 — 2026-12-30 (에디토리얼 리디자인 + Round 1 TOP 3 수정)
+
+- **배포 커밋:** `787cdde` (`v3/index.html`, `v3/styles.css?v=2`, `v3/app.js?v=2`)
+- **야간 지연 사유:** 02:15경 코드 수정·문법검사(`node --check`) 완료 후 `git add`가 야간 권한 대기 상태에 걸려 푸시가 지연됨. 08:32 승인 직후 커밋·푸시 완료.
+
+### 구현 요약
+- **비주얼 리디자인 (`v2`와 명확히 차별화):**
+  - `#fafafa` 슬림 사이드바(`248px`) + 순백(`#ffffff`) 캔버스 + 헤어라인 경계선(`#e4e4e7`)
+  - 활성 사이드바 항목: 파란 알약 대신 좌측 블루 악센트 바(`inset 2.5px 0 0 #0066b3`)
+  - 카드 버튼: 파란 둥근 알약 남발 제거 → 차콜 모노크롬(`#18181b`) 각진 버튼(`7px`) + 아웃라인 보조 버튼 + 프레임리스 썸네일
+- **Round 1 TOP 3 수정 반영:**
+  1. **B2C 문구·파일명 정제:** `sanitizePatientDescription()` B2B 노이즈 패턴 확대(`경쟁력|공급하는|도입|메가젠임플란트가|특장점` 등), `getCleanDescription()` B2C 폴백 문구 교체, `cleanDisplayTitle()`로 `ARi_Signage`·`Waterlase_Signage_*_Clean` 등 국문 제목 변환
+  2. **모바일(375px) 개선:** `<select>` `appearance: none` + SVG 화살표 수직 중앙 정렬, 드로어 내부 탭/닫기/유틸/링크 `44px` 확보, 모바일 `.topbar` `position: static` 전환 및 `.search-kbd` 숨김, B2C 모드에서 `용도` 필터 숨김
+  3. **교차 필터·리스트·모달 개선:** 사이드바 `자료 유형` 건수를 현재 선택 솔루션/검색 기준으로 재계산, 리스트 뷰 `추천` 배지(`.row-featured`) 추가, PDF 커버 하단 주제 태그(`.pdf-cover-tag`) 추가, 모달 오픈 시 멘트 톤 탭 기본값 초기화
+
+### 독립 UX 리뷰어 평가 (Round 2)
+- **상태:** 보류 — `chrome_devtools` MCP 서버 실행 오류(`'ECTRON_RUN_AS_NODE' is not recognized...`)로 자동 브라우저 채점 미완료. *(문법검사 `node --check v3/app.js` 통과 및 `origin/main` 푸시 완료 — 실제 화면 확인 후 Round 3 진행 가능)*
