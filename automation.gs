@@ -48,7 +48,9 @@ const SHEET_HEADERS = [
   'downloadUrl',
   'thumbnailUrl',
   'createdAt',
-  'audience'
+  'audience',
+  'tier',
+  'status'
 ];
 
 const LOG_HEADERS = [
@@ -417,6 +419,8 @@ function doPost(e) {
       const solCol = SHEET_HEADERS.indexOf('solutions') + 1;
       const featCol = SHEET_HEADERS.indexOf('isFeatured') + 1;
       const audCol = SHEET_HEADERS.indexOf('audience') + 1;
+      const tierCol = SHEET_HEADERS.indexOf('tier') + 1;
+      const statusCol = SHEET_HEADERS.indexOf('status') + 1;
 
       if (body.title !== undefined) {
         sheet.getRange(rowNumber, titleCol).setValue(String(body.title).trim());
@@ -437,6 +441,15 @@ function doPost(e) {
       if (body.audience !== undefined && audCol > 0) {
         const audVal = String(body.audience || '').trim().toUpperCase() === 'B2C' ? 'B2C' : 'B2B';
         sheet.getRange(rowNumber, audCol).setValue(audVal);
+      }
+      if (body.tier !== undefined && tierCol > 0) {
+        const tierVal = String(body.tier || '').trim() === '참고' ? '참고' : '추천';
+        sheet.getRange(rowNumber, tierCol).setValue(tierVal);
+      }
+      if (body.status !== undefined && statusCol > 0) {
+        const rawStatus = String(body.status || '').trim();
+        const statusVal = (rawStatus === '숨김' || rawStatus === '보류') ? rawStatus : '';
+        sheet.getRange(rowNumber, statusCol).setValue(statusVal);
       }
 
       return jsonResponse_({ status: 'ok', action: 'update', id: targetId });

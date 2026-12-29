@@ -16,6 +16,8 @@
     filterSolution: '전체',
     filterFormat: '전체',
     filterFeatured: 'all',
+    filterTier: 'all',
+    filterStatus: 'all',
     sortBy: 'newest',
     searchQuery: '',
     editingId: null
@@ -38,6 +40,8 @@
     filterSolution: document.getElementById('admin-filter-solution'),
     filterFormat: document.getElementById('admin-filter-format'),
     filterFeatured: document.getElementById('admin-filter-featured'),
+    filterTier: document.getElementById('admin-filter-tier'),
+    filterStatus: document.getElementById('admin-filter-status'),
     sortSelect: document.getElementById('admin-sort'),
     searchInput: document.getElementById('admin-search-input'),
     adminList: document.getElementById('admin-list'),
@@ -180,6 +184,8 @@
         ...raw,
         id: String(raw.id || '').trim(),
         audience: String(raw.audience || '').trim().toUpperCase() === 'B2C' ? 'B2C' : 'B2B',
+        tier: String(raw.tier || '').trim() === '참고' ? '참고' : '추천',
+        status: String(raw.status || '').trim(),
         title: String(raw.title || '').trim(),
         description: String(raw.description || '').trim(),
         mediaType: String(raw.mediaType || 'Print Collateral').trim(),
@@ -206,12 +212,18 @@
         state.filterFeatured === 'all' ||
         (state.filterFeatured === 'featured' && item.isFeatured) ||
         (state.filterFeatured === 'normal' && !item.isFeatured);
+      const matchTier = state.filterTier === 'all' || item.tier === state.filterTier;
+      const isHidden = item.status === '숨김' || item.status === '보류';
+      const matchStatus =
+        state.filterStatus === 'all' ||
+        (state.filterStatus === 'visible' && !isHidden) ||
+        (state.filterStatus === 'hidden' && isHidden);
       const matchQuery =
         !query ||
         item.title.toLowerCase().includes(query) ||
         item.description.toLowerCase().includes(query) ||
         item.id.toLowerCase().includes(query);
-      return matchAud && matchSol && matchFmt && matchFeat && matchQuery;
+      return matchAud && matchSol && matchFmt && matchFeat && matchTier && matchStatus && matchQuery;
     });
 
     list.sort((a, b) => {
@@ -296,6 +308,28 @@
       tag.textContent = formatSolutionLabel(sol);
       sub.appendChild(tag);
     });
+
+    if (item.tier === '참고') {
+      const tierTag = document.createElement('span');
+      tierTag.className = 'solution-tag';
+      tierTag.style.padding = '2px 7px';
+      tierTag.style.fontSize = '11px';
+      tierTag.style.background = '#e2e8f0';
+      tierTag.style.color = '#334155';
+      tierTag.textContent = '참고';
+      sub.appendChild(tierTag);
+    }
+
+    if (item.status === '숨김' || item.status === '보류') {
+      const stTag = document.createElement('span');
+      stTag.className = 'solution-tag';
+      stTag.style.padding = '2px 7px';
+      stTag.style.fontSize = '11px';
+      stTag.style.background = '#fee2e2';
+      stTag.style.color = '#b91c1c';
+      stTag.textContent = item.status;
+      sub.appendChild(stTag);
+    }
 
     if (item.createdAt) {
       const dateSpan = document.createElement('span');
@@ -459,6 +493,31 @@
     audSelect.value = item.audience === 'B2C' ? 'B2C' : 'B2B';
     audGroup.append(audLabel, audSelect);
 
+    const tierGroup = document.createElement('div');
+    const tierLabel = document.createElement('label');
+    tierLabel.className = 'form-label';
+    tierLabel.textContent = '용도 구분 (추천 / 참고)';
+    const tierSelect = document.createElement('select');
+    tierSelect.className = 'admin-filter-select';
+    tierSelect.innerHTML =
+      '<option value="추천">추천 (제안용)</option>' +
+      '<option value="참고">참고 (핸즈온·AS)</option>';
+    tierSelect.value = item.tier === '참고' ? '참고' : '추천';
+    tierGroup.append(tierLabel, tierSelect);
+
+    const statusGroup = document.createElement('div');
+    const statusLabel = document.createElement('label');
+    statusLabel.className = 'form-label';
+    statusLabel.textContent = '노출 상태 (노출 / 숨김 / 보류)';
+    const statusSelect = document.createElement('select');
+    statusSelect.className = 'admin-filter-select';
+    statusSelect.innerHTML =
+      '<option value="">노출 중</option>' +
+      '<option value="숨김">숨김 (비노출 · 삭제 안 함)</option>' +
+      '<option value="보류">보류 (검토 대기)</option>';
+    statusSelect.value = (item.status === '숨김' || item.status === '보류') ? item.status : '';
+    statusGroup.append(statusLabel, statusSelect);
+
     const footer = document.createElement('div');
     footer.className = 'admin-item-footer';
 
@@ -481,6 +540,8 @@
       const nextDesc = descInput.value.trim();
       const nextSolutions = checkboxes.filter((cb) => cb.checked).map((cb) => cb.value);
       const nextAudience = audSelect.value === 'B2C' ? 'B2C' : 'B2B';
+      const nextTier = tierSelect.value === '참고' ? '참고' : '추천';
+      const nextStatus = statusSelect.value;
 
       saveBtn.disabled = true;
       saveBtn.textContent = '저장 중...';
@@ -492,12 +553,16 @@
           description: nextDesc,
           solutions: nextSolutions,
           audience: nextAudience,
+          tier: nextTier,
+          status: nextStatus,
           isFeatured: item.isFeatured
         });
         item.title = nextTitle;
         item.description = nextDesc;
         item.solutionList = nextSolutions;
         item.audience = nextAudience;
+        item.tier = nextTier;
+        item.status = nextStatus;
         state.editingId = null;
         renderList();
         showToast('변경사항이 시트에 저장되었습니다.');
@@ -514,7 +579,7 @@
     });
 
     footer.append(cancelBtn, saveBtn);
-    editor.append(titleGroup, descGroup, audGroup, solGroup, footer);
+    editor.append(titleGroup, descGroup, audGroup, tierGroup, statusGroup, solGroup, footer);
     return editor;
   }
 
@@ -540,6 +605,18 @@
     if (els.filterFeatured) {
       els.filterFeatured.addEventListener('change', (e) => {
         state.filterFeatured = e.target.value;
+        renderList();
+      });
+    }
+    if (els.filterTier) {
+      els.filterTier.addEventListener('change', (e) => {
+        state.filterTier = e.target.value;
+        renderList();
+      });
+    }
+    if (els.filterStatus) {
+      els.filterStatus.addEventListener('change', (e) => {
+        state.filterStatus = e.target.value;
         renderList();
       });
     }

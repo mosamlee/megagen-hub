@@ -97,6 +97,16 @@
           <option value="featured">추천만 보기</option>
           <option value="normal">일반만 보기</option>
         </select>
+        <select id="admin-filter-tier" class="admin-filter-select" aria-label="용도 필터">
+          <option value="all">용도: 전체</option>
+          <option value="추천">추천 (제안용)</option>
+          <option value="참고">참고 (핸즈온·AS)</option>
+        </select>
+        <select id="admin-filter-status" class="admin-filter-select" aria-label="노출 상태 필터">
+          <option value="all">상태: 전체</option>
+          <option value="visible">노출 중</option>
+          <option value="hidden">숨김 · 보류</option>
+        </select>
         <select id="admin-sort" class="admin-filter-select" aria-label="정렬">
           <option value="newest">최신 등록순</option>
           <option value="title">제목 가나다순</option>
@@ -122,6 +132,6 @@
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
   <script src="config.js?v=7"></script>
-  <script src="admin.js?v=3"></script>
+  <script src="admin.js?v=4"></script>
 </body>
 </html>
