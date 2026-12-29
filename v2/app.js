@@ -25,6 +25,23 @@
     return (found && found.color) || '#0066b3';
   }
 
+  function getB2CCategory(item) {
+    const hay = `${item.title} ${item.description}`.toLowerCase();
+    if (/signage|대기실|did|루프|홍보|브랜드/.test(hay)) return { label: '대기실 TV · DID', color: '#0066b3' };
+    if (/주의사항|수술 후|치료 후|회복|보톡스|턱관절|발치|2차 수술|상악동|수면치료|통증/.test(hay)) return { label: '수술 후 · 시술 안내', color: '#0f766e' };
+    if (/라미네이트|미백|투명교정|교정|잇몸 성형|심미|스마일/.test(hay)) return { label: '심미 · 교정 안내', color: '#7c3aed' };
+    if (/임플란트|블루다이아몬드|ari|애니릿지|플라즈마|틀니/.test(hay)) return { label: '임플란트 이해', color: '#1e3a5f' };
+    if (/상담|설명|이해|비교|안내/.test(hay)) return { label: '체어사이드 상담', color: '#4f46e5' };
+    return { label: '환자 안내', color: '#0f766e' };
+  }
+
+  function sanitizePatientDescription(desc) {
+    const b2bNoise = /수익|매출|경영|체어타임|체어 타임|블루오션|원장님|스태프|구전|내원율|영업|마진|프로토콜|술자|프렙|접착|임상 성공률|병원 신뢰도|추가적인/;
+    const cleanLines = splitPoints(desc).filter((line) => !b2bNoise.test(line));
+    if (cleanLines.length === 0) return '';
+    return cleanLines.map((line, i) => `${i + 1}. ${line}`).join('\n');
+  }
+
   function starIconSvg(filled) {
     return filled
       ? '<svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.5l2.9 5.9 6.5.9-4.7 4.6 1.1 6.5L12 17.3l-5.8 3.1 1.1-6.5-4.7-4.6 6.5-.9L12 2.5z"/></svg>'
@@ -46,12 +63,12 @@
 
   const B2C_TOPICS = [
     { id: '전체', label: '전체', keywords: [] },
-    { id: 'waiting', label: '대기실 TV · DID', keywords: ['대기실', 'did', '홍보', '브랜드', '루프', 'tv'] },
+    { id: 'waiting', label: '대기실 TV · DID', keywords: ['대기실', 'did', '홍보', '브랜드', '루프', 'tv', 'signage'] },
+    { id: 'aftercare', label: '수술 후 · 시술 안내', keywords: ['주의사항', '관리', '회복', '수술 후', '통증', '보톡스', '턱관절', '발치', '2차 수술', '상악동', '수면치료'] },
+    { id: 'implant', label: '임플란트 이해', keywords: ['임플란트', '블루다이아몬드', 'ari', '애니릿지', '플라즈마', '틀니', '보철'] },
+    { id: 'aligner', label: '심미 · 교정', keywords: ['투명교정', '교정', 'megaligner', '심미', '라미네이트', '미백', '잇몸 성형'] },
     { id: 'consult', label: '체어사이드 상담', keywords: ['상담', '설명', '이해', '과정', '비교'] },
-    { id: 'kakao', label: '환자 카톡 발송', keywords: ['카톡', '안내', '발송', '가이드'] },
-    { id: 'implant', label: '임플란트 이해', keywords: ['임플란트', '블루다이아몬드', 'ari', '애니릿지', '플라즈마'] },
-    { id: 'aligner', label: '투명교정 · 심미', keywords: ['투명교정', '교정', 'megaligner', '심미'] },
-    { id: 'aftercare', label: '수술 후 주의사항', keywords: ['주의사항', '관리', '회복', '수술 후', '통증'] }
+    { id: 'kakao', label: '환자 카톡 발송', keywords: ['카톡', '안내', '발송', '가이드'] }
   ];
 
   const CURATED_COLLECTIONS = {
@@ -146,6 +163,7 @@
     shelfGrid1: $('shelf-grid-1'),
     shelfGrid2: $('shelf-grid-2'),
     shelfGrid3: $('shelf-grid-3'),
+    b2cHomeChips: $('b2c-home-chips'),
     browseAllDesc: $('browse-all-desc'),
     btnBrowseAll: $('btn-browse-all'),
     btnBackHome: $('btn-back-home'),
@@ -641,9 +659,16 @@
     }
 
     const parts = [intro, `[${title}]`];
-    if (item.description) parts.push(item.description);
+    if (item.audience === 'B2C' && tone === 'b2c_patient') {
+      const safeDesc = sanitizePatientDescription(item.description);
+      parts.push(safeDesc || '치료 과정과 관리 방법을 쉽고 편하게 이해하실 수 있도록 정리한 안내 자료입니다.');
+    } else if (item.description) {
+      parts.push(item.description);
+    }
     if (item.youtubeUrl) parts.push(`▶ 영상 바로 보기: ${item.youtubeUrl}`);
-    if (item.downloadUrl) parts.push(`▶ 원본 자료 다운로드: ${item.downloadUrl}`);
+    if (item.downloadUrl && !(item.audience === 'B2C' && tone === 'b2c_patient')) {
+      parts.push(`▶ 원본 자료 다운로드: ${item.downloadUrl}`);
+    }
     parts.push(closing);
     return parts.join('\n\n');
   }
@@ -694,12 +719,13 @@
     const eyebrow = document.createElement('div');
     eyebrow.className = 'card-eyebrow';
     const primarySol = item.solutionList[0] || '';
-    const solColor = getSolutionColor(primarySol);
+    const b2cCat = item.audience === 'B2C' && !primarySol ? getB2CCategory(item) : null;
+    const solColor = b2cCat ? b2cCat.color : getSolutionColor(primarySol);
     eyebrow.style.color = solColor;
     const dot = document.createElement('span');
     dot.className = 'eyebrow-dot';
     dot.style.background = solColor;
-    eyebrow.append(dot, document.createTextNode(primarySol ? formatSolutionLabel(primarySol) : 'MEGAGEN'));
+    eyebrow.append(dot, document.createTextNode(b2cCat ? b2cCat.label : (primarySol ? formatSolutionLabel(primarySol) : 'MEGAGEN')));
 
     const title = document.createElement('h3');
     title.className = 'card-title';
@@ -925,15 +951,37 @@
       return selected;
     };
 
-    // Shelves: B2C shows all B2C items cleanly; B2B shows 3 curated topic shelves
+    // Shelves: B2C shows situation chips + all B2C items cleanly; B2B shows 3 curated topic shelves
     if (state.audience === 'B2C') {
-      const b2cList = audienceItems.filter((it) => !usedIds.has(it.id));
+      const b2cPool = audienceItems.filter((it) => !usedIds.has(it.id));
+      const b2cFiltered = state.topic !== '전체'
+        ? b2cPool.filter((it) => matchesTopic(it, state.topic))
+        : b2cPool;
+
       els.shelfTitle1.textContent = '환자 · 대기실용 자료.';
       els.shelfLink1.textContent = `모두 보기 (${audienceItems.length}건) ›`;
-      renderShelf(els.shelfSection1, els.shelfGrid1, b2cList);
+      if (els.b2cHomeChips) {
+        els.b2cHomeChips.hidden = false;
+        els.b2cHomeChips.innerHTML = '';
+        B2C_TOPICS.forEach((t) => {
+          const cnt = t.id === '전체' ? b2cPool.length : b2cPool.filter((it) => matchesTopic(it, t.id)).length;
+          if (t.id !== '전체' && cnt === 0) return;
+          const chip = document.createElement('button');
+          chip.type = 'button';
+          chip.className = `chip${state.topic === t.id ? ' active' : ''}`;
+          chip.textContent = `${t.label} (${cnt})`;
+          chip.addEventListener('click', () => {
+            state.topic = t.id;
+            renderHome(audienceItems);
+          });
+          els.b2cHomeChips.appendChild(chip);
+        });
+      }
+      renderShelf(els.shelfSection1, els.shelfGrid1, b2cFiltered);
       els.shelfSection2.hidden = true;
       els.shelfSection3.hidden = true;
     } else {
+      if (els.b2cHomeChips) els.b2cHomeChips.hidden = true;
       els.shelfTitle1.textContent = '디지털 · 전악 수복 핵심.';
       els.shelfTitle2.textContent = '임플란트 · 즉시식립 라인업.';
       els.shelfTitle3.textContent = 'Sinus · GBR · 레이저 실전.';
