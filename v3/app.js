@@ -182,10 +182,56 @@
   }
 
   function sanitizePatientDescription(desc) {
-    const b2bNoise = /수익|매출|경영|체어타임|체어 타임|블루오션|원장님|스태프|구전|내원율|영업|마진|프로토콜|술자|프렙|접착|임상 성공률|병원 신뢰도|추가적인/;
+    const b2bNoise = /수익|매출|경영|체어타임|체어 타임|블루오션|원장님|스태프|구전|내원율|영업|마진|프로토콜|술자|프렙|접착|임상 성공률|병원 신뢰도|추가적인|경쟁력|공급하는|도입|메가젠임플란트가|특장점|솔루션 영업|현장 활용/;
     const cleanLines = splitPoints(desc).filter((line) => !b2bNoise.test(line));
     if (cleanLines.length === 0) return '';
     return cleanLines.map((line, i) => `${i + 1}. ${line}`).join('\n');
+  }
+
+  function getCleanDescription(item) {
+    const raw = String(item?.description || '').trim();
+    if (item && item.audience === 'B2C') {
+      if (!raw || /메가젠 솔루션 영업 현장 활용|원장님 상담 시 핵심 특장점|치과 경쟁력을/.test(raw)) {
+        return '치과 대기실 TV·DID 재생 및 환자 상담 시 직관적으로 안내할 수 있는 환자용(B2C) 자료입니다.';
+      }
+      const b2bCheck = /수익|매출|경영|체어타임|체어 타임|블루오션|원장님|스태프|구전|내원율|영업|마진|프로토콜|술자|프렙|접착|임상 성공률|병원 신뢰도|경쟁력|공급하는|도입|메가젠임플란트가|특장점/;
+      const cleaned = splitPoints(raw).filter((line) => !b2bCheck.test(line));
+      if (cleaned.length > 0) return cleaned.map((line, i) => `${i + 1}. ${line}`).join('\n');
+      return '치과 대기실 TV·DID 재생 및 환자 상담 시 직관적으로 안내할 수 있는 환자용(B2C) 자료입니다.';
+    }
+    return raw;
+  }
+
+  function getPdfCoverTag(title) {
+    const clean = String(title || '').trim();
+    if (/검은\s*잇몸/.test(clean)) return '검은 잇몸 개선';
+    if (/잇몸\s*성형/.test(clean)) return '잇몸 성형';
+    if (/주위염/.test(clean)) return '임플란트주위염';
+    if (/세균\s*관리|세균관리/.test(clean)) return '잇몸 세균 관리';
+    if (/신경\s*치료|신경치료/.test(clean)) {
+      const m = clean.match(/(\d+종)/);
+      return m ? `신경치료 · ${m[1]}` : '신경치료';
+    }
+    if (/나노\s*표면/.test(clean)) {
+      const m = clean.match(/(\d+종)/);
+      return m ? `나노 표면 · ${m[1]}` : '나노 표면';
+    }
+    if (/높은\s*강도/.test(clean)) {
+      const m = clean.match(/(\d+종)/);
+      return m ? `강도·고정력 · ${m[1]}` : '강도·고정력';
+    }
+    if (/수출\s*1위/.test(clean)) {
+      const m = clean.match(/(\d+종)/);
+      return m ? `수출 1위 · ${m[1]}` : '수출 1위';
+    }
+    if (/bd\s*cuff/i.test(clean)) return 'BD Cuff 안내';
+    if (/ari/i.test(clean)) {
+      const m = clean.match(/(\d+종)/);
+      return m ? `ARi · ${m[1]}` : 'ARi 안내';
+    }
+    if (/만족도/.test(clean)) return '환자 만족도';
+    const short = clean.replace(/^(메가젠|물방울레이저로?\s*완성하는?|블루다이아몬드)\s*/i, '').trim();
+    return short.length > 14 ? `${short.slice(0, 14)}…` : short;
   }
 
   function starIconSvg(filled) {
@@ -194,11 +240,34 @@
       : '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.5l2.9 5.9 6.5.9-4.7 4.6 1.1 6.5L12 17.3l-5.8 3.1 1.1-6.5-4.7-4.6 6.5-.9L12 2.5z"/></svg>';
   }
 
-  function cleanDisplayTitle(title) {
-    return String(title || '제목 없음')
+  function cleanDisplayTitle(title, audience = '') {
+    let text = String(title || '제목 없음')
       .replace(/\s*#[^\s#]+/g, '')
       .replace(/\s{2,}/g, ' ')
       .trim() || String(title || '제목 없음').trim();
+
+    if (String(audience || '').toUpperCase() === 'B2C') {
+      const key = text.toLowerCase().replace(/\s+/g, ' ').trim();
+      const b2cMap = {
+        'waterlase_signage_dark gums_clean': '물방울레이저 검은 잇몸 개선 대기실 사이니지',
+        'waterlase_signage_bacterial management_clean': '물방울레이저 잇몸 세균 관리 대기실 사이니지',
+        'ari_signage': 'ARi 임플란트 대기실 사이니지',
+        'bd cuff_signage': 'BD Cuff 임플란트 대기실 사이니지'
+      };
+      if (b2cMap[key]) return b2cMap[key];
+      if (text.includes('_')) {
+        text = text
+          .replace(/^bluediamond_signage_/i, '블루다이아몬드 대기실 사이니지 · ')
+          .replace(/^waterlase_signage_/i, '물방울레이저 대기실 사이니지 · ')
+          .replace(/_signage_/gi, ' 대기실 사이니지 · ')
+          .replace(/_signage$/gi, ' 대기실 사이니지')
+          .replace(/_clean$/gi, '')
+          .replace(/_+/g, ' ')
+          .replace(/\s{2,}/g, ' ')
+          .trim();
+      }
+    }
+    return text;
   }
 
   function splitPoints(description) {
@@ -269,7 +338,7 @@
     }
     let idx = 0;
     const img = document.createElement('img');
-    img.alt = cleanDisplayTitle(item.title);
+    img.alt = cleanDisplayTitle(item.title, item.audience);
     img.loading = 'lazy';
     const tryNext = () => {
       idx += 1;
@@ -574,7 +643,7 @@
     if (state.sort === 'latest') {
       list = [...list].sort((a, b) => (b.createdAt || '').localeCompare(a.createdAt || ''));
     } else if (state.sort === 'title') {
-      list = [...list].sort((a, b) => cleanDisplayTitle(a.title).localeCompare(cleanDisplayTitle(b.title), 'ko'));
+      list = [...list].sort((a, b) => cleanDisplayTitle(a.title, a.audience).localeCompare(cleanDisplayTitle(b.title, b.audience), 'ko'));
     } else if (state.sort === 'short_first') {
       list = [...list].sort((a, b) => (a.mediaType === 'Short form' ? 0 : 1) - (b.mediaType === 'Short form' ? 0 : 1));
     } else {
@@ -588,7 +657,7 @@
 
   function buildPitch(item, tone = state.tone) {
     const solLabel = item.solutionList[0] ? formatSolutionLabel(item.solutionList[0]) : '메가젠 솔루션';
-    const title = cleanDisplayTitle(item.title);
+    const title = cleanDisplayTitle(item.title, item.audience);
     let intro = `원장님, 안녕하세요! 메가젠임플란트입니다.\n${solLabel} 관련하여 진료에 참고하실 만한 핵심 자료 공유드립니다.`;
     let closing = '보시고 궁금하신 점이나 데모·추가 자료가 필요하시면 언제든 편하게 말씀해 주세요!';
 
@@ -612,11 +681,12 @@
     }
 
     const parts = [intro, `[${title}]`];
+    const cleanDesc = getCleanDescription(item);
     if (item.audience === 'B2C' && tone === 'b2c_patient') {
-      const safeDesc = sanitizePatientDescription(item.description);
+      const safeDesc = sanitizePatientDescription(cleanDesc);
       parts.push(safeDesc || '치료 과정과 관리 방법을 쉽고 편하게 이해하실 수 있도록 정리한 안내 자료입니다.');
-    } else if (item.description) {
-      parts.push(item.description);
+    } else if (cleanDesc) {
+      parts.push(cleanDesc);
     }
     if (item.youtubeUrl) parts.push(`▶ 영상 바로 보기: ${item.youtubeUrl}`);
     if (item.downloadUrl && !(item.audience === 'B2C' && tone === 'b2c_patient')) {
@@ -762,17 +832,34 @@
       });
     }
 
-    // Format filter
+    // Format filter (scoped to current solution/topic/tier/search/quickView excluding format itself)
+    const q = state.query.trim().toLowerCase();
+    const formatBasePool = audienceItems.filter((it) => {
+      if (state.quickView === 'featured' && !it.isFeatured) return false;
+      if (state.quickView === 'fav' && !isFav(it.id)) return false;
+      if (state.solution !== 'all' && !it.solutionList.includes(state.solution)) return false;
+      if (state.tier !== 'all' && it.tier !== state.tier) return false;
+      if (!matchesTopic(it, state.topic)) return false;
+      if (q) {
+        const hay = `${it.title} ${it.description} ${it.solutionList.join(' ')} ${it.mediaType}`.toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    });
+
     els.formatList.innerHTML = '';
     FORMAT_META.forEach((f) => {
       const cnt = f.id === 'all'
-        ? audienceItems.length
-        : audienceItems.filter((it) => it.mediaType === f.id).length;
+        ? formatBasePool.length
+        : formatBasePool.filter((it) => it.mediaType === f.id).length;
       if (f.id !== 'all' && cnt === 0) return;
+      const isFmtActive = state.quickView === 'shorts'
+        ? f.id === 'Short form'
+        : state.format === f.id;
       els.formatList.appendChild(makeSideItem({
         label: f.label,
         count: cnt,
-        active: state.format === f.id && state.quickView !== 'shorts',
+        active: isFmtActive,
         onClick: () => { state.quickView = 'all'; state.format = f.id; state.visibleCount = PAGE_SIZE; renderAll(); }
       }));
     });
@@ -819,7 +906,15 @@
     play.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l11-6.5-11-6.5z"/></svg>';
     thumb.appendChild(play);
 
-    attachThumbWithFallback(thumb, item, cleanDisplayTitle(item.title));
+    const displayTitle = cleanDisplayTitle(item.title, item.audience);
+    attachThumbWithFallback(thumb, item, displayTitle);
+
+    if (meta.isPrint) {
+      const tag = document.createElement('span');
+      tag.className = 'pdf-cover-tag';
+      tag.textContent = getPdfCoverTag(displayTitle);
+      thumb.appendChild(tag);
+    }
 
     const body = document.createElement('div');
     body.className = 'card-body';
@@ -834,12 +929,12 @@
 
     const title = document.createElement('h3');
     title.className = 'card-title';
-    title.textContent = cleanDisplayTitle(item.title);
+    title.textContent = displayTitle;
     title.addEventListener('click', () => openModal(item));
 
     const summary = document.createElement('p');
     summary.className = 'card-summary';
-    summary.textContent = firstSummaryLine(item.description);
+    summary.textContent = firstSummaryLine(getCleanDescription(item));
 
     const actions = document.createElement('div');
     actions.className = 'card-actions';
@@ -848,13 +943,13 @@
     left.className = 'card-actions-left';
     const viewBtn = document.createElement('button');
     viewBtn.type = 'button';
-    viewBtn.className = 'btn primary sm';
+    viewBtn.className = 'btn card-primary sm';
     viewBtn.textContent = meta.isPrint ? '자료 보기' : '영상 재생';
     viewBtn.addEventListener('click', () => openModal(item));
 
     const copyBtn = document.createElement('button');
     copyBtn.type = 'button';
-    copyBtn.className = 'btn secondary sm';
+    copyBtn.className = 'btn card-secondary sm';
     copyBtn.textContent = '멘트 복사';
     copyBtn.addEventListener('click', () => openPitchModal(item));
     left.append(viewBtn, copyBtn);
@@ -886,6 +981,7 @@
     const main = document.createElement('div');
     main.className = 'row-main';
 
+    const displayTitle = cleanDisplayTitle(item.title, item.audience);
     const metaRow = document.createElement('div');
     metaRow.className = 'row-meta';
     const catSpan = document.createElement('span');
@@ -895,15 +991,21 @@
     fmtSpan.className = 'row-format';
     fmtSpan.textContent = meta.formatLabel;
     metaRow.append(catSpan, fmtSpan);
+    if (item.isFeatured) {
+      const featSpan = document.createElement('span');
+      featSpan.className = 'row-featured';
+      featSpan.textContent = '추천';
+      metaRow.appendChild(featSpan);
+    }
 
     const title = document.createElement('h3');
     title.className = 'row-title';
-    title.textContent = cleanDisplayTitle(item.title);
+    title.textContent = displayTitle;
     title.addEventListener('click', () => openModal(item));
 
     const summary = document.createElement('p');
     summary.className = 'row-summary';
-    summary.textContent = firstSummaryLine(item.description);
+    summary.textContent = firstSummaryLine(getCleanDescription(item));
 
     main.append(metaRow, title, summary);
 
@@ -911,13 +1013,13 @@
     actions.className = 'row-actions';
     const viewBtn = document.createElement('button');
     viewBtn.type = 'button';
-    viewBtn.className = 'btn primary sm';
+    viewBtn.className = 'btn card-primary sm';
     viewBtn.textContent = meta.isPrint ? '자료 보기' : '재생';
     viewBtn.addEventListener('click', () => openModal(item));
 
     const copyBtn = document.createElement('button');
     copyBtn.type = 'button';
-    copyBtn.className = 'btn secondary sm';
+    copyBtn.className = 'btn card-secondary sm';
     copyBtn.textContent = '멘트 복사';
     copyBtn.addEventListener('click', () => openPitchModal(item));
 
@@ -936,6 +1038,7 @@
 
   function renderMain(audienceItems) {
     const isB2CEmpty = state.audience === 'B2C' && audienceItems.length === 0;
+    els.tierSelect.hidden = state.audience === 'B2C';
     els.b2cEmptyView.hidden = !isB2CEmpty;
     els.topicChips.hidden = isB2CEmpty;
     els.catalogContainer.hidden = isB2CEmpty;
@@ -1146,7 +1249,8 @@
   function openPitchModal(item) {
     if (!item) return;
     state.activePitchItem = item;
-    els.pitchModalTitle.textContent = cleanDisplayTitle(item.title);
+    state.tone = item.audience === 'B2C' ? 'b2c_clinic' : 'casual';
+    els.pitchModalTitle.textContent = cleanDisplayTitle(item.title, item.audience);
     renderPitchTabsInto(els.pitchModalTabs, item, els.pitchModalTextarea);
     els.pitchModalTextarea.value = buildPitch(item, state.tone);
     els.pitchModal.classList.add('open');
@@ -1163,10 +1267,11 @@
   function openModal(item) {
     if (!item) return;
     state.activeItem = item;
+    state.tone = item.audience === 'B2C' ? 'b2c_clinic' : 'casual';
     const isPrint = item.mediaType === 'Print Collateral';
     const meta = getItemMetaInfo(item);
     els.modalEyebrow.textContent = `${meta.label} · ${item.mediaType}`;
-    els.modalTitle.textContent = cleanDisplayTitle(item.title);
+    els.modalTitle.textContent = cleanDisplayTitle(item.title, item.audience);
     const detailSheet = els.detailModal.querySelector('.modal-sheet');
     if (detailSheet) detailSheet.classList.toggle('is-print', isPrint);
     els.modalStage.classList.toggle('is-short', item.mediaType === 'Short form');
@@ -1191,7 +1296,7 @@
     if (item.downloadUrl) els.modalDownload.href = item.downloadUrl;
 
     els.modalPoints.innerHTML = '';
-    splitPoints(item.description).forEach((pt, i) => {
+    splitPoints(getCleanDescription(item)).forEach((pt, i) => {
       const li = document.createElement('li');
       li.dataset.num = `${i + 1}.`;
       li.textContent = pt;
