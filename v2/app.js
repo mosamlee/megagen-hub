@@ -714,8 +714,9 @@
     const card = document.createElement('article');
     card.className = 'media-card';
 
+    const isPrint = item.mediaType === 'Print Collateral';
     const thumb = document.createElement('div');
-    thumb.className = 'card-thumb';
+    thumb.className = isPrint ? 'card-thumb is-print' : 'card-thumb';
     thumb.addEventListener('click', () => openModal(item));
 
     const play = document.createElement('span');
@@ -761,7 +762,7 @@
     const playBtn = document.createElement('button');
     playBtn.type = 'button';
     playBtn.className = 'pill-btn primary sm';
-    playBtn.textContent = '영상 재생';
+    playBtn.textContent = isPrint ? '자료 보기' : '영상 재생';
     playBtn.addEventListener('click', () => openModal(item));
 
     const copyBtn = document.createElement('button');
@@ -822,6 +823,50 @@
 
   function renderChapterNav(audienceItems) {
     els.chapterNav.innerHTML = '';
+
+    // B2C: 솔루션 대신 실제 환자용 용도별 챕터 탭 노출
+    if (state.audience === 'B2C') {
+      const b2cColors = {
+        waiting: '#0066b3',
+        aftercare: '#0f766e',
+        implant: '#1e3a5f',
+        aesthetic: '#7c3aed',
+        print: '#475569'
+      };
+      const activeId = state.view === 'home' ? 'home' : (state.topic !== '전체' ? state.topic : 'all');
+      const items = [{ id: 'home', label: '쇼룸 홈', color: '', countLabel: '추천' }];
+      B2C_TOPICS.forEach((t) => {
+        if (t.id === '전체') return;
+        const cnt = audienceItems.filter((it) => matchesTopic(it, t.id)).length;
+        if (cnt > 0) items.push({ id: t.id, label: t.label, color: b2cColors[t.id] || '#0f766e', countLabel: String(cnt) });
+      });
+      items.push({ id: 'all', label: '전체 보기', color: '', countLabel: String(audienceItems.length) });
+
+      items.forEach((ch) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        const isActive = activeId === ch.id;
+        btn.className = `chapter-item${isActive ? ' active' : ''}`;
+        if (isActive && ch.color) {
+          btn.style.background = ch.color;
+          btn.style.borderColor = ch.color;
+        }
+        btn.setAttribute('role', 'tab');
+        btn.setAttribute('aria-selected', isActive ? 'true' : 'false');
+        btn.innerHTML =
+          (ch.color ? `<span class="chapter-dot" style="background:${ch.color}"></span>` : '') +
+          `<span class="chapter-label">${ch.label}</span>` +
+          (ch.countLabel && ch.id !== 'home' ? `<span class="chapter-count">${ch.countLabel}</span>` : '');
+        btn.addEventListener('click', () => {
+          if (ch.id === 'home') goHome();
+          else if (ch.id === 'all') openExplore({ collection: '', solution: 'all', topic: '전체', format: 'all', favOnly: false });
+          else openExplore({ collection: '', solution: 'all', topic: ch.id, format: 'all', favOnly: false });
+        });
+        els.chapterNav.appendChild(btn);
+      });
+      return;
+    }
+
     const activeId = state.view === 'home' ? 'home' : state.solution;
 
     CHAPTER_META.forEach((ch) => {
@@ -1251,10 +1296,15 @@
     state.activeItem = item;
     els.modalEyebrow.textContent = `${item.solutionList.map(formatSolutionLabel).join(' · ') || 'MEGAGEN'} · ${item.mediaType}`;
     els.modalTitle.textContent = cleanDisplayTitle(item.title);
+    const isPrint = item.mediaType === 'Print Collateral';
     els.modalStage.classList.toggle('is-short', item.mediaType === 'Short form');
-    els.modalIframe.src = item.youtubeId
-      ? `https://www.youtube.com/embed/${item.youtubeId}?rel=0&modestbranding=1`
-      : '';
+    if (item.youtubeId) {
+      els.modalIframe.src = `https://www.youtube.com/embed/${item.youtubeId}?rel=0&modestbranding=1`;
+    } else if (isPrint && item.driveFileId && !item.driveFileId.startsWith('sample-')) {
+      els.modalIframe.src = `https://drive.google.com/file/d/${encodeURIComponent(item.driveFileId)}/preview`;
+    } else {
+      els.modalIframe.src = '';
+    }
     els.modalOpenYt.hidden = !item.youtubeUrl;
     if (item.youtubeUrl) els.modalOpenYt.href = item.youtubeUrl;
     els.modalDownload.hidden = !item.downloadUrl;

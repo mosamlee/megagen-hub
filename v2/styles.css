@@ -961,6 +961,21 @@ button, input, select, textarea {
   display: block;
 }
 
+/* 세로 PDF·인쇄물(Print Collateral): 제목·로고가 잘리지 않도록 전체 비율 유지 */
+.card-thumb.is-print {
+  background: linear-gradient(135deg, #f1f5f9 0%, #e2e8f0 100%);
+}
+
+.card-thumb.is-print img {
+  object-fit: contain;
+  padding: 8px;
+  filter: drop-shadow(0 4px 10px rgba(15, 23, 42, 0.16));
+}
+
+.card-thumb.is-print .card-play-overlay {
+  display: none;
+}
+
 .card-thumb-fallback-label {
   position: relative;
   z-index: 2;
