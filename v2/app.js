@@ -52,24 +52,23 @@
   const B2B_TOPICS = [
     { id: '전체', label: '전체', keywords: [] },
     { id: 'ARi', label: 'ARi', keywords: ['ari'] },
-    { id: 'BLUEDIAMOND', label: 'BLUEDIAMOND', keywords: ['bluediamond', 'bd cuff', 'bd에서'] },
+    { id: 'BLUEDIAMOND', label: 'BLUEDIAMOND', keywords: ['bluediamond', '블루다이아몬드', 'bd cuff', 'bd에서'] },
     { id: 'AnyRidge', label: 'AnyRidge', keywords: ['anyridge'] },
-    { id: 'R2GATE', label: 'R2GATE · 디지털', keywords: ['r2gate', 'r2 ', '디지털'] },
+    { id: 'R2GATE', label: 'R2GATE · 디지털', keywords: ['r2gate', 'r2i3', 'r2i5', 'r2 ', '디지털'] },
     { id: 'AXA', label: 'AXA · 보철', keywords: ['axa', '보철', 'asc', 'srp', '어버트먼트'] },
     { id: 'Sinus', label: 'Sinus · GBR', keywords: ['mica', 'mila', 'sinus', 'meg-col', 'mega-oss', '상악동', 'gbr'] },
     { id: 'MegGyver', label: 'MegGyver', keywords: ['meggyver', '제거', '파절', '끼임'] },
     { id: 'Plasma', label: '플라즈마 X · 표면', keywords: ['plasma', '플라즈마', 'xpeed', 'clean implant'] },
-    { id: 'Aligner', label: '투명교정 · 기타', keywords: ['megaligner', 'r2i3', '투명교정', 'molar immediate', 'st 식립'] }
+    { id: 'Aligner', label: '투명교정 · 기타', keywords: ['megaligner', '투명교정', 'st 식립'] }
   ];
 
   const B2C_TOPICS = [
     { id: '전체', label: '전체', keywords: [] },
-    { id: 'waiting', label: '대기실 TV · DID', keywords: ['대기실', 'did', '홍보', '브랜드', '루프', 'tv', 'signage'] },
-    { id: 'aftercare', label: '수술 후 · 시술 안내', keywords: ['주의사항', '관리', '회복', '수술 후', '통증', '보톡스', '턱관절', '발치', '2차 수술', '상악동', '수면치료'] },
-    { id: 'implant', label: '임플란트 이해', keywords: ['임플란트', '블루다이아몬드', 'ari', '애니릿지', '플라즈마', '틀니', '보철'] },
-    { id: 'aligner', label: '심미 · 교정', keywords: ['투명교정', '교정', 'megaligner', '심미', '라미네이트', '미백', '잇몸 성형'] },
-    { id: 'consult', label: '체어사이드 상담', keywords: ['상담', '설명', '이해', '과정', '비교'] },
-    { id: 'kakao', label: '환자 카톡 발송', keywords: ['카톡', '안내', '발송', '가이드'] }
+    { id: 'waiting', label: '대기실 TV · 사이니지', keywords: ['대기실', 'did', 'signage', '사이니지'] },
+    { id: 'aftercare', label: '치료 후 · 시술 안내', keywords: ['주의사항', '수술 후', '보톡스', '턱관절', '발치', '2차 수술', '상악동', '수면치료', '스케일링', '잇몸치료'] },
+    { id: 'implant', label: '임플란트 · 보철', keywords: ['임플란트', '블루다이아몬드', 'ari', '애니릿지', '틀니', '보철'] },
+    { id: 'aesthetic', label: '심미 · 레이저', keywords: ['라미네이트', '미백', '잇몸 성형', '잇몸성형', '시린이', '신경치료', '물방울레이저', '워터레이스', '물레이저', '투명교정'] },
+    { id: 'print', label: '상담용 PDF · 인쇄물', keywords: ['바인더', '포토북', '카탈로그', '홍보물', '인쇄용'] }
   ];
 
   const CURATED_COLLECTIONS = {
@@ -91,17 +90,17 @@
     b2c_waiting: {
       id: 'b2c_waiting',
       title: '대기실 TV · 사이니지',
-      match: (it) => /signage|사이니지|대기실|did|루프|홍보|브랜드|tv/i.test(`${it.title} ${it.description}`)
+      match: (it) => /signage|사이니지|대기실|did/i.test(it.title)
     },
     b2c_care: {
       id: 'b2c_care',
-      title: '수술 후 · 시술 안내',
-      match: (it) => /주의사항|수술 후|치료 후|회복|보톡스|턱관절|발치|2차 수술|상악동|수면치료|통증|스케일링|잇몸치료/i.test(`${it.title} ${it.description}`)
+      title: '치료 후 · 시술 안내',
+      match: (it) => /주의사항|수술 후|보톡스|턱관절|발치|2차 수술|상악동|수면치료|스케일링|잇몸치료/i.test(it.title)
     },
     b2c_consult: {
       id: 'b2c_consult',
       title: '임플란트 · 심미 · 상담',
-      match: (it) => /임플란트|블루다이아몬드|ari|애니릿지|플라즈마|틀니|보철|라미네이트|미백|투명교정|교정|잇몸 성형|상담|설명|이해|비교|안내/i.test(`${it.title} ${it.description}`)
+      match: (it) => /임플란트|블루다이아몬드|ari|틀니|보철|라미네이트|미백|잇몸 ?성형|시린이|신경치료|물방울레이저|워터레이스|물레이저|바인더|포토북/i.test(it.title)
     }
   };
 
@@ -647,7 +646,8 @@
     if (!topicId || topicId === '전체') return true;
     const t = getTopics().find((x) => x.id === topicId);
     if (!t) return true;
-    const hay = `${item.title} ${item.description} ${item.solutionList.join(' ')}`.toLowerCase();
+    // 제목 우선 매칭: 설명 본문의 우연한 키워드("디지털 가이드가 어려운...") 오분류 방지
+    const hay = `${item.title}`.toLowerCase();
     return t.keywords.some((kw) => hay.includes(kw));
   }
 
@@ -1015,13 +1015,29 @@
     els.favToggle.classList.toggle('active', state.favOnly);
     els.favToggle.textContent = `${state.favOnly ? '★' : '☆'} 내 즐겨찾기 (${favCount})`;
 
-    // Topic chips
+    // Base pool (before topic chip) so 0-count chips inside current solution/collection are hidden
+    const basePool = audienceItems.filter((it) => {
+      if (state.collection && CURATED_COLLECTIONS[state.collection] && !CURATED_COLLECTIONS[state.collection].match(it)) return false;
+      if (state.solution !== 'all' && !it.solutionList.includes(state.solution)) return false;
+      if (state.format !== 'all' && it.mediaType !== state.format) return false;
+      if (state.tier !== 'all' && it.tier !== state.tier) return false;
+      if (state.favOnly && !isFav(it.id)) return false;
+      if (q) {
+        const hay = `${it.title} ${it.description} ${it.solutionList.join(' ')} ${it.mediaType}`.toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    });
+
+    // Topic chips (only show chips that actually have >= 1 item in current view)
     els.topicChips.innerHTML = '';
     getTopics().forEach((t) => {
+      const cnt = t.id === '전체' ? basePool.length : basePool.filter((it) => matchesTopic(it, t.id)).length;
+      if (t.id !== '전체' && cnt === 0) return;
       const chip = document.createElement('button');
       chip.type = 'button';
       chip.className = `chip${state.topic === t.id ? ' active' : ''}`;
-      chip.textContent = t.label;
+      chip.textContent = t.id === '전체' ? t.label : `${t.label} ${cnt}`;
       chip.addEventListener('click', () => {
         state.topic = t.id;
         state.visibleCount = PAGE_SIZE;
@@ -1030,19 +1046,7 @@
       els.topicChips.appendChild(chip);
     });
 
-    let list = audienceItems.filter((it) => {
-      if (state.collection && CURATED_COLLECTIONS[state.collection] && !CURATED_COLLECTIONS[state.collection].match(it)) return false;
-      if (state.solution !== 'all' && !it.solutionList.includes(state.solution)) return false;
-      if (state.format !== 'all' && it.mediaType !== state.format) return false;
-      if (state.tier !== 'all' && it.tier !== state.tier) return false;
-      if (state.topic !== '전체' && !matchesTopic(it, state.topic)) return false;
-      if (state.favOnly && !isFav(it.id)) return false;
-      if (q) {
-        const hay = `${it.title} ${it.description} ${it.solutionList.join(' ')} ${it.mediaType}`.toLowerCase();
-        if (!hay.includes(q)) return false;
-      }
-      return true;
-    });
+    let list = state.topic === '전체' ? basePool : basePool.filter((it) => matchesTopic(it, state.topic));
 
     if (state.sort === 'latest') {
       list = [...list].sort((a, b) => (b.createdAt || '').localeCompare(a.createdAt || ''));
