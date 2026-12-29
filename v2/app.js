@@ -87,6 +87,21 @@
       id: 'clinical',
       title: 'Sinus · GBR · 레이저 실전',
       match: (it) => it.solutionList.includes('Waterlase_Biolase') || /mica|mila|sinus|gbr|meg-col|플라즈마|waterlase/i.test(it.title)
+    },
+    b2c_waiting: {
+      id: 'b2c_waiting',
+      title: '대기실 TV · 사이니지',
+      match: (it) => /signage|사이니지|대기실|did|루프|홍보|브랜드|tv/i.test(`${it.title} ${it.description}`)
+    },
+    b2c_care: {
+      id: 'b2c_care',
+      title: '수술 후 · 시술 안내',
+      match: (it) => /주의사항|수술 후|치료 후|회복|보톡스|턱관절|발치|2차 수술|상악동|수면치료|통증|스케일링|잇몸치료/i.test(`${it.title} ${it.description}`)
+    },
+    b2c_consult: {
+      id: 'b2c_consult',
+      title: '임플란트 · 심미 · 상담',
+      match: (it) => /임플란트|블루다이아몬드|ari|애니릿지|플라즈마|틀니|보철|라미네이트|미백|투명교정|교정|잇몸 성형|상담|설명|이해|비교|안내/i.test(`${it.title} ${it.description}`)
     }
   };
 
@@ -954,56 +969,31 @@
       return selected;
     };
 
-    // Shelves: B2C shows situation chips + all B2C items cleanly; B2B shows 3 curated topic shelves
-    if (state.audience === 'B2C') {
-      const b2cPool = audienceItems.filter((it) => !usedIds.has(it.id));
-      const b2cFiltered = state.topic !== '전체'
-        ? b2cPool.filter((it) => matchesTopic(it, state.topic))
-        : b2cPool;
+    // Shelves: 3 curated shelves (3 cards each) for BOTH B2B and B2C
+    if (els.b2cHomeChips) els.b2cHomeChips.hidden = true;
+    const isB2C = state.audience === 'B2C';
+    const col1 = isB2C ? CURATED_COLLECTIONS.b2c_waiting : CURATED_COLLECTIONS.digital;
+    const col2 = isB2C ? CURATED_COLLECTIONS.b2c_care : CURATED_COLLECTIONS.implant;
+    const col3 = isB2C ? CURATED_COLLECTIONS.b2c_consult : CURATED_COLLECTIONS.clinical;
 
-      els.shelfTitle1.textContent = '환자 · 대기실용 자료.';
-      els.shelfLink1.textContent = `모두 보기 (${audienceItems.length}건) ›`;
-      if (els.b2cHomeChips) {
-        els.b2cHomeChips.hidden = false;
-        els.b2cHomeChips.innerHTML = '';
-        B2C_TOPICS.forEach((t) => {
-          const cnt = t.id === '전체' ? b2cPool.length : b2cPool.filter((it) => matchesTopic(it, t.id)).length;
-          if (t.id !== '전체' && cnt === 0) return;
-          const chip = document.createElement('button');
-          chip.type = 'button';
-          chip.className = `chip${state.topic === t.id ? ' active' : ''}`;
-          chip.textContent = `${t.label} (${cnt})`;
-          chip.addEventListener('click', () => {
-            state.topic = t.id;
-            renderHome(audienceItems);
-          });
-          els.b2cHomeChips.appendChild(chip);
-        });
-      }
-      renderShelf(els.shelfSection1, els.shelfGrid1, b2cFiltered);
-      els.shelfSection2.hidden = true;
-      els.shelfSection3.hidden = true;
-    } else {
-      if (els.b2cHomeChips) els.b2cHomeChips.hidden = true;
-      els.shelfTitle1.textContent = '디지털 · 전악 수복 핵심.';
-      els.shelfTitle2.textContent = '임플란트 · 즉시식립 라인업.';
-      els.shelfTitle3.textContent = 'Sinus · GBR · 레이저 실전.';
+    els.shelfTitle1.textContent = `${col1.title}.`;
+    els.shelfTitle2.textContent = `${col2.title}.`;
+    els.shelfTitle3.textContent = `${col3.title}.`;
 
-      const s1 = pick(CURATED_COLLECTIONS.digital.match);
-      const s2 = pick(CURATED_COLLECTIONS.implant.match);
-      const s3 = pick(CURATED_COLLECTIONS.clinical.match);
+    const s1 = pick(col1.match);
+    const s2 = pick(col2.match);
+    const s3 = pick(col3.match);
 
-      renderShelf(els.shelfSection1, els.shelfGrid1, s1);
-      renderShelf(els.shelfSection2, els.shelfGrid2, s2);
-      renderShelf(els.shelfSection3, els.shelfGrid3, s3);
+    renderShelf(els.shelfSection1, els.shelfGrid1, s1);
+    renderShelf(els.shelfSection2, els.shelfGrid2, s2);
+    renderShelf(els.shelfSection3, els.shelfGrid3, s3);
 
-      const c1Count = audienceItems.filter(CURATED_COLLECTIONS.digital.match).length;
-      const c2Count = audienceItems.filter(CURATED_COLLECTIONS.implant.match).length;
-      const c3Count = audienceItems.filter(CURATED_COLLECTIONS.clinical.match).length;
-      els.shelfLink1.textContent = `모두 보기 (${c1Count}건) ›`;
-      els.shelfLink2.textContent = `모두 보기 (${c2Count}건) ›`;
-      els.shelfLink3.textContent = `모두 보기 (${c3Count}건) ›`;
-    }
+    const c1Count = audienceItems.filter(col1.match).length;
+    const c2Count = audienceItems.filter(col2.match).length;
+    const c3Count = audienceItems.filter(col3.match).length;
+    els.shelfLink1.textContent = `모두 보기 (${c1Count}건) ›`;
+    els.shelfLink2.textContent = `모두 보기 (${c2Count}건) ›`;
+    els.shelfLink3.textContent = `모두 보기 (${c3Count}건) ›`;
 
     els.browseAllDesc.textContent = `솔루션·제품군·키워드로 ${audienceItems.length}건 전체 라이브러리를 빠르게 필터링해 보세요.`;
     els.btnBrowseAll.textContent = `전체 ${audienceItems.length}건 살펴보기`;
@@ -1335,12 +1325,9 @@
 
     els.linkFeaturedAll.addEventListener('click', () => openExplore({ collection: '', solution: 'all', format: 'all', topic: '전체', favOnly: false }));
     els.linkShortsAll.addEventListener('click', () => openExplore({ collection: '', solution: 'all', format: 'Short form', topic: '전체', favOnly: false }));
-    els.shelfLink1.addEventListener('click', () => {
-      if (state.audience === 'B2C') openExplore({ collection: '', solution: 'all', format: 'all', topic: '전체', favOnly: false });
-      else openExplore({ collection: 'digital', solution: 'all', format: 'all', topic: '전체', favOnly: false });
-    });
-    els.shelfLink2.addEventListener('click', () => openExplore({ collection: 'implant', solution: 'all', format: 'all', topic: '전체', favOnly: false }));
-    els.shelfLink3.addEventListener('click', () => openExplore({ collection: 'clinical', solution: 'all', format: 'all', topic: '전체', favOnly: false }));
+    els.shelfLink1.addEventListener('click', () => openExplore({ collection: state.audience === 'B2C' ? 'b2c_waiting' : 'digital', solution: 'all', format: 'all', topic: '전체', favOnly: false }));
+    els.shelfLink2.addEventListener('click', () => openExplore({ collection: state.audience === 'B2C' ? 'b2c_care' : 'implant', solution: 'all', format: 'all', topic: '전체', favOnly: false }));
+    els.shelfLink3.addEventListener('click', () => openExplore({ collection: state.audience === 'B2C' ? 'b2c_consult' : 'clinical', solution: 'all', format: 'all', topic: '전체', favOnly: false }));
     els.btnBrowseAll.addEventListener('click', () => openExplore({ collection: '', solution: 'all', format: 'all', topic: '전체', favOnly: false }));
     els.btnBackHome.addEventListener('click', goHome);
     els.footerHome.addEventListener('click', goHome);
