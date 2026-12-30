@@ -1,0 +1,313 @@
+/* v6 Feature Layer: Non-Blocking Right Preview Panel + Cmd+K Synonyms + Share Tray + Pass-the-iPad Presentation */
+
+/* 1. Cmd+K badge inside v2 search box (always inline, never wraps) */
+.search-box {
+  position: relative;
+}
+.search-box input {
+  padding-right: 68px !important;
+}
+.search-clear {
+  right: 44px !important;
+}
+.v6-cmd-kbd-btn {
+  position: absolute;
+  right: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+  height: 24px;
+  padding: 0 7px;
+  border-radius: 6px;
+  border: 1px solid #d2d2d7;
+  background: #ffffff;
+  color: #6e6e73;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.v6-cmd-kbd-btn:hover { border-color: #0066b3; color: #0066b3; }
+
+/* 2. Non-Blocking Right Side Preview Panel on Desktop & Split-Screen (>=769px) */
+@media (min-width: 769px) {
+  body.v6-panel-open #main-content {
+    margin-right: 420px;
+    transition: margin-right 0.22s ease;
+  }
+
+  #detail-modal.modal-backdrop {
+    inset: 48px 0 0 auto;
+    width: 420px;
+    height: calc(100vh - 48px);
+    background: transparent !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    padding: 0;
+    justify-content: flex-end;
+    align-items: stretch;
+    pointer-events: none;
+    z-index: 60;
+  }
+  #detail-modal.modal-backdrop.open {
+    pointer-events: none;
+  }
+  #detail-modal .modal-sheet,
+  #detail-modal .modal-sheet.is-print {
+    pointer-events: auto;
+    width: 420px;
+    max-width: 420px;
+    height: 100%;
+    max-height: 100%;
+    margin: 0;
+    border-radius: 0;
+    border-left: 1px solid #e5e5ea;
+    box-shadow: -8px 0 28px rgba(0, 0, 0, 0.08);
+    padding: 20px 18px 28px;
+    overflow-y: auto;
+    overflow-x: hidden;
+    background: #ffffff;
+  }
+  #detail-modal .modal-pdf-layout,
+  #detail-modal .modal-sheet.is-print .modal-pdf-layout {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 14px;
+  }
+  #detail-modal .modal-stage {
+    width: 100% !important;
+    max-width: 100% !important;
+    contain: layout paint;
+    isolation: isolate;
+    overflow: hidden;
+    flex-shrink: 0;
+    margin: 0;
+  }
+  #detail-modal .modal-stage.is-print {
+    width: 100% !important;
+    height: 340px !important;
+    min-height: 320px !important;
+  }
+  #detail-modal .modal-stage.is-short {
+    width: 210px !important;
+    aspect-ratio: 9 / 16;
+    min-height: 320px;
+    margin: 0 auto !important;
+  }
+  #detail-modal .modal-title {
+    font-size: 17px;
+    padding-right: 34px;
+    margin-bottom: 12px;
+  }
+  #detail-modal .modal-footer-actions {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+  }
+  #detail-modal .modal-footer-actions .btn-group {
+    flex-wrap: wrap;
+  }
+}
+
+@media (min-width: 769px) and (max-width: 1080px) {
+  body.v6-panel-open #main-content { margin-right: 360px; }
+  #detail-modal.modal-backdrop,
+  #detail-modal .modal-sheet,
+  #detail-modal .modal-sheet.is-print { width: 360px; max-width: 360px; }
+}
+
+/* Mobile bottom sheet polish */
+@media (max-width: 768px) {
+  #detail-modal .modal-stage {
+    contain: layout paint;
+    isolation: isolate;
+    overflow: hidden;
+  }
+  #detail-modal .modal-close {
+    width: 44px;
+    height: 44px;
+    font-size: 22px;
+  }
+}
+
+/* 3. Card "+ 담기" Pill */
+.v6-tray-pill {
+  height: 30px;
+  padding: 0 10px;
+  border-radius: 99px;
+  border: 1px solid #d2d2d7;
+  background: #ffffff;
+  color: #1d1d1f;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.14s;
+}
+.v6-tray-pill:hover { border-color: #0066b3; color: #0066b3; }
+.v6-tray-pill.in-tray { background: #0066b3; border-color: #0066b3; color: #ffffff; }
+.v6-short-tray {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  z-index: 4;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: none;
+  background: rgba(255, 255, 255, 0.94);
+  color: #1d1d1f;
+  font-size: 15px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+  cursor: pointer;
+}
+.v6-short-tray.in-tray { background: #fee500; color: #191919; }
+
+/* Highlight currently open card */
+[data-item-id].v6-selected {
+  outline: 2px solid #0066b3;
+  outline-offset: 2px;
+}
+
+/* 4. Multi-Asset Share Tray */
+.v6-share-tray {
+  position: fixed;
+  left: 50%;
+  bottom: 18px;
+  transform: translateX(-50%);
+  z-index: 75;
+  width: min(860px, calc(100vw - 32px));
+  background: rgba(24, 28, 32, 0.96);
+  backdrop-filter: blur(12px);
+  color: #ffffff;
+  border-radius: 14px;
+  padding: 10px 14px;
+  box-shadow: 0 18px 44px rgba(0, 0, 0, 0.28);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.v6-share-tray.hidden { display: none !important; }
+.v6-tray-left { display: flex; align-items: center; gap: 10px; min-width: 0; flex: 1; }
+.v6-tray-badge { font-size: 12px; font-weight: 700; padding: 4px 10px; border-radius: 99px; background: rgba(255, 255, 255, 0.14); white-space: nowrap; }
+.v6-tray-chips { display: flex; align-items: center; gap: 6px; overflow-x: auto; scrollbar-width: none; min-width: 0; }
+.v6-tray-chips::-webkit-scrollbar { display: none; }
+.v6-tray-chip { display: inline-flex; align-items: center; gap: 6px; height: 30px; padding: 0 8px 0 10px; border-radius: 99px; background: rgba(255, 255, 255, 0.12); font-size: 12px; white-space: nowrap; }
+.v6-tray-chip-t { max-width: 130px; overflow: hidden; text-overflow: ellipsis; }
+.v6-tray-chip-x { border: none; background: transparent; color: rgba(255, 255, 255, 0.85); cursor: pointer; font-size: 14px; width: 22px; height: 22px; border-radius: 50%; }
+.v6-tray-actions { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+.v6-tray-ghost { height: 36px; padding: 0 10px; border-radius: 9px; border: none; background: transparent; color: #cbd5e1; font-size: 12px; font-weight: 600; cursor: pointer; }
+.v6-tray-present { height: 36px; padding: 0 12px; border-radius: 9px; border: none; background: rgba(255, 255, 255, 0.16); color: #ffffff; font-size: 13px; font-weight: 600; cursor: pointer; }
+.v6-tray-kakao { height: 36px; padding: 0 14px; border-radius: 9px; border: none; background: #fee500; color: #191919; font-size: 13px; font-weight: 700; cursor: pointer; }
+
+/* Mobile compact floating tray FAB (never blocks content) */
+.v6-mobile-tray-fab {
+  display: none;
+}
+@media (max-width: 768px) {
+  .v6-share-tray { display: none !important; }
+  .v6-mobile-tray-fab {
+    position: fixed;
+    right: 16px;
+    bottom: 20px;
+    z-index: 75;
+    height: 48px;
+    padding: 0 18px;
+    border-radius: 99px;
+    border: none;
+    background: #181c20;
+    color: #ffffff;
+    font-size: 13.5px;
+    font-weight: 700;
+    box-shadow: 0 10px 26px rgba(0, 0, 0, 0.28);
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    cursor: pointer;
+  }
+  .v6-mobile-tray-fab.hidden { display: none !important; }
+  .v6-fab-cnt {
+    padding: 2px 7px;
+    border-radius: 99px;
+    background: #fee500;
+    color: #191919;
+    font-size: 12px;
+    font-weight: 800;
+  }
+}
+
+/* 5. Pass-the-iPad Presentation Mode */
+.v6-present-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 120;
+  background: #111315;
+  color: #ffffff;
+  display: flex;
+  flex-direction: column;
+}
+.v6-present-overlay.hidden { display: none !important; }
+.v6-present-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 20px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+}
+.v6-present-info { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.v6-present-cnt { font-size: 12px; font-weight: 700; padding: 4px 10px; border-radius: 99px; background: rgba(255, 255, 255, 0.14); }
+.v6-present-title { margin: 0; font-size: 15px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.v6-present-controls { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+.v6-pbtn { height: 40px; padding: 0 14px; border-radius: 9px; border: none; background: rgba(255, 255, 255, 0.14); color: #ffffff; font-size: 13px; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; text-decoration: none; }
+.v6-pbtn-exit { background: #dc2626; }
+.v6-present-stage { flex: 1; display: flex; align-items: center; justify-content: center; padding: 20px; min-height: 0; }
+.v6-present-frame { position: relative; width: min(1120px, 100%); height: 100%; max-height: calc(100vh - 110px); background: #000000; border-radius: 12px; overflow: hidden; }
+.v6-present-frame iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+.v6-present-bridge { position: fixed; inset: 0; z-index: 125; background: rgba(0, 0, 0, 0.72); display: flex; align-items: center; justify-content: center; padding: 20px; }
+.v6-present-bridge.hidden { display: none !important; }
+.v6-bridge-card { width: min(420px, 100%); background: #ffffff; color: #1d1d1f; border-radius: 16px; padding: 24px; text-align: center; }
+.v6-bridge-card h3 { margin: 0 0 8px; font-size: 18px; }
+.v6-bridge-card p { margin: 0 0 20px; color: #6e6e73; font-size: 14px; }
+.v6-bridge-actions { display: flex; gap: 8px; justify-content: center; }
+
+/* 6. Cmd+K Palette & Bundle Modal */
+.v6-modal-bg {
+  position: fixed;
+  inset: 0;
+  z-index: 110;
+  background: rgba(15, 23, 42, 0.48);
+  backdrop-filter: blur(6px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+.v6-modal-bg.hidden { display: none !important; }
+.v6-cmd-box { width: min(620px, 100%); max-height: 80vh; background: #ffffff; border-radius: 16px; box-shadow: 0 24px 60px rgba(0, 0, 0, 0.24); display: flex; flex-direction: column; overflow: hidden; }
+.v6-cmd-head { display: flex; align-items: center; gap: 10px; padding: 12px 14px; border-bottom: 1px solid #e5e5ea; }
+.v6-cmd-head input { flex: 1; border: none; outline: none; font-size: 15px; height: 38px; }
+.v6-cmd-x { width: 36px; height: 36px; border: none; background: #f5f5f7; border-radius: 50%; font-size: 18px; cursor: pointer; }
+.v6-cmd-hints { display: flex; align-items: center; gap: 6px; padding: 10px 14px; border-bottom: 1px solid #f0f0f3; overflow-x: auto; }
+.v6-cmd-chip { height: 28px; padding: 0 10px; border-radius: 99px; border: none; background: #f5f5f7; color: #1d1d1f; font-size: 12px; font-weight: 600; cursor: pointer; white-space: nowrap; }
+.v6-cmd-chip:hover { background: #ebf4fc; color: #0066b3; }
+.v6-cmd-list { overflow-y: auto; padding: 8px; display: flex; flex-direction: column; gap: 4px; }
+.v6-cmd-row { width: 100%; text-align: left; border: none; background: transparent; padding: 10px 12px; border-radius: 10px; cursor: pointer; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.v6-cmd-row:hover, .v6-cmd-row.active { background: #ebf4fc; }
+.v6-cmd-row-t { font-size: 14px; font-weight: 600; color: #1d1d1f; }
+.v6-cmd-row-s { font-size: 12px; color: #6e6e73; margin-top: 2px; }
+.v6-cmd-tag { font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 6px; background: #f5f5f7; color: #4b5563; flex-shrink: 0; }
+
+.v6-bundle-box { width: min(560px, 100%); max-height: 88vh; overflow-y: auto; background: #ffffff; border-radius: 18px; padding: 22px; box-shadow: 0 24px 60px rgba(0, 0, 0, 0.24); display: flex; flex-direction: column; gap: 14px; }
+.v6-bundle-head { display: flex; align-items: center; justify-content: space-between; }
+.v6-bundle-head h3 { margin: 0; font-size: 17px; }
+.v6-bundle-tabs { display: flex; gap: 6px; flex-wrap: wrap; }
+.v6-btab { height: 32px; padding: 0 12px; border-radius: 8px; border: 1px solid #d2d2d7; background: #ffffff; font-size: 12.5px; font-weight: 600; cursor: pointer; }
+.v6-btab.active { background: #0066b3; border-color: #0066b3; color: #ffffff; }
+.v6-bundle-ta { width: 100%; padding: 12px; border-radius: 12px; border: 1px solid #d2d2d7; background: #f5f5f7; font-size: 13px; line-height: 1.55; resize: vertical; }
+.v6-bundle-foot { display: flex; justify-content: flex-end; gap: 8px; flex-wrap: wrap; }
+.v6-btn-kakao { height: 42px; padding: 0 18px; border-radius: 10px; border: none; background: #fee500; color: #191919; font-size: 13.5px; font-weight: 700; cursor: pointer; }
+.v6-btn-sec { height: 42px; padding: 0 14px; border-radius: 10px; border: 1px solid #d2d2d7; background: #ffffff; color: #1d1d1f; font-size: 13px; font-weight: 600; cursor: pointer; }
