@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>MEGAGEN 콘텐츠 허브 v5</title>
+  <link rel="icon" href="../assets/favicon.ico" />
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
+  <link rel="stylesheet" href="styles.css?v=6" />
+</head>
+<body data-audience="B2B">
+  <!-- Top Sticky Bar -->
+  <header class="topbar" id="topbar">
+    <div class="topbar-inner">
+      <div class="topbar-row-main">
+        <button type="button" class="brand-btn" id="btn-brand-home" aria-label="쇼룸 홈으로 이동">
+          <img src="../assets/logo.png" alt="MEGAGEN" class="brand-logo" />
+          <span class="brand-divider" aria-hidden="true"></span>
+          <span class="brand-title">콘텐츠 허브</span>
+        </button>
+
+        <div class="aud-seg-wrap desktop-only">
+          <div class="aud-seg" role="tablist" aria-label="대상 모드 전환">
+            <button type="button" class="aud-btn active" id="aud-b2b" role="tab" aria-selected="true" data-aud="B2B">
+              <span class="aud-dot b2b"></span>
+              <span>원장님 B2B</span>
+              <span class="aud-count" id="count-b2b">0</span>
+            </button>
+            <button type="button" class="aud-btn" id="aud-b2c" role="tab" aria-selected="false" data-aud="B2C">
+              <span class="aud-dot b2c"></span>
+              <span>환자·대기실 B2C</span>
+              <span class="aud-count" id="count-b2c">0</span>
+            </button>
+          </div>
+        </div>
+
+        <button type="button" class="cmd-trigger desktop-only" id="btn-cmd-open" aria-label="빠른 검색 열기">
+          <svg class="ic" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="9" cy="9" r="5.5"/><path d="M13.5 13.5L17 17" stroke-linecap="round"/></svg>
+          <span class="cmd-trigger-text" id="cmd-trigger-label">제품명·증상·동의어 검색 (예: 블다, 물방울, 상악동)</span>
+          <kbd class="cmd-kbd">⌘K</kbd>
+        </button>
+
+        <div class="topbar-utils">
+          <button type="button" class="util-btn" id="btn-fav-toggle" aria-pressed="false" title="즐겨찾기 모아보기">
+            <svg class="ic" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M10 2.5l2.35 4.76 5.25.76-3.8 3.7.9 5.23L10 14.48l-4.7 2.47.9-5.23-3.8-3.7 5.25-.76L10 2.5z" stroke-linejoin="round"/></svg>
+            <span class="util-label">즐겨찾기</span>
+            <span class="util-badge" id="fav-count">0</span>
+          </button>
+          <button type="button" class="util-btn" id="btn-feedback" title="필요 자료 요청">
+            <svg class="ic" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 4.5h12a1.5 1.5 0 011.5 1.5v7A1.5 1.5 0 0116 14.5H8.5L4.5 17.5v-3H4A1.5 1.5 0 012.5 13V6A1.5 1.5 0 014 4.5z" stroke-linejoin="round"/></svg>
+            <span class="util-label">자료 요청</span>
+          </button>
+          <button type="button" class="util-btn user-pill" id="btn-user-id" title="사내 아이디 변경">
+            <span class="user-dot"></span>
+            <span id="user-id-label">로그인</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Mobile-only dedicated rows -->
+      <div class="mobile-controls mobile-only">
+        <div class="aud-seg aud-seg-mobile" role="tablist" aria-label="모바일 대상 모드 전환">
+          <button type="button" class="aud-btn active" id="aud-b2b-m" role="tab" aria-selected="true" data-aud="B2B">
+            <span class="aud-dot b2b"></span>
+            <span>원장님 B2B</span>
+            <span class="aud-count" id="count-b2b-m">0</span>
+          </button>
+          <button type="button" class="aud-btn" id="aud-b2c-m" role="tab" aria-selected="false" data-aud="B2C">
+            <span class="aud-dot b2c"></span>
+            <span>환자·대기실 B2C</span>
+            <span class="aud-count" id="count-b2c-m">0</span>
+          </button>
+        </div>
+        <button type="button" class="cmd-trigger cmd-trigger-mobile" id="btn-cmd-open-m" aria-label="모바일 검색 열기">
+          <svg class="ic" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="9" cy="9" r="5.5"/><path d="M13.5 13.5L17 17" stroke-linecap="round"/></svg>
+          <span class="cmd-trigger-text" id="cmd-trigger-label-m">제품명·증상·동의어 검색 (블다, 물방울...)</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Primary Solution / Category Navigation (v2 parity) -->
+    <div class="chapter-bar">
+      <div class="chapter-bar-inner">
+        <nav class="chapter-nav" id="chapter-nav" aria-label="솔루션 및 카테고리 탐색"></nav>
+        <div class="sync-status" id="sync-status" title="Google Sheets 실시간 동기화 상태">
+          <span class="status-dot" id="status-dot"></span>
+          <span class="status-text" id="status-text">불러오는 중...</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Workspace + Non-Blocking Right Preview Panel -->
+  <div class="workspace-shell" id="workspace-shell">
+    <main class="main-pane" id="main-content">
+      <!-- HOME VIEW: Clean Curated Shelves (v2 style, zero clutter) -->
+      <div id="home-view">
+        <div class="home-header">
+          <div>
+            <h1 class="home-title" id="home-title">원장님·임상용 콘텐츠</h1>
+            <p class="home-sub" id="home-sub">카드를 누르면 오른쪽 패널에서 바로 미리보고 카톡 멘트를 복사할 수 있습니다.</p>
+          </div>
+          <button type="button" class="btn-outline" id="btn-home-explore-all">전체 보기 ›</button>
+        </div>
+        <div id="home-shelves" class="home-shelves"></div>
+      </div>
+
+      <!-- EXPLORE VIEW: Sub-Filters (Topic Chips) + Format/Tier/Sort + Grid/List -->
+      <div id="explore-view" class="hidden">
+        <div class="explore-head">
+          <div class="explore-title-row">
+            <button type="button" class="btn-back-home" id="btn-back-home">‹ 쇼룸 홈</button>
+            <h1 class="explore-title" id="explore-title">전체 자료</h1>
+            <span class="result-meta" id="result-meta">0건</span>
+          </div>
+          <div class="explore-right-controls">
+            <div class="select-wrap" id="tier-wrap">
+              <select id="tier-select" aria-label="용도 필터">
+                <option value="all">용도: 전체</option>
+                <option value="추천">추천 (제안용)</option>
+                <option value="참고">참고 (임상·AS)</option>
+              </select>
+            </div>
+            <div class="select-wrap">
+              <select id="sort-select" aria-label="정렬 기준">
+                <option value="default">추천순</option>
+                <option value="latest">최신 등록순</option>
+                <option value="short_first">숏폼 우선</option>
+                <option value="title">가나다순</option>
+              </select>
+            </div>
+            <div class="view-toggle desktop-only" role="group" aria-label="보기 전환">
+              <button type="button" class="view-btn active" id="view-grid" aria-pressed="true" title="그리드 보기">
+                <svg class="ic" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="2.5" y="2.5" width="5" height="5" rx="1"/><rect x="10.5" y="2.5" width="5" height="5" rx="1"/><rect x="2.5" y="10.5" width="5" height="5" rx="1"/><rect x="10.5" y="10.5" width="5" height="5" rx="1"/></svg>
+              </button>
+              <button type="button" class="view-btn" id="view-list" aria-pressed="false" title="리스트 보기">
+                <svg class="ic" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 4.5h12M3 9h12M3 13.5h12" stroke-linecap="round"/></svg>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Secondary Filters: Format Chips + Product/Topic Sub-Filter Chips -->
+        <div class="subfilter-box">
+          <div class="chip-row" id="format-chips" role="group" aria-label="포맷 필터"></div>
+          <div class="chip-row" id="topic-chips" role="group" aria-label="제품 및 주제 하부 필터"></div>
+        </div>
+
+        <!-- Active Filter Pills -->
+        <div class="active-bar hidden" id="active-bar">
+          <div class="active-pills" id="active-pills"></div>
+          <button type="button" class="btn-reset" id="btn-reset-filters">초기화</button>
+        </div>
+
+        <!-- Catalog Grid / List -->
+        <section class="catalog-container view-grid" id="catalog-container" aria-live="polite"></section>
+
+        <div class="load-more-wrap hidden" id="load-more-wrap">
+          <button type="button" class="btn-load-more" id="btn-load-more">더 보기</button>
+        </div>
+      </div>
+    </main>
+
+    <!-- Non-Blocking Right Preview Panel (Side-by-side >=769px, Bottom Sheet <=768px) -->
+    <div class="inspector-backdrop hidden" id="inspector-backdrop"></div>
+    <aside class="inspector hidden" id="inspector" aria-label="오른쪽 미리보기 패널">
+      <div class="insp-header">
+        <div class="insp-meta-row" id="insp-meta-row"></div>
+        <button type="button" class="icon-close-btn" id="insp-close" aria-label="패널 닫기">
+          <svg class="ic" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 5l10 10M15 5L5 15" stroke-linecap="round"/></svg>
+        </button>
+      </div>
+
+      <div class="insp-body">
+        <h2 class="insp-title" id="insp-title"></h2>
+
+        <div class="insp-stage" id="insp-stage">
+          <div class="insp-media-box" id="insp-media-box">
+            <iframe id="insp-iframe" title="자료 미리보기" referrerpolicy="strict-origin-when-cross-origin" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+            <div class="insp-no-preview hidden" id="insp-no-preview">
+              <p>미리보기를 지원하지 않는 자료입니다.</p>
+              <a href="#" target="_blank" rel="noopener noreferrer" class="btn-secondary" id="insp-fallback-open">새 창에서 열기 ↗</a>
+            </div>
+          </div>
+        </div>
+
+        <div class="insp-primary-actions">
+          <a href="#" target="_blank" rel="noopener noreferrer" class="btn-ext-open" id="insp-open-ext">유튜브/원본 열기 ↗</a>
+          <button type="button" class="btn-stage-present" id="insp-present-btn">발표 모드</button>
+          <button type="button" class="btn-tray-add" id="insp-tray-btn">+ 발송함 담기</button>
+        </div>
+
+        <section class="insp-section">
+          <h3 class="insp-sec-title">30초 핵심 포인트</h3>
+          <ul class="insp-points" id="insp-points"></ul>
+        </section>
+
+        <section class="insp-section" id="insp-pitch-section">
+          <div class="insp-sec-head">
+            <h3 class="insp-sec-title">카톡 안내 멘트</h3>
+            <div class="tone-tabs" id="insp-pitch-tabs" role="tablist"></div>
+          </div>
+          <textarea class="insp-pitch-textarea" id="insp-pitch-text" rows="6" aria-label="카톡 멘트 미리보기"></textarea>
+          <button type="button" class="btn-kakao-full" id="insp-copy-pitch">카톡 멘트 복사</button>
+        </section>
+
+        <div class="insp-foot-actions">
+          <button type="button" class="foot-btn" id="insp-share-link">허브 링크</button>
+          <a href="#" target="_blank" rel="noopener noreferrer" class="foot-btn" id="insp-download">원본 파일</a>
+          <button type="button" class="foot-btn" id="insp-helpful-btn">도움돼요</button>
+          <button type="button" class="foot-btn" id="insp-fav-btn">즐겨찾기</button>
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <!-- Multi-Asset Kakao Share Tray (1~5 items) -->
+  <div class="share-tray hidden" id="share-tray" role="region" aria-label="카톡 묶음 발송함">
+    <div class="tray-inner">
+      <div class="tray-head">
+        <span class="tray-badge">발송함 <strong id="tray-count">0</strong>/5</span>
+        <div class="tray-chips" id="tray-chips"></div>
+      </div>
+      <div class="tray-actions">
+        <button type="button" class="tray-btn-ghost" id="btn-tray-clear">비우기</button>
+        <button type="button" class="tray-btn-present" id="btn-tray-present">발표 모드</button>
+        <button type="button" class="tray-btn-kakao" id="btn-tray-compose">카톡 묶음 복사</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Mobile Bottom Thumb Dock -->
+  <nav class="mobile-dock mobile-only" id="mobile-dock" aria-label="모바일 하단 메뉴">
+    <button type="button" class="mdock-btn active" id="mdock-home">
+      <svg class="ic" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M3.5 9.5L10 4l6.5 5.5V16a1 1 0 01-1 1h-3.5v-4.5h-4V17H4.5a1 1 0 01-1-1V9.5z" stroke-linejoin="round"/></svg>
+      <span>홈</span>
+    </button>
+    <button type="button" class="mdock-btn" id="mdock-search">
+      <svg class="ic" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="9" cy="9" r="5.5"/><path d="M13.5 13.5L17 17" stroke-linecap="round"/></svg>
+      <span>검색</span>
+    </button>
+    <button type="button" class="mdock-btn" id="mdock-fav">
+      <svg class="ic" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M10 2.5l2.35 4.76 5.25.76-3.8 3.7.9 5.23L10 14.48l-4.7 2.47.9-5.23-3.8-3.7 5.25-.76L10 2.5z" stroke-linejoin="round"/></svg>
+      <span>즐겨찾기</span>
+    </button>
+    <button type="button" class="mdock-btn" id="mdock-tray">
+      <span class="mdock-ic-wrap">
+        <svg class="ic" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M3.5 6.5h13l-1.2 9.5a1.2 1.2 0 01-1.2 1H5.9a1.2 1.2 0 01-1.2-1L3.5 6.5z"/><path d="M7 6.5V5a3 3 0 016 0v1.5"/></svg>
+        <span class="mdock-badge hidden" id="mdock-tray-badge">0</span>
+      </span>
+      <span>발송함</span>
+    </button>
+  </nav>
+
+  <!-- Pass-the-iPad Presentation Mode -->
+  <div class="present-overlay hidden" id="present-overlay" role="dialog" aria-modal="true" aria-label="상담 발표 모드">
+    <div class="present-top">
+      <div class="present-info">
+        <span class="present-counter" id="present-counter">1 / 1</span>
+        <h2 class="present-title" id="present-title"></h2>
+      </div>
+      <div class="present-controls">
+        <a href="#" target="_blank" rel="noopener noreferrer" class="present-nav-btn" id="btn-present-ext">새 창 ↗</a>
+        <button type="button" class="present-nav-btn" id="btn-present-prev">‹ 이전</button>
+        <button type="button" class="present-nav-btn" id="btn-present-next">다음 ›</button>
+        <button type="button" class="present-exit-btn" id="btn-present-exit">발표 종료</button>
+      </div>
+    </div>
+    <div class="present-stage">
+      <div class="present-frame" id="present-frame">
+        <iframe id="present-iframe" title="발표 자료" referrerpolicy="strict-origin-when-cross-origin" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+      </div>
+    </div>
+    <div class="present-bridge hidden" id="present-bridge">
+      <div class="present-bridge-card">
+        <h3>발표를 마쳤습니다</h3>
+        <p id="present-bridge-text">방금 보신 자료를 카카오톡 멘트로 바로 복사할까요?</p>
+        <div class="present-bridge-actions">
+          <button type="button" class="btn-secondary" id="btn-bridge-close">그냥 닫기</button>
+          <button type="button" class="btn-kakao" id="btn-bridge-send">카톡으로 바로 보내기</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Cmd+K Command Palette -->
+  <div class="modal-backdrop hidden" id="cmd-modal" role="dialog" aria-modal="true" aria-label="빠른 검색 팔레트">
+    <div class="cmd-dialog">
+      <div class="cmd-input-row">
+        <svg class="ic" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="9" cy="9" r="5.5"/><path d="M13.5 13.5L17 17" stroke-linecap="round"/></svg>
+        <input type="search" id="cmd-input" placeholder="제품명·증상·동의어 입력 (예: 블다, 물방울, 상악동, 전악, 주의사항)" autocomplete="off" />
+        <button type="button" class="icon-close-btn" id="btn-cmd-close" aria-label="검색 닫기">
+          <svg class="ic" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 5l10 10M15 5L5 15" stroke-linecap="round"/></svg>
+        </button>
+      </div>
+      <div class="cmd-hints">
+        <span class="cmd-hint-label">추천 키워드</span>
+        <button type="button" class="cmd-chip" data-q="블다">블다</button>
+        <button type="button" class="cmd-chip" data-q="물방울">물방울</button>
+        <button type="button" class="cmd-chip" data-q="상악동">상악동</button>
+        <button type="button" class="cmd-chip" data-q="전악">전악</button>
+        <button type="button" class="cmd-chip" data-q="대기실">대기실</button>
+        <button type="button" class="cmd-chip" data-q="주의사항">주의사항</button>
+      </div>
+      <div class="cmd-results" id="cmd-results"></div>
+    </div>
+  </div>
+
+  <!-- Kakao Bundle Compose Modal -->
+  <div class="modal-backdrop hidden" id="bundle-modal" role="dialog" aria-modal="true" aria-label="카톡 묶음 발송 미리보기">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3>카톡 묶음 발송 메시지</h3>
+        <button type="button" class="icon-close-btn" id="bundle-close" aria-label="닫기">
+          <svg class="ic" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 5l10 10M15 5L5 15" stroke-linecap="round"/></svg>
+        </button>
+      </div>
+      <div class="tone-tabs modal-tone-tabs" id="bundle-tabs">
+        <button type="button" class="tone-tab active" data-btone="casual">간결한 카톡용</button>
+        <button type="button" class="tone-tab" data-btone="formal">정중한 첫 안내</button>
+        <button type="button" class="tone-tab" data-btone="patient">환자 안내용 (B2C)</button>
+      </div>
+      <textarea class="modal-textarea" id="bundle-textarea" rows="11" aria-label="묶음 발송 문구"></textarea>
+      <div class="modal-foot">
+        <button type="button" class="btn-secondary" id="bundle-present">발표 모드</button>
+        <button type="button" class="btn-secondary" id="bundle-cancel">취소</button>
+        <button type="button" class="btn-kakao" id="bundle-copy">묶음 멘트 복사</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- User ID Auth Modal -->
+  <div class="modal-backdrop hidden" id="user-id-modal" role="dialog" aria-modal="true" aria-label="사내 아이디 로그인">
+    <div class="modal-card modal-card-sm">
+      <div class="modal-head">
+        <h3>사내 아이디 확인</h3>
+        <button type="button" class="icon-close-btn hidden" id="user-id-modal-close" aria-label="닫기">
+          <svg class="ic" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 5l10 10M15 5L5 15" stroke-linecap="round"/></svg>
+        </button>
+      </div>
+      <p class="modal-desc">국내영업본부 전용 콘텐츠 허브입니다. 메가젠 사내 아이디를 입력해 주세요.</p>
+      <form id="user-id-form" class="modal-form">
+        <input type="text" id="input-user-id" class="modal-input" placeholder="예: bcast.pd2" autocomplete="username" required />
+        <p class="modal-error hidden" id="user-id-error"></p>
+        <button type="submit" class="btn-primary-full" id="user-id-submit-btn">입장하기</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Feedback Request Modal -->
+  <div class="modal-backdrop hidden" id="feedback-modal" role="dialog" aria-modal="true" aria-label="필요 자료 요청">
+    <div class="modal-card modal-card-sm">
+      <div class="modal-head">
+        <h3>필요 자료 · 개선 요청</h3>
+        <button type="button" class="icon-close-btn" id="feedback-modal-close" aria-label="닫기">
+          <svg class="ic" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 5l10 10M15 5L5 15" stroke-linecap="round"/></svg>
+        </button>
+      </div>
+      <form id="feedback-form" class="modal-form">
+        <div class="select-wrap select-wrap-full">
+          <select id="feedback-category">
+            <option value="신규 자료 요청">신규 자료 요청</option>
+            <option value="기존 자료 수정">기존 자료 수정·오류 제보</option>
+            <option value="기능 개선 제안">허브 기능 개선 제안</option>
+          </select>
+        </div>
+        <textarea id="feedback-message" class="modal-textarea" rows="5" placeholder="원장님·치과 대응 시 필요한 영상, PDF, 안내 문구 등을 적어주세요." required></textarea>
+        <div class="modal-foot">
+          <button type="button" class="btn-secondary" id="feedback-modal-cancel">취소</button>
+          <button type="submit" class="btn-primary" id="feedback-submit-btn">요청 보내기</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="../config.js"></script>
+  <script src="app.js?v=5"></script>
+</body>
+</html>
